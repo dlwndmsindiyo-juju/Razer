@@ -1,0 +1,838 @@
+[
+  {
+    "name": "Razer",
+    "label": "Razer",
+    "category": "RAZER",
+    "logo": "/images/customs/TeamRazer-IP-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "13456108",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "13456107",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "13456109",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "13455827",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "13455828",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "13455829",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Hello Kitty",
+    "label": "Hello Kitty",
+    "category": "라이프스타일",
+    "logo": "/images/customs/Hello-Kitty-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "13953933",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "13953932",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "13953934",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "13953935",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "13953936",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "13953937",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "My Melody",
+    "label": "My Melody",
+    "category": "라이프스타일",
+    "logo": "/images/customs/my-melody-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "16097921",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "16097920",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "16097922",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "16097917",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "16097918",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "16097919",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Kuromi",
+    "label": "Kuromi",
+    "category": "라이프스타일",
+    "logo": "/images/customs/Kuromi-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "15599485",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "15599484",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "15599486",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "15591879",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "15591880",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "15591881",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "My Melody and Kuromi",
+    "label": "My Melody and Kuromi",
+    "category": "라이프스타일",
+    "logo": "/images/customs/my-melody-and-kuromi-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "16909160",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "16909159",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "16909161",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "16909156",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "16909157",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "16909158",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Cinnamoroll",
+    "label": "Cinnamoroll",
+    "category": "라이프스타일",
+    "logo": "/images/customs/Cinnamoroll-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "15226473",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "15226472",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "15226474",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "15226450",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "15226451",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "15226452",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Pochacco",
+    "label": "Pochacco",
+    "category": "라이프스타일",
+    "logo": "/images/customs/pochacco-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "16109111",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "16109110",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "16109112",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "16109107",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "16109108",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "16109109",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Pompompurin",
+    "label": "Pompompurin",
+    "category": "라이프스타일",
+    "logo": "/images/customs/Pompompurin-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "15237994",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "15237993",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "15237995",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "15237973",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "15237974",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "15237975",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Squid Game",
+    "label": "Squid Game",
+    "category": "라이프스타일",
+    "logo": "/images/customs/squid-game-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "16097856",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "16097855",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "16097857",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "16097852",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "16097853",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "16097854",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Gudetama",
+    "label": "Gudetama",
+    "category": "라이프스타일",
+    "logo": "/images/customs/Gudetama-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "8096406",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "6305449",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "8130751",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "6305446",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "6305447",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "6305448",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Sabaton",
+    "label": "Sabaton",
+    "category": "아티스트",
+    "logo": "/images/customs/Sabaton-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "6889050",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "6092216",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "7692502",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "14632910",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "14632908",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "14632909",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Borderlands 4",
+    "label": "Borderlands 4",
+    "category": "게임",
+    "logo": "/images/customs/borderlands4-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "17285590",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "17285589",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "17285591",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "17285586",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "17285587",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "17285588",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "2XKO",
+    "label": "2XKO",
+    "category": "게임",
+    "logo": "/images/customs/2xko-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "18800402",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "18800401",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "18800403",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "18766173",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "18766174",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "18766175",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Ironmouse",
+    "label": "Ironmouse",
+    "category": "콘텐츠 크리에이터",
+    "logo": "/images/customs/ironmouse-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "16209565",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "17285589",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "16209566",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "16209561",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "16209562",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "16209563",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "PaladinAmber",
+    "label": "PaladinAmber",
+    "category": "콘텐츠 크리에이터",
+    "logo": "/images/customs/PaladinAmber-IP-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "6889043",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "6082378",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "7692491",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "3863194",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "3863195",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "3863196",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Valentines 2024",
+    "label": "Valentines 2024",
+    "category": "시즌별",
+    "logo": "/images/customs/Valentines-2024-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "8497839",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "8497841",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "8497840",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "14430229",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "14430230",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "14430231",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Xmas",
+    "label": "Xmas",
+    "category": "시즌별",
+    "logo": "/images/customs/xmas-2022-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "11106773",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "11106772",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "11106774",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "11106769",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "11106770",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "11106771",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Community",
+    "label": "Community",
+    "category": "커뮤니티",
+    "logo": "/images/customs/Community-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "6889052",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "6045896",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "7679276",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "6093400",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "6093401",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "6093403",
+        "editorMode": "PERSONALIZE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  },
+  {
+    "name": "Create your own",
+    "label": "Create your own",
+    "category": "직접 만들기",
+    "logo": "/images/customs/Create-thumb-248x60.png",
+    "options": {
+      "MICE:White": {
+        "sku": "RZ01-03730500-R3M1",
+        "editorId": "6889055",
+        "editorMode": "CREATE",
+        "productName": "Razer Orochi V2 White"
+      },
+      "MICE:Black": {
+        "sku": "RZ01-03730300-R3M1",
+        "editorId": "6082388",
+        "editorMode": "CREATE",
+        "productName": "Razer Orochi V2 Black"
+      },
+      "TOP_SHELL:Top Shell": {
+        "sku": "RC30-03730500-R3M1",
+        "editorId": "7692622",
+        "editorMode": "CREATE",
+        "productName": "Razer Orochi V2 Top Shell"
+      },
+      "MOUSE_MATS:Medium": {
+        "sku": "RZ02-03331200-R3M1",
+        "editorId": "3161794",
+        "editorMode": "CREATE",
+        "productName": "Razer Gigantus V2 Medium"
+      },
+      "MOUSE_MATS:Large": {
+        "sku": "RZ02-03331300-R3M1",
+        "editorId": "3161796",
+        "editorMode": "CREATE",
+        "productName": "Razer Gigantus V2 Large"
+      },
+      "MOUSE_MATS:XXL": {
+        "sku": "RZ02-03331400-R3M1",
+        "editorId": "3161798",
+        "editorMode": "CREATE",
+        "productName": "Razer Gigantus V2 XXL"
+      }
+    }
+  }
+]

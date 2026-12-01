@@ -5,12 +5,55 @@
 // =========================================================
 import { getProductById } from "./productData";
 import type { Product } from "../types/product";
+import customCollections from "./customCollections.json";
+
+export interface CustomArtwork {
+    id: string;
+    label: string;
+    thumbnail: string;
+    texture: string;
+}
+
+function artworkLabel(collection: string, filename: string) {
+    const name = filename
+        .replace(/^\d+[a-z]?[_ -]+/i, "")
+        .replace(/(?:^|[ _-])(?:Gigantus[ _-]*V2|Orochi[ _-]*V2)(?:[ _-]+(?:XXL|Medium|Large|M|L|Top[ _-]*Shell))?(?=$|[ _-])/i, " ")
+        .replace(/\bCustoms\b/gi, " ")
+        .replace(/_/g, " ")
+        .replace(/([a-z])([A-Z])/g, "$1 $2")
+        .replace(/\s+/g, " ")
+        .trim();
+    const duplicate = name.toLowerCase().startsWith(collection.toLowerCase());
+    const variant = (duplicate ? name.slice(collection.length) : name)
+        .replace(/^[\s-]+/, "")
+        .replace(/^D(\d+)$/i, "디자인 $1");
+    return variant ? `${collection} · ${variant}` : collection;
+}
+
+export async function getCustomArtwork(option: string): Promise<CustomArtwork[]> {
+    const { default: catalog } = await import("./customArtwork.json");
+    const products: Record<string, string[]> = catalog.products;
+    const artworks: Record<string, CustomArtwork> = catalog.artworks;
+    const choices = new Map<string, CustomArtwork>();
+    for (const collection of customCollections) {
+        const options: Record<string, { editorId: string }> = collection.options;
+        for (const id of products[options[option]?.editorId] ?? []) {
+            if (choices.has(id)) continue;
+            const artwork = artworks[id];
+            choices.set(id, { ...artwork, label: artworkLabel(collection.label, artwork.label) });
+        }
+    }
+    return [...choices.values()];
+}
 
 export interface CustomChoice {
     key: string;
     label: string;
     productId: number; // 미리보기 이미지를 가져올 상품
     note?: string; // 사이즈 치수 등
+    price?: number;
+    image?: string;
+    texture?: string;
 }
 
 interface CustomBase {
@@ -30,7 +73,6 @@ export interface MouseCustom extends CustomBase {
         title: string;
         price: number;
         features: string[];
-        designs: CustomChoice[];
     };
 }
 
@@ -68,12 +110,6 @@ export const customConfigs: CustomConfig[] = [
                 "교체 가능하고 설치 및 제거가 용이함",
                 "내구성 높은 폴리카보네이트 재료로 마모, 찢어짐에 대한 강한 내구성",
             ],
-            designs: [
-                { key: "black", label: "블랙", productId: 2022 },
-                { key: "white", label: "화이트", productId: 2023 },
-                { key: "quartz", label: "Quartz", productId: 2024 },
-                { key: "roblox", label: "Roblox", productId: 2079 },
-            ],
         },
     },
     {
@@ -89,22 +125,12 @@ export const customConfigs: CustomConfig[] = [
         productIds: [3032, 3030, 3031],
         // 가격은 사이즈별 상품 가격 (productData)
         sizes: [
-            { key: "M", label: "M", productId: 3032, note: "360 x 275 x 3 mm" },
-            { key: "L", label: "L", productId: 3030, note: "450 x 400 x 3 mm" },
-            { key: "XXL", label: "XXL", productId: 3031, note: "940 x 410 x 3 mm" },
+            { key: "M", label: "M", productId: 3032, note: "360 x 275 x 3 mm", price: 62900, image: "/images/customs/gigantus-v2.png" },
+            { key: "L", label: "L", productId: 3030, note: "450 x 400 x 3 mm", price: 70760 },
+            { key: "XXL", label: "XXL", productId: 3031, note: "940 x 410 x 3 mm", price: 94350 },
         ],
         designs: [
             { key: "black", label: "블랙", productId: 3030 },
-            { key: "hello-kitty", label: "Hello Kitty and Friends", productId: 3039 },
-            { key: "pompompurin", label: "Pompompurin", productId: 3040 },
-            { key: "blackpink", label: "BLACKPINK", productId: 3041 },
-            { key: "evangelion", label: "Evangelion (EVA-01)", productId: 3042 },
-            { key: "minecraft", label: "Minecraft", productId: 3043 },
-            { key: "wuthering-waves", label: "Wuthering Waves", productId: 3044 },
-            { key: "zenless-zone-zero", label: "Zenless Zone Zero", productId: 3045 },
-            { key: "counter-strike-2", label: "Counter-Strike 2", productId: 3046 },
-            { key: "keith-haring", label: "Keith Haring", productId: 3047 },
-            { key: "esl-gaming", label: "ESL Gaming", productId: 3048 },
         ],
     },
 ];
@@ -115,10 +141,10 @@ export const getCustomConfig = (product: Product) => customConfigs.find((config)
 export const getCustomPath = (product: Product) => `/products/${product.category}/${product.id}/customize`;
 
 // 선택지의 대표 이미지 · 갤러리 (상품이 없으면 빈 값)
-export const choiceImage = (choice: CustomChoice) => getProductById(choice.productId)?.image ?? "";
+export const choiceImage = (choice: CustomChoice) => choice.image ?? getProductById(choice.productId)?.image ?? "";
 export const choiceGallery = (choice: CustomChoice) => {
     const product = getProductById(choice.productId);
-    return product ? [...new Set([product.image, ...(product.gallery ?? [])])] : [];
+    return [...new Set([choiceImage(choice), ...(product?.gallery ?? [])].filter(Boolean))];
 };
 
 // 장바구니용 고유 번호 (일반 상품 id 와 겹치지 않게 900000 대 · 같은 구성은 같은 번호)

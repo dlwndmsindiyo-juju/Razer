@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
 import { getProductById } from "../../data/productData";
-import { choiceGallery, choiceImage, customCartId, getCustomPath, type CustomChoice, type CustomConfig } from "../../data/customData";
+import { choiceImage, customCartId, getCustomArtwork, getCustomPath, type CustomArtwork, type CustomChoice, type CustomConfig } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
 import type { Product } from "../../types/product";
 
@@ -40,18 +40,18 @@ function ChoiceRow({ choice, image, selected, extra, onSelect }: {
 }
 
 // 디자인 칸 (사진 위 · 이름 아래 · 3개씩)
-function ChoiceTile({ choice, image, selected, onSelect }: {
-    choice: CustomChoice; image: string; selected: boolean; onSelect: () => void;
+const ChoiceTile = memo(function ChoiceTile({ artwork, selected, onSelect }: {
+    artwork: CustomArtwork; selected: boolean; onSelect: (artwork: CustomArtwork) => void;
 }) {
     return (
         <li>
-            <button type="button" className="custom-studio__tile" aria-pressed={selected} onClick={onSelect}>
-                <span className="custom-studio__tile-img">{image ? <img src={image} alt="" /> : choice.label}</span>
-                <span>{choice.label}</span>
+            <button type="button" className="custom-studio__tile" aria-pressed={selected} onClick={() => onSelect(artwork)}>
+                <span className="custom-studio__tile-img"><img src={artwork.thumbnail} alt="" loading="lazy" decoding="async" /></span>
+                <span>{artwork.label}</span>
             </button>
         </li>
     );
-}
+});
 
 export function CustomStudio({ product, config }: { product: Product; config: CustomConfig }) {
     const addCustomItem = useCartStore((state) => state.addCustomItem);
@@ -62,11 +62,21 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     const initialSize = !isMouse ? config.sizes.find((s) => s.productId === product.id) ?? config.sizes[0] : undefined;
     const [color, setColor] = useState(initialColor);
     const [shell, setShell] = useState<CustomChoice | undefined>(undefined); // 탑 쉘은 선택 (추가 안 함 가능)
+    const [mousePrint, setMousePrint] = useState<CustomChoice>();
     const [size, setSize] = useState(initialSize);
     const [design, setDesign] = useState(!isMouse ? config.designs[0] : undefined);
     const [tab, setTab] = useState<TabId>(isMouse ? "color" : "size");
     const [panelOpen, setPanelOpen] = useState(false); // 키보드처럼 처음엔 닫힘
     const [view, setView] = useState(0);
+    const stage = useRef<HTMLDivElement>(null);
+    const scene = useRef<ReturnType<typeof import("./customStudioScene").mountCustomStudio> | null>(null);
+    const activeView = useRef(0);
+    const [failedPreview, setFailedPreview] = useState("");
+    const [shellOnly, setShellOnly] = useState(false);
+    const [artworkList, setArtworkList] = useState<{ option: string; designs?: CustomArtwork[] }>();
+    const [textureStatus, setTextureStatus] = useState<{ key: string; status: "ready" | "error" }>();
+    const [retry, setRetry] = useState(0);
+    const updateTexture = useRef<() => void>(() => {});
     const [toast, setToast] = useState("");
 
     // 알림 (2.5초 뒤 사라짐)
@@ -80,6 +90,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
         ? [
             { id: "color", label: "색상", icon: "color" },
             { id: "shell", label: "탑 쉘", icon: "mouse" },
+            { id: "design", label: "디자인", icon: "color" },
             { id: "info", label: "정보", icon: "info" },
         ]
         : [
@@ -91,34 +102,89 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     // 블랙(기본) 디자인은 고른 사이즈의 상품 사진
     const designChoice = design && size && design.key === "black" ? { ...design, productId: size.productId } : design;
     // 미리보기 사진: 마우스는 탑 쉘을 고르면 탑 쉘 디자인 · 아니면 본체 색상 / 패드는 디자인
-    const previewChoice = isMouse ? shell ?? color : designChoice;
-    const gallery = useMemo(() => (previewChoice ? choiceGallery(previewChoice) : []), [previewChoice]);
-    const viewList = views.filter((item) => item.index < gallery.length);
-    const image = gallery[Math.min(view, gallery.length - 1)] ?? product.image;
+    const previewChoice = isMouse ? shell ?? (shellOnly ? color : mousePrint ?? color) : designChoice;
+    const image = (previewChoice && choiceImage(previewChoice)) || product.image;
+    const kind = config.kind;
+    const colorKey = color?.key ?? "black";
+    const sizeKey = size?.key ?? "M";
+    const designKey = shell ? "black" : colorKey;
+    const texture = previewChoice?.texture;
+    const previewKey = [kind, colorKey, sizeKey, shellOnly].join("|");
+    const textureKey = [previewKey, designKey, texture, retry].join("|");
+    const currentStatus = textureStatus?.key === textureKey ? textureStatus.status : "loading";
+    const previewUnavailable = failedPreview === previewKey;
+    const officialOption = isMouse
+        ? tab === "shell" ? "TOP_SHELL:Top Shell" : colorKey === "quartz" ? "" : `MICE:${colorKey === "white" ? "White" : "Black"}`
+        : `MOUSE_MATS:${sizeKey === "M" ? "Medium" : sizeKey === "L" ? "Large" : "XXL"}`;
+    const designs = artworkList?.option === officialOption ? artworkList.designs : undefined;
+    const showDesigns = tab === "design" || tab === "shell";
+    const selectedDesign = isMouse ? (tab === "shell" ? shell : mousePrint) : design;
 
-    const sizePrice = (choice: CustomChoice) => getProductById(choice.productId)?.price ?? 0;
+    useEffect(() => {
+        if (!panelOpen || !showDesigns || !officialOption) return;
+        let active = true;
+        void getCustomArtwork(officialOption).then((designs) => {
+            if (active) setArtworkList({ option: officialOption, designs });
+        }).catch(() => { if (active) setArtworkList({ option: officialOption }); });
+        return () => { active = false; };
+    }, [panelOpen, showDesigns, officialOption]);
+
+    useEffect(() => {
+        const host = stage.current;
+        if (!host) return;
+        let active = true;
+        void import("./customStudioScene").then(({ mountCustomStudio }) => {
+            if (!active) return;
+            scene.current = mountCustomStudio(host, { kind, color: colorKey, size: sizeKey, shellOnly });
+            scene.current.setView(activeView.current);
+            setFailedPreview("");
+            updateTexture.current();
+        }).catch(() => { if (active) setFailedPreview(previewKey); });
+        return () => {
+            active = false;
+            scene.current?.dispose();
+            scene.current = null;
+        };
+    }, [kind, colorKey, sizeKey, shellOnly, previewKey]);
+
+    useEffect(() => {
+        updateTexture.current = () => {
+            void scene.current?.setTexture(texture, designKey, (status) => setTextureStatus({ key: textureKey, status }));
+        };
+        updateTexture.current();
+    }, [texture, designKey, textureKey]);
+
+    useEffect(() => {
+        activeView.current = view;
+        scene.current?.setView(view);
+    }, [view]);
+
+    const sizePrice = (choice: CustomChoice) => choice.price ?? getProductById(choice.productId)?.price ?? 0;
     const price = isMouse
         ? config.price + (shell ? config.topShell.price : 0)
         : size ? sizePrice(size) : 0;
 
     // 선택 요약 (장바구니 옵션 글자)
     const summary = isMouse
-        ? [{ label: "색상", value: color?.label ?? "" }, { label: "탑 쉘", value: shell ? shell.label : "추가 안 함" }]
+        ? [{ label: "색상", value: color?.label ?? "" }, ...(mousePrint ? [{ label: "본체 디자인", value: mousePrint.label }] : []), { label: "탑 쉘", value: shell ? shell.label : "추가 안 함" }]
         : [{ label: "사이즈", value: size?.label ?? "" }, { label: "디자인", value: design?.label ?? "" }];
 
     const reset = () => {
         setColor(initialColor);
         setShell(undefined);
+        setMousePrint(undefined);
         setSize(initialSize);
         setDesign(!isMouse ? config.designs[0] : undefined);
         setTab(isMouse ? "color" : "size");
         setView(0);
+        scene.current?.setView(0);
+        setShellOnly(false);
         setPanelOpen(false);
         setToast("");
     };
 
     const addToCart = () => {
-        const keys = isMouse ? [config.key, color?.key ?? "", shell?.key ?? "none"] : [config.key, size?.key ?? "", design?.key ?? ""];
+        const keys = isMouse ? [config.key, color?.key ?? "", mousePrint?.key ?? "none", shell?.key ?? "none"] : [config.key, size?.key ?? "", design?.key ?? ""];
         addCustomItem({
             ...product,
             id: customCartId(keys),
@@ -132,22 +198,41 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
         setToast("장바구니에 담았어요.");
     };
 
-    const changeView = (index: number) => setView(index);
+    const changeView = (index: number) => {
+        scene.current?.setView(index);
+        setView(index);
+    };
+
+    const chooseArtwork = useCallback((artwork: CustomArtwork) => {
+        const choice = {
+            key: `artwork-${artwork.id}`, label: artwork.label,
+            image: artwork.thumbnail, texture: artwork.texture, productId: product.id,
+        };
+        if (!isMouse) setDesign(choice);
+        else if (tab === "shell") setShell(choice);
+        else {
+            setMousePrint(choice);
+            setShell(undefined);
+            setShellOnly(false);
+        }
+    }, [isMouse, tab, product.id]);
 
     return (
         <section className="keyboard-customize custom-studio">
-            {/* 제목 · 상품 상세 링크 (키보드 커스텀 화면과 같은 구성) */}
+            {/* 제목 (상품 상세로 돌아가기는 위 경로에서) */}
             <div className="keyboard-customize__heading">
                 <div>
-                    <Link to={`/products/${product.category}/${product.id}`}>← 상품 상세</Link>
                     <h2>{config.title}</h2>
                 </div>
             </div>
 
             <div className="keyboard-customize__viewer">
                 <div className="keyboard-customize__workspace">
-                    <div className={`keyboard-customize__stage custom-studio__stage${panelOpen ? " is-panel-open" : ""}`}>
-                        <img key={image} className="custom-studio__image" src={image} alt={`${config.title} 미리보기`} />
+                    <div ref={stage} className="keyboard-customize__stage custom-studio__stage">
+                        {texture && !previewUnavailable && currentStatus === "loading" && (
+                            <p className="custom-studio__texture-status" role="status">디자인 적용 중…</p>
+                        )}
+                        {previewUnavailable && <img className="custom-studio__image" src={image} alt={`${config.title} 상품 사진`} />}
                     </div>
 
                     <div className="keyboard-customize__aside">
@@ -172,7 +257,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                                 <ul className="custom-studio__rows">
                                     {config.colors.map((choice) => (
                                         <ChoiceRow key={choice.key} choice={choice} image={choiceImage(choice)} selected={color?.key === choice.key}
-                                            onSelect={() => { setColor(choice); setView(0); }} />
+                                            onSelect={() => { setColor(choice); setMousePrint(undefined); setShellOnly(false); setView(0); }} />
                                     ))}
                                 </ul>
                             )}
@@ -183,18 +268,10 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                                     <p className="custom-studio__note">
                                         {config.topShell.title} · +{won(config.topShell.price)}
                                     </p>
-                                    <ul className="custom-studio__tiles">
-                                        <li>
-                                            <button type="button" className="custom-studio__tile" aria-pressed={!shell} onClick={() => { setShell(undefined); setView(0); }}>
-                                                <span className="custom-studio__tile-img custom-studio__tile-img--none">기본</span>
-                                                <span>추가 안 함</span>
-                                            </button>
-                                        </li>
-                                        {config.topShell.designs.map((choice) => (
-                                            <ChoiceTile key={choice.key} choice={choice} image={choiceImage(choice)} selected={shell?.key === choice.key}
-                                                onSelect={() => { setShell(choice); setView(0); }} />
-                                        ))}
-                                    </ul>
+                                    <div className="keyboard-customize__views" role="group" aria-label="탑 쉘 미리보기">
+                                        <button type="button" aria-pressed={!shellOnly} onClick={() => setShellOnly(false)}>마우스에 적용</button>
+                                        <button type="button" aria-pressed={shellOnly} onClick={() => setShellOnly(true)}>탑 쉘만 보기</button>
+                                    </div>
                                 </>
                             )}
 
@@ -203,23 +280,46 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                                 <ul className="custom-studio__rows">
                                     {config.sizes.map((choice) => (
                                         <ChoiceRow key={choice.key} choice={choice} image={choiceImage(choice)} selected={size?.key === choice.key}
-                                            extra={won(sizePrice(choice))} onSelect={() => setSize(choice)} />
+                                            extra={won(sizePrice(choice))} onSelect={() => {
+                                                if (size?.key === choice.key) return;
+                                                setSize(choice);
+                                                setDesign(config.designs[0]);
+                                            }} />
                                     ))}
                                 </ul>
                             )}
 
-                            {/* 패드 · 디자인 */}
-                            {!isMouse && tab === "design" && (
-                                <ul className="custom-studio__tiles">
-                                    {config.designs.map((choice) => {
-                                        const shown = choice.key === "black" && size ? { ...choice, productId: size.productId } : choice;
-                                        return <ChoiceTile key={choice.key} choice={choice} image={choiceImage(shown)} selected={design?.key === choice.key}
-                                            onSelect={() => { setDesign(choice); setView(0); }} />;
-                                    })}
-                                </ul>
+                            {showDesigns && (
+                                <>
+                                    <ul className="custom-studio__tiles" aria-label="개별 디자인">
+                                        <li>
+                                            <button type="button" className="custom-studio__tile"
+                                                aria-pressed={!selectedDesign || selectedDesign.key === "black"}
+                                                onClick={() => {
+                                                    if (isMouse && tab === "shell") setShell(undefined);
+                                                    else if (isMouse) {
+                                                        setMousePrint(undefined);
+                                                        setShell(undefined);
+                                                        setShellOnly(false);
+                                                    } else setDesign(config.designs[0]);
+                                                }}>
+                                                <span className="custom-studio__tile-img">
+                                                    {!isMouse && size ? <img src={choiceImage(size)} alt="" /> : "기본"}
+                                                </span>
+                                                <span>{tab === "shell" ? "추가 안 함" : !isMouse ? "블랙" : "기본 색상"}</span>
+                                            </button>
+                                        </li>
+                                        {designs?.map((artwork) => (
+                                            <ChoiceTile key={artwork.id} artwork={artwork}
+                                                selected={selectedDesign?.key === `artwork-${artwork.id}`} onSelect={chooseArtwork} />
+                                        ))}
+                                    </ul>
+                                    {!officialOption && <p className="custom-studio__note">이 색상에는 적용할 본체 디자인이 없어요.</p>}
+                                    {officialOption && !designs && <p className="custom-studio__note" role="status">
+                                        {artworkList?.option === officialOption ? "디자인 목록을 불러오지 못했어요." : "디자인을 불러오는 중이에요."}
+                                    </p>}
+                                </>
                             )}
-
-                            {/* 정보 (특징 · 공식 사이트) · 키보드 사양 목록과 같은 칸 */}
                             {tab === "info" && (
                                 <div className="custom-studio__info">
                                     <strong>{config.title}{isMouse && ` · ${won(config.price)}`}</strong>
@@ -232,13 +332,16 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                                         <strong>패드 크기</strong>
                                         <ul className="keyboard-customize__values">{config.sizes.map((choice) => <li key={choice.key}>{choice.label}: {choice.note}</li>)}</ul>
                                     </>}
-                                    <a href={config.link} target="_blank" rel="noreferrer">
-                                        자세한 정보 <img src="/icons/ui/external-link.svg" alt="" />
-                                    </a>
                                 </div>
                             )}
 
                             {/* 선택한 구성 (키보드의 색상 / 레이아웃 표시와 같은 모양) */}
+                            {texture && currentStatus === "error" && (
+                                <div className="keyboard-customize__views">
+                                    <p className="custom-studio__note" role="status">선택한 디자인 이미지를 불러오지 못했어요.</p>
+                                    <button type="button" onClick={() => setRetry((attempt) => attempt + 1)}>다시 시도</button>
+                                </div>
+                            )}
                             <ul className="keyboard-customize__selected">
                                 {summary.map((line) => (
                                     <li key={line.label}>
@@ -254,8 +357,8 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                 {/* 아래 줄: 보기 각도 (왼쪽) · 초기화 · 가격 · 장바구니 담기 (오른쪽) */}
                 <div className="keyboard-customize__toolbar">
                     <div className="keyboard-customize__views" role="group" aria-label="보기 각도">
-                        {viewList.map((item) => (
-                            <button key={item.label} type="button" aria-pressed={view === item.index} onClick={() => changeView(item.index)}>
+                        {views.map((item) => (
+                            <button key={item.label} type="button" aria-pressed={view === item.index} disabled={previewUnavailable} onClick={() => changeView(item.index)}>
                                 {item.label}
                             </button>
                         ))}

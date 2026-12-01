@@ -166,7 +166,6 @@ function ProductViewer({ product }: { product: Product }) {
         <section className="keyboard-customize">
             <div className="keyboard-customize__heading">
                 <div>
-                    <Link to={`/products/${product.category}/${product.id}`}>← 상품 상세</Link>
                     <h2>{product.title}</h2>
                 </div>
             </div>

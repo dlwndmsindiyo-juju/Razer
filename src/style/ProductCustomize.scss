@@ -41,16 +41,11 @@
         gap: 1rem;
         margin-bottom: clamp(1.5rem, 4vw, 3.75rem);
 
-        a {
-            @include body-14-r;
-            color: $neutral-color-100;
-        }
-
         h2 {
             @include heading-24-b;
             font-size: clamp(1rem, 3vw, 2rem);
             line-height: 1;
-            margin: 0.625rem 0 0;
+            margin: 0;
         }
 
     }
@@ -308,6 +303,19 @@
 // =========================================================
 .keyboard-customize.custom-studio {
 
+    .custom-studio__texture-status {
+        position: absolute;
+        z-index: 1;
+        bottom: 1rem;
+        left: 1rem;
+        margin: 0;
+        padding: 0.5rem 0.75rem;
+        border-radius: $radius-sm;
+        color: $neutral-color-white;
+        background: $body-bg;
+        pointer-events: none;
+    }
+
     // 미리보기 사진 (가운데 · 제품 필터 창이 열리면 왼쪽으로 비켜남)
     .custom-studio__stage {
         display: grid;
@@ -414,10 +422,10 @@
         color: $neutral-color-100;
     }
 
-    // 디자인 칸 (3개씩 · 사진 위 · 이름 아래)
+    // 디자인 카드 두 열
     .custom-studio__tiles {
         display: grid;
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 0.5rem;
         margin: 0.75rem 0 1rem;
     }
@@ -434,6 +442,7 @@
         color: $neutral-color-white;
         text-align: center;
         word-break: keep-all;
+        overflow-wrap: anywhere;
 
         &:hover:not(:disabled) {
             background: $neutral-color-700;
