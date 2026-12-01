@@ -3,6 +3,7 @@ import { withoutPersonImages } from "../../data/personImages";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getBadgeLabel, getProductById, getSeriesTitle, isInCollection, productData } from "../../data/productData";
 import { detailGifts, keyboardActions } from "../../data/detailData";
+import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview";
 import { getCustomConfig, getCustomPath } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
 import type { Product } from "../../types/product";
@@ -71,10 +72,11 @@ const ProductDetails = ({ product }: { product: Product }) => {
         return gallery.length > 0 ? gallery : [product.image];
     }, [product]);
     const recommended = useMemo(() => getRecommended(product), [product]);
-    const isKeyboard = product.category === "keyboards";
+    const isKeyboard = isKeyboardProduct(product);
     // 커스터마이징: 키보드(3D) · 커스텀 가능한 마우스 · 마우스 패드 (data/customData)
     const custom = getCustomConfig(product);
-    const customizeTo = isKeyboard ? keyboardActions.customizeTo(product.id) : custom ? getCustomPath(product) : undefined;
+    const customizeTo = isKeyboard && getProductPreview(product)
+        ? keyboardActions.customizeTo(product.id) : custom ? getCustomPath(product) : undefined;
 
     const soldOut = isSoldOut(product);
     const unverified = product.stockStatus === "unverified";

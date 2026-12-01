@@ -9,6 +9,7 @@ export function mountKeyboardScene(
         getFeel: () => SwitchFeel | undefined;
         lightingFallback?: "rainbow" | "lavender";
         edgeLighting?: boolean;
+        lightColor?: string;
         onReady: (scene: {
             canType: boolean;
             canLight: boolean;
