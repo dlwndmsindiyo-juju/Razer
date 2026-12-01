@@ -1,7 +1,7 @@
 import { Box3, Color, DirectionalLight, HemisphereLight, MathUtils, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, ACESFilmicToneMapping } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { AdditiveBlending, DataTexture, DoubleSide, InstancedMesh, LinearFilter, Matrix4, MeshBasicMaterial, PlaneGeometry, RGBAFormat } from "three";
+import { AdditiveBlending, DataTexture, DoubleSide, InstancedMesh, LinearFilter, Matrix4, MeshBasicMaterial, PlaneGeometry, RGBAFormat, Source } from "three";
 
 const angles = {
     hero: [.20, .66, .81],
@@ -26,7 +26,7 @@ const codeLabels = {
     NumpadSubtract: "Numpad -", NumpadAdd: "Numpad +", NumpadDecimal: "Numpad .", NumpadEnter: "Numpad Enter",
 };
 
-function addLightSpill(scene, sources, resources, aroundKeys = false) {
+function addLightSpill(scene, sources, resources, aroundKeys = false, contour = false) {
     if (!sources.length) return null;
     const resolution = 64;
     const pixels = new Uint8Array(resolution * resolution * 4);
@@ -34,7 +34,11 @@ function addLightSpill(scene, sources, resources, aroundKeys = false) {
         for (let x = 0; x < resolution; x++) {
             const radius = Math.hypot(2 * x / (resolution - 1) - 1, 2 * y / (resolution - 1) - 1);
             const edgeFade = aroundKeys ? MathUtils.smoothstep(radius, .18, .48) : 1;
-            const fade = MathUtils.smoothstep(1 - radius, 0, 1) * edgeFade;
+            const u = Math.abs(2 * x / (resolution - 1) - 1);
+            const v = Math.abs(2 * y / (resolution - 1) - 1);
+            const outline = Math.max(u, v) + .5 * Math.hypot(Math.max(0, u - .69), Math.max(0, v - .69));
+            const fade = contour ? 1 - MathUtils.smoothstep(Math.abs(outline - .84), .02, .16)
+                : MathUtils.smoothstep(1 - radius, 0, 1) * edgeFade;
             const index = (y * resolution + x) * 4;
             pixels.set([0, Math.round(255 * fade), 0, 255], index);
         }
@@ -108,6 +112,33 @@ function addKeyLightLeak(scene, sources, resources) {
     scene.add(leak);
     [leak, geometry, material, mask].forEach(resource => resources.add(resource));
     return leak;
+}
+
+function legendMask(texture) {
+    const image = texture.image;
+    if (!image?.width || !image.height) return null;
+    const canvas = document.createElement("canvas");
+    canvas.width = image.width;
+    canvas.height = image.height;
+    const context = canvas.getContext("2d");
+    if (!context) return null;
+    context.drawImage(image, 0, 0);
+    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+    for (let i = 0; i < pixels.data.length; i += 4) {
+        const r = pixels.data[i];
+        const g = pixels.data[i + 1];
+        const b = pixels.data[i + 2];
+        const green = MathUtils.smoothstep(g - Math.max(r, b), 13, 72);
+        const white = MathUtils.smoothstep(Math.min(r, g, b), 76, 170);
+        const amount = Math.round(Math.max(green, white * .45) * pixels.data[i + 3]);
+        pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = amount;
+        pixels.data[i + 3] = 255;
+    }
+    const mask = texture.clone();
+    context.putImageData(pixels, 0, 0);
+    mask.source = new Source(canvas);
+    mask.needsUpdate = true;
+    return mask;
 }
 
 export async function mountKeyboardScene(stage, modelUrl, options) {
@@ -228,6 +259,8 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
         const keys = new Map();
         const caps = [];
         const glowing = new Map();
+        const lightColor = options.lightColor ? new Color(options.lightColor) : null;
+        const legendMaterials = new Set();
         const emitters = [];
         const scale = new Vector3();
         model.traverse(obj => {
@@ -236,12 +269,16 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
                 const isLight = /^(?:rgb(?:[ _]|$)|diffuser[ _]|switch[ _]light|media[ _]control[ _]rgb)|underglow|rgb[ _].*edge/i.test(obj.name)
                     || /^(?:rgb_diffuser|key_rgb|housing_rgb)$/.test(part ?? "");
                 for (const material of [obj.material].flat()) {
+                    if (lightColor && material.emissive && (/^Legend|^Photo \| Product-specific key prints/i.test(material.name))) {
+                        legendMaterials.add(material);
+                    }
                     if (!isLight || !material.emissive?.getHex() || material.emissiveIntensity <= 0) continue;
                     glowing.set(material, material.emissiveIntensity);
+                    if (lightColor) material.emissive.copy(lightColor);
                     emitters.push({ obj, color: material.emissive });
                 }
             }
-            if (!slot || !label || !["keycap", "legend"].includes(part)) return;
+            if (!slot || !label || !["keycap", "legend", "key_legend"].includes(part)) return;
             if (obj.parent?.userData.key_slot === slot && obj.parent.userData.part === part) return;
             if (!keys.has(slot)) keys.set(slot, { label, pieces: [], held: false, tapUntil: 0, amount: 0 });
             const key = keys.get(slot);
@@ -258,6 +295,15 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
                 caps.push(mesh);
             });
         });
+        for (const material of legendMaterials) {
+            const mask = material.map && legendMask(material.map);
+            if (mask) {
+                material.emissiveMap = mask;
+                resources.add(mask);
+            }
+            material.emissive.copy(lightColor);
+            glowing.set(material, 1);
+        }
 
         const box = new Box3();
         const capBounds = [...keys.values()].filter(key => key.cap).map(key => {
@@ -267,7 +313,7 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
         const pitch = .01905;
         const edgeSources = [];
         const litCaps = new Map();
-        const sources = emitters.flatMap(({ obj, color }) => {
+        const sources = (lightColor ? [] : emitters).flatMap(({ obj, color }) => {
             box.setFromObject(obj);
             const position = box.getCenter(new Vector3());
             const dimensions = box.getSize(new Vector3());
@@ -287,7 +333,15 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
             edgeSources.push(source);
             return [];
         });
-        if (!litCaps.size && options.lightingFallback) {
+        if (lightColor) {
+            for (const cap of capBounds) {
+                litCaps.set(cap, lightColor);
+                sources.push({
+                    center: new Vector3(cap.center.x, cap.bottom + .0008, cap.center.z),
+                    width: cap.size.x + .004, depth: cap.size.z + .004, color: lightColor,
+                });
+            }
+        } else if (!litCaps.size && options.lightingFallback) {
             const modelLights = [...sources];
             capBounds.forEach(cap => {
                 const { center, size: dimensions, bottom } = cap;
@@ -330,7 +384,7 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
                 }
             }
         }
-        const lightSpill = addLightSpill(scene, sources, resources, true);
+        const lightSpill = addLightSpill(scene, sources, resources, true, Boolean(lightColor));
         const edgeSpill = addLightSpill(scene, edgeSources, resources);
         const keyLightLeak = addKeyLightLeak(scene, [...litCaps].map(([cap, color]) => ({ cap, color })), resources);
         for (const [material, intensity] of glowing) material.emissiveIntensity = Math.max(intensity, .85);
