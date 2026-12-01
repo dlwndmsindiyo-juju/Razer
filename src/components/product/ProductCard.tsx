@@ -17,6 +17,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
         setLiked((prev) => !prev);
     };
 
+    // 할인율 (원가 · 판매가 숫자로 계산 · 원가가 더 클 때만)
+    const toNumber = (value?: string) => Number((value ?? "").replace(/[^\d]/g, "")) || 0;
+    const sale = toNumber(product.price);
+    const original = toNumber(product.originalPrice);
+    const discount = sale && original > sale ? Math.round((1 - sale / original) * 100) : null;
+
     const thumbContent = product.image ? (
         <img src={product.image} alt={product.name} className="product-card__image" loading="lazy" decoding="async" />
     ) : (
@@ -68,7 +74,12 @@ export const ProductCard = ({ product }: ProductCardProps) => {
             ) : (
                 <strong className="product-card__name">{product.name}</strong>
             )}
-            <p className="product-card__price">{product.originalPrice && <del>{product.originalPrice}원</del>}{product.price}</p>
+            {/* 가격: 할인 상품은 상세 페이지와 같은 순서 (할인율 · 판매가 · 원가) */}
+            <p className="product-card__price">
+                {discount && <span className="product-card__discount">{discount}%</span>}
+                <strong>{product.price}</strong>
+                {discount && <del>{product.originalPrice}원</del>}
+            </p>
         </div>
     );
 };

@@ -81,6 +81,7 @@ export interface Product {
 export interface CartItem extends Product {
     size: string; // 기존 코드의 옵션 식별 필드. 키보드에서는 선택한 옵션 값 저장
     count: number;
+    link?: string; // 상품 링크 (커스텀 상품은 커스텀 페이지 · 없으면 상세 페이지)
 }
 
 // Firestore users/{uid} 문서에서 읽어오는 주문 내역

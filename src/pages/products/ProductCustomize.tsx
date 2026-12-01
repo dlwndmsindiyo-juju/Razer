@@ -3,6 +3,8 @@ import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getProductById, getSeriesProducts } from "../../data/productData";
 import { getProductPreview } from "../../data/keyboardPreview";
 import { keyboardActions } from "../../data/detailData";
+import { getCustomConfig } from "../../data/customData";
+import { CustomStudio } from "./CustomStudio";
 import type { Product } from "../../types/product";
 import type { mountKeyboardScene, SwitchFeel, ViewAngle } from "./keyboardScene";
 import "../../style/ProductCustomize.scss";
@@ -164,7 +166,6 @@ function ProductViewer({ product }: { product: Product }) {
         <section className="keyboard-customize">
             <div className="keyboard-customize__heading">
                 <div>
-                    <Link to={`/products/${product.category}/${product.id}`}>← 상품 상세</Link>
                     <h2>{product.title}</h2>
                 </div>
             </div>
@@ -280,6 +281,9 @@ function ProductViewer({ product }: { product: Product }) {
 export function ProductCustomize() {
     const { category, productId } = useParams();
     const product = /^\d+$/.test(productId ?? "") ? getProductById(Number(productId)) : undefined;
+    // 마우스 · 마우스 패드 커스텀 (Razer Customs · Orochi V2 · Gigantus V2)
+    const custom = product && product.category === category ? getCustomConfig(product) : undefined;
+    if (product && custom) return <CustomStudio key={product.id} product={product} config={custom} />;
     if (!product || product.category !== category || (category !== "keyboards" && !getProductPreview(product))) {
         return <section className="keyboard-customize"><h1>3D로 볼 수 있는 상품을 찾을 수 없어요.</h1><Link to="/search">전체 상품 보기</Link></section>;
     }

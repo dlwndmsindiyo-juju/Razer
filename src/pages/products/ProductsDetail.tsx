@@ -3,6 +3,7 @@ import { withoutPersonImages } from "../../data/personImages";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getBadgeLabel, getProductById, getSeriesTitle, isInCollection, productData } from "../../data/productData";
 import { detailGifts, keyboardActions } from "../../data/detailData";
+import { getCustomConfig, getCustomPath } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
 import type { Product } from "../../types/product";
 import { ImageOrText } from "../../components/common/ImageOrText";
@@ -71,7 +72,9 @@ const ProductDetails = ({ product }: { product: Product }) => {
     }, [product]);
     const recommended = useMemo(() => getRecommended(product), [product]);
     const isKeyboard = product.category === "keyboards";
-    const customizeTo = isKeyboard ? keyboardActions.customizeTo(product.id) : undefined;
+    // 커스터마이징: 키보드(3D) · 커스텀 가능한 마우스 · 마우스 패드 (data/customData)
+    const custom = getCustomConfig(product);
+    const customizeTo = isKeyboard ? keyboardActions.customizeTo(product.id) : custom ? getCustomPath(product) : undefined;
 
     const soldOut = isSoldOut(product);
     const unverified = product.stockStatus === "unverified";
@@ -116,12 +119,14 @@ const ProductDetails = ({ product }: { product: Product }) => {
                 {/* 왼쪽 위: 이미지 */}
                 <div className="product-detail__gallery">
                     <ProductGallery key={product.id} images={images} alt={product.title}>
-                        {isKeyboard && (
+                        {(isKeyboard || custom) && (
                             <div className="pd-gallery__actions">
-                                <button type="button" className="pd-gallery__sound" onClick={playSound}>
-                                    <ImageOrText src={keyboardActions.soundIcon} alt="" label="" />
-                                    {keyboardActions.soundLabel}
-                                </button>
+                                {isKeyboard ? (
+                                    <button type="button" className="pd-gallery__sound" onClick={playSound}>
+                                        <ImageOrText src={keyboardActions.soundIcon} alt="" label="" />
+                                        {keyboardActions.soundLabel}
+                                    </button>
+                                ) : <span />}
                                 {customizeTo && (
                                     <Link to={customizeTo} className="pd-gallery__customize">
                                         {keyboardActions.customizeLabel}

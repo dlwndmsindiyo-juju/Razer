@@ -186,6 +186,7 @@ export function Payment() {
 
     return <div className="design-page pay-page">
         <h1 className="pay-page__title">결제하기</h1>
+        <Link to="/info/service/faq">결제 도움말</Link>
         <form className="pay" onSubmit={submit} noValidate>
             {/* 왼쪽: 한 박스 안에 구역을 선으로 나눔 */}
             <div className="pay__main pay-panel">
@@ -197,7 +198,7 @@ export function Payment() {
                             const product = getProductById(item.id);
                             const spec = itemSpec(item);
                             return <li className="pay-item" key={item.id}>
-                                <Link className="pay-item__image" to={`/products/${item.category}/${item.id}`}>
+                                <Link className="pay-item__image" to={item.link ?? `/products/${item.category}/${item.id}`}>
                                     <img src={item.image} alt="" />
                                 </Link>
                                 <div className="pay-item__info">

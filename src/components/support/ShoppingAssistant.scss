@@ -1,0 +1,344 @@
+@use "../../variables" as v;
+
+$launcher-height: 2.875rem;
+
+.shopping-assistant {
+    --shopping-assistant-bottom: calc(
+        var(--floating-actions-bottom) + var(--floating-actions-top-size) +
+        var(--floating-actions-gap) + #{$launcher-height} + 0.75rem
+    );
+    position: fixed;
+    inset: auto var(--floating-actions-right) var(--shopping-assistant-bottom) auto;
+    margin: 0;
+    width: min(26rem, calc(100% - var(--floating-actions-right) - 0.75rem));
+    max-width: none;
+    max-height: max(0px, calc(100dvh - var(--shopping-assistant-bottom) - 0.75rem));
+    padding: 0;
+    border: 1px solid v.$neutral-color-500;
+    border-radius: 1.5rem;
+    color: v.$neutral-color-white;
+    background: v.$neutral-color-black;
+    box-shadow: 0 1rem 3rem rgba(v.$neutral-color-black, 0.5);
+    overflow: auto;
+
+    &::backdrop {
+        background: rgba(v.$neutral-color-black, 0.45);
+    }
+
+    button:focus-visible, a:focus-visible, select:focus-visible,
+    input:focus-visible, textarea:focus-visible {
+        outline: 2px solid v.$main-primary-color;
+        outline-offset: 3px;
+    }
+
+    &__launcher {
+        position: relative;
+        display: grid;
+        place-items: center;
+        width: 4.375rem;
+        height: $launcher-height;
+        padding: 0;
+        border: 1px solid v.$neutral-color-300;
+        border-radius: 1.25rem;
+        background: v.$neutral-color-black;
+        color: v.$neutral-color-50;
+        cursor: pointer;
+
+        &::after {
+            position: absolute;
+            right: 0.875rem;
+            bottom: -0.25rem;
+            width: 0.5rem;
+            height: 0.5rem;
+            transform: rotate(45deg);
+            border-right: 1px solid v.$neutral-color-300;
+            border-bottom: 1px solid v.$neutral-color-300;
+            border-radius: 0 0 0.125rem;
+            background: v.$neutral-color-black;
+            content: "";
+        }
+
+        &:focus-visible {
+            outline: 2px solid v.$neutral-color-white;
+            outline-offset: 3px;
+        }
+    }
+
+    &__dots {
+        display: flex;
+        gap: 0.3125rem;
+
+        span {
+            width: 0.3125rem;
+            height: 0.3125rem;
+            border-radius: 50%;
+            background: currentColor;
+        }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        &__launcher:is(:hover, :focus-visible, :active) .shopping-assistant__dots span {
+            animation: shopping-assistant-dot-roll 0.8s ease-in-out both;
+
+            &:nth-child(2) { animation-delay: 0.1s; }
+            &:nth-child(3) { animation-delay: 0.2s; }
+        }
+    }
+
+    &__header {
+        position: sticky;
+        top: 0;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        gap: 0.625rem;
+        padding: 0.625rem 1rem;
+        border-bottom: 1px solid v.$neutral-color-500;
+        background: v.$neutral-color-black;
+
+        img {
+            width: 1.75rem;
+            height: 1.75rem;
+        }
+
+        h2 {
+            flex: 1;
+            font-size: 1.125rem;
+        }
+
+        button {
+            width: 2.75rem;
+            height: 2.75rem;
+            border: 0;
+            border-radius: 50%;
+            background: v.$neutral-color-500;
+            color: inherit;
+            font-size: 1.5rem;
+            cursor: pointer;
+        }
+
+        .shopping-assistant__end {
+            width: auto;
+            padding: 0 0.625rem;
+            border: 1px solid v.$neutral-color-500;
+            border-radius: 0.5rem;
+            background: transparent;
+            font-size: 0.8125rem;
+        }
+    }
+
+    &__body {
+        display: grid;
+        gap: 1rem;
+        padding: 1rem;
+        line-height: 1.5;
+    }
+
+    &__intro {
+        display: grid;
+        justify-items: start;
+        gap: 0.625rem;
+
+        a {
+            display: inline-block;
+            margin-top: 0.375rem;
+            padding: 0.375rem 0.75rem;
+            border-radius: 0.5rem;
+            background: v.$neutral-color-700;
+            color: v.$neutral-color-white;
+        }
+    }
+
+    &__notice {
+        display: flex;
+        align-items: center;
+        gap: 0.5rem;
+        padding: 0.625rem 0.75rem;
+        border: 1px solid v.$neutral-color-500;
+        border-radius: 0.75rem;
+        color: v.$neutral-color-100;
+        font-size: 0.875rem;
+
+        img {
+            flex: none;
+        }
+    }
+
+    &__turn {
+        display: grid;
+        gap: 0.625rem;
+        scroll-margin-top: 4.5rem;
+    }
+
+    &__message {
+        justify-self: end;
+        padding: 0.5rem 0.75rem;
+        border-radius: 0.75rem 0.75rem 0.25rem 0.75rem;
+        background: v.$neutral-color-500;
+    }
+
+    &__sender {
+        display: flex;
+        align-items: center;
+        gap: 0.375rem;
+        color: v.$neutral-color-100;
+        font-size: 0.8125rem;
+
+        img {
+            width: 1rem;
+            height: 1rem;
+        }
+    }
+
+    &__topics {
+        display: flex;
+        flex-wrap: wrap;
+        margin-top: 0.5rem;
+        justify-content: flex-end;
+        gap: 0.5rem;
+
+        button {
+            min-height: 2.75rem;
+            padding: 0.375rem 0.75rem;
+            border: 1px solid v.$neutral-color-300;
+            border-radius: 1.5rem;
+            background: v.$neutral-color-black;
+            color: inherit;
+            font: inherit;
+            cursor: pointer;
+
+            &[aria-pressed="true"] {
+                border-color: v.$main-primary-color;
+                color: v.$main-primary-color;
+            }
+        }
+    }
+
+    &__status {
+        position: absolute;
+        width: 1px;
+        height: 1px;
+        overflow: hidden;
+        clip-path: inset(50%);
+    }
+
+    &__answer, &__comparison section {
+        display: grid;
+        gap: 0.625rem;
+        align-content: start;
+        min-width: 0;
+        padding: 0.875rem;
+        border-radius: 0.75rem;
+        background: v.$neutral-color-700;
+        overflow-wrap: anywhere;
+
+        h3, h4 {
+            font-size: 1rem;
+        }
+
+        a {
+            display: block;
+            padding: 0.375rem 0;
+            color: v.$main-primary-color;
+            text-decoration: underline;
+        }
+    }
+
+    &__answer[hidden] {
+        display: none;
+    }
+
+    &__form {
+        display: grid;
+        gap: 0.625rem;
+
+        a {
+            text-decoration: none;
+        }
+
+        fieldset {
+            display: grid;
+            gap: 0.625rem;
+            margin: 0;
+            padding: 0;
+            border: 0;
+            min-width: 0;
+        }
+
+        label {
+            display: grid;
+            gap: 0.25rem;
+        }
+
+        input:not([type="checkbox"]), textarea {
+            width: 100%;
+            padding: 0.5rem;
+            border: 1px solid v.$neutral-color-300;
+            border-radius: 0.375rem;
+            background: v.$neutral-color-black;
+            color: inherit;
+            font: inherit;
+        }
+
+        textarea { resize: vertical; }
+
+        .shopping-assistant__consent {
+            grid-template-columns: auto 1fr;
+            align-items: start;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+        }
+
+        button {
+            min-height: 2.75rem;
+            border: 0;
+            border-radius: 0.5rem;
+            background: v.$main-primary-color;
+            color: v.$neutral-color-black;
+            font: inherit;
+            font-weight: 700;
+            cursor: pointer;
+        }
+    }
+
+    &__form-error {
+        @include v.caption-12-r;
+        color: v.$auth-error-color;
+    }
+
+    &__select {
+        display: grid;
+        gap: 0.375rem;
+
+        select {
+            width: 100%;
+            min-height: 2.75rem;
+            padding: 0.375rem;
+            border: 1px solid v.$neutral-color-300;
+            border-radius: 0.375rem;
+            background: v.$neutral-color-panel;
+            color: inherit;
+            font: inherit;
+            color-scheme: dark;
+        }
+    }
+
+    &__comparison {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.5rem;
+
+        section {
+            padding: 0.625rem;
+            background: v.$neutral-color-panel;
+            font-size: 0.875rem;
+        }
+    }
+
+}
+
+@keyframes shopping-assistant-dot-roll {
+    0%, 75%, 100% { transform: translate(0, 0); }
+    30% { transform: translate(0.125rem, -0.25rem); }
+    52% { transform: translate(0.1875rem, 0) scaleY(0.8); }
+}

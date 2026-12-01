@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Route, Routes } from "react-router-dom";
 import { Header } from "./components/layout/Header";
 import { Footer } from "./components/layout/Footer";
 import { TopButton } from "./components/common/TopButton";
+import { ShoppingAssistant } from "./components/support/ShoppingAssistant";
 import { useDragScroll } from "./types/useDragScroll";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
@@ -16,7 +17,6 @@ import { Payment } from "./pages/Payment";
 import { useAuthStore } from "./store/useAuthStore";
 import "./App.scss";
 import { ProductsDetail } from "./pages/products/ProductsDetail";
-import { InfoPage } from "./pages/InfoPage";
 import { CollabPage } from "./pages/CollabPage";
 import { PromotionPage } from "./pages/PromotionPage";
 import { ScrollToTop } from "./components/common/ScrollToTop";
@@ -77,8 +77,6 @@ function App() {
             element={<Suspense fallback={<p role="status">커스텀 페이지를 불러오는 중이에요.</p>}><ProductCustomize /></Suspense>}
           />
           {/* 푸터 내부 링크 페이지 */}
-          {/* 그룹 메뉴 페이지 (헤더 메뉴 → 왼쪽 메뉴만) */}
-          <Route path="/info/:group" element={<InfoPage />} />
           {/* 프로모션 알아보기 (PDF 화면) · 콜라보 상세 (콜라보 카드에서 이동) */}
           <Route path="/info/promotion/promotions" element={<PromotionPage />} />
           <Route path="/info/product/how-to-buy" element={<BuyingGuidePage />} />
@@ -98,13 +96,17 @@ function App() {
           <Route path="/info/company/contact" element={<ContactPage />} />
           <Route path="/info/service/razercare" element={<RazerCarePage />} />
           <Route path="/promotion/collab/:collabSlug" element={<CollabPage />} />
-          <Route path="/info/:group/:page" element={<InfoPage />} />
+          {/* 그룹 주소 (/info/promotion 등) · 없는 안내 주소 → 홈 (그룹 메뉴 페이지는 안 씀) */}
+          <Route path="/info/:group" element={<Navigate to="/" replace />} />
+          <Route path="/info/:group/:page" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
       <Footer />
-      {/* TOP 버튼: 메인부터 모든 페이지에 항상 표시 */}
-      <TopButton />
+      <div className="floating-actions">
+        <ShoppingAssistant />
+        <TopButton />
+      </div>
     </>
   );
 }
