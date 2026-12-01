@@ -99,8 +99,11 @@ export function CareersPage() {
         </PageHero>
         <section className="design-careers__band">
             <div className="design-container design-careers__intro">
-                <h2>탁월한 사람이 되세요.<br />저희와 함께 하세요.</h2>
-                <p>Razer에서 당신은 세계에서 가장 흥미진진한 산업인 비디오 게임 산업의 최전선에 서게 될 것입니다. 그리고 게이머들이 좋아하는 게임에 더욱 가까이 다가갈 수 있도록 돕는 가장 위대한 사명을 수행하게 될 것입니다.</p>
+                <h2>
+                    <span>탁월한 사람이 되세요.</span><span>저희와 함께 하세요.</span></h2>
+                <p>
+                    <span>Razer에서 당신은 세계에서 가장 흥미진진한 산업인 비디오 게임 산업의 최전선에 서게 될 것입니다.</span>
+                    <span>게이머들이 좋아하는 게임에 더욱 가까이 다가갈 수 있도록 돕는 가장 위대한 사명을 수행하게 될 것입니다.</span></p>
             </div>
         </section>
         <section className="design-careers__band design-careers__band--muted">
