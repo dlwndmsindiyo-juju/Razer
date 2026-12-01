@@ -249,11 +249,8 @@ function AssistantPanel({ product }: { product?: Product }) {
         <button ref={launcher} type="button" className="shopping-assistant__launcher" aria-haspopup="dialog"
             aria-label={product ? "상품 도움말" : "채팅 도움말"}
             onClick={() => { dialog.current?.showModal(); setOpened(true); }}>
-            <span className="shopping-assistant__dots" aria-hidden="true">
-                <span />
-                <span />
-                <span />
-            </span>
+            <img className="shopping-assistant__icon" src="/icons/chat-icon.svg"
+                width="150" height="130" alt="" />
         </button>
         <dialog ref={dialog} className="shopping-assistant" aria-labelledby="shopping-assistant-title"
             onClose={() => { setOpened(false); launcher.current?.focus({ preventScroll: true }); }}>
