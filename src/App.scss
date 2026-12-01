@@ -9,6 +9,10 @@ main {
     background-color: $body-bg;
 }
 
+.text-line {
+    display: block;
+}
+
 // =========================================================
 // 검색 입력창 공용 (헤더 검색창 · 검색 결과 페이지)
 // =========================================================
@@ -179,11 +183,36 @@ main {
             height: 100%;
         }
     }
+
+    &__icon--cart {
+        position: relative;
+    }
+
+    &__cart-count {
+        position: absolute;
+        top: -0.375rem;
+        right: -0.5rem;
+        min-width: 1rem;
+        padding-inline: 0.2rem;
+        border-radius: $radius-pill;
+        background: $main-primary-color;
+        color: $neutral-color-black;
+        font-size: 0.625rem;
+        font-weight: 700;
+        line-height: 1rem;
+        text-align: center;
+    }
 }
 
 // 유저 아이콘 메뉴 (로그인 상태 · 264px)
 .user-menu {
     position: relative;
+
+    &__wishlist-count {
+        margin-inline-start: 0.25rem;
+        color: $main-primary-color;
+        font-variant-numeric: tabular-nums;
+    }
 
     // 시안: 320 너비 · 얇은 테두리 · 위 "내 계정" + 닫기
     &__panel {
@@ -1645,7 +1674,7 @@ main {
         color: $neutral-color-100;
     }
 
-    // 제품 자세히 보기 (초록 그라데이션 버튼)
+    // 제품 자세히 보기
     &__product-btn {
         @include label-14-sb;
         display: inline-flex;
@@ -1654,7 +1683,7 @@ main {
         margin-top: 1.5rem;
         padding: 0 1.5rem;
         border-radius: $radius-sm;
-        background: $gradient-primary;
+        background-color: $neutral-color-white;
         color: $neutral-color-black;
     }
 }
@@ -1736,83 +1765,6 @@ main {
     }
 }
 
-// =========================================================
-// InfoPage (푸터 내부 링크 페이지 · /info/:group/:page)
-// =========================================================
-.info-page {
-    @include container;
-    min-height: 40rem;
-    padding: 5rem 0 10rem;
-
-    &--empty {
-        display: flex;
-        flex-direction: column;
-        align-items: center;
-        justify-content: center;
-        gap: 2rem;
-    }
-
-    &__breadcrumb {
-        @include caption-12-r;
-        display: flex;
-        gap: 0.5rem;
-        color: $neutral-color-100;
-
-        a:hover {
-            color: $neutral-color-white;
-        }
-    }
-
-    &__body {
-        display: flex;
-        gap: 5rem;
-        margin-top: 2.5rem;
-    }
-
-    // 좌측 같은 그룹 메뉴
-    &__nav {
-        flex-shrink: 0;
-        width: 15rem;
-
-        ul {
-            display: flex;
-            flex-direction: column;
-            gap: 1rem;
-            margin-top: 1.5rem;
-        }
-
-        a {
-            @include body-16-r;
-            color: $neutral-color-100;
-
-            &:hover,
-            &.active {
-                color: $main-primary-color;
-            }
-        }
-    }
-
-    &__nav-title {
-        @include heading-20-sb;
-    }
-
-    &__content {
-        flex: 1;
-        padding-left: 5rem;
-        border-left: 0.0625rem solid $neutral-color-500;
-    }
-
-    &__title {
-        @include display-32-b;
-    }
-
-    &__text {
-        @include body-16-r;
-        margin-top: 1.5rem;
-        color: $neutral-color-100;
-    }
-}
-
 // 푸터 링크 hover
 .footer__submenu a,
 .footer__links a {
@@ -1846,6 +1798,7 @@ main {
     // 검색 결과
     &__results {
         margin-top: 9.375rem;
+        scroll-margin-top: 8rem; // 페이지 바꿀 때 고정 헤더 아래로
 
         .home-section__products {
             row-gap: 3rem;
@@ -2014,19 +1967,46 @@ main {
         }
     }
 
-    // 그룹 (제목 + 칩) · 그룹 사이 넉넉하게 (시안)
+    // 그룹 (제목 + 칩) · 아래 얇은 구분선
     &__group {
-        margin-top: 3.75rem;
+        padding: 1.5rem 0;
+        border-bottom: 0.0625rem solid $neutral-color-700;
 
-        &+& {
-            margin-top: 4.625rem;
+        &:first-of-type {
+            margin-top: 2.5rem;
         }
     }
 
     &__group-title {
         @include heading-24-sb;
-        margin-bottom: 0.875rem;
         color: $neutral-color-50;
+    }
+
+    // 제목 줄 (누르면 접고 펴기 · 오른쪽 chevron-down 이 펼치면 위로)
+    &__group-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+    }
+
+    &__chevron {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        transition: transform $reveal-duration $reveal-ease;
+    }
+
+    &__group-toggle[aria-expanded="true"] &__chevron {
+        transform: rotate(180deg);
+    }
+
+    // 펼친 칩 목록 (접혔을 때 높이 0 이 되도록 여백은 목록 쪽에 · 포커스 테두리가 잘리지 않게)
+    .reveal__inner>&__chips {
+        padding: 0.875rem 0.25rem 0.25rem 0;
     }
 
     &__chips {
@@ -2059,9 +2039,7 @@ main {
 
     // 선택 초기화: 맨 아래 (칩과 같은 테두리 버튼)
     &__foot {
-        margin-top: 4.625rem;
-        padding-top: 1.5rem;
-        border-top: 0.0625rem solid $neutral-color-500;
+        margin-top: 2.5rem;
     }
 }
 
@@ -2077,12 +2055,45 @@ main {
     margin-left: auto;
 }
 
-.search-page__more {
-    display: table;
-    margin: 10rem auto 0;
-    padding: 0.65rem 1rem;
-    border-radius: 0.25rem;
-    background: $neutral-color-500;
+// 상품 목록 페이지 번호 (FAQ 페이지 번호와 같은 모양 · 지금 페이지는 흰 칸)
+.search-page__pages {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 5rem;
+
+    button {
+        @include body-16-m;
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        border: 0.0625rem solid $neutral-color-500;
+        border-radius: $radius-sm;
+        color: $neutral-color-white;
+        transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+
+        &:hover:not(:disabled) {
+            border-color: $neutral-color-100;
+        }
+
+        &[aria-current="page"] {
+            border-color: $neutral-color-white;
+            background-color: $neutral-color-white;
+            color: $body-bg;
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        img {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+    }
 }
 
 .filter-panel__reset {
@@ -2170,15 +2181,32 @@ main {
     }
 }
 
-.product-card__price del {
-    opacity: 0.7;
-    margin-right: 0.65rem;
+// 할인 가격: 할인율(빨강 · 판매가보다 살짝 작게) · 판매가 · 원가(작게 · 보통 굵기 · 취소선)
+.product-card__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+
+    strong {
+        font-weight: inherit;
+    }
+
+    del {
+        @include body-14-r;
+        color: $neutral-color-100;
+    }
+}
+
+.product-card__discount {
+    @include body-14-m;
+    font-weight: $font-weight-semibold;
+    color: $sale-color;
 }
 
 // =========================================================
 // 로그인 · 회원가입 (/login, /signup)
 // =========================================================
-$auth-error-color: #FF4646; // 입력 에러 문구
 
 .auth {
     padding: 7.5rem 0 12.5rem;
@@ -3667,15 +3695,15 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
     &__top {
         @include container;
         display: grid;
-        grid-template-columns: 51.75rem 1fr;
+        grid-template-columns: 51.75rem minmax(0, 1fr);
         column-gap: 1.375rem; // 시안: 이미지 828 · 간격 22 · 정보 830
         padding-bottom: 7.5rem;
     }
 
-    // 왼쪽 이미지 · 오른쪽 정보 높이를 맞춤
-    // 정보가 적으면 구매 버튼이 이미지 아랫선에 · 많으면 이미지가 정보 높이만큼 늘어남
+    // 상품 옵션 수가 달라도 대표 이미지의 크기는 일정하게 유지한다.
     &__gallery {
         display: flex;
+        align-self: start;
     }
 
     &__right {
@@ -3693,6 +3721,8 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
 
     &__title {
         @include display-44-b;
+        min-width: 0;
+        overflow-wrap: anywhere;
     }
 
     // 가격: 할인율(빨강) · 판매가 · 원래 가격(취소선)
@@ -3708,32 +3738,52 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
             font-weight: inherit;
         }
 
+        // 원가: 작게 · 보통 굵기
         del {
+            @include body-16-r;
             color: $neutral-color-100;
         }
     }
 
+    // 할인율: 판매가보다 살짝 작게
     &__discount {
+        font-size: 1.25rem;
         color: $sale-color;
     }
 
-    // 배지: 회색 알약 (독점 · 신규 · 사은품 증정 · 품절)
+    // 상품 상세 배지
     &__badge {
         @include caption-12-r;
         display: inline-flex;
         align-items: center;
         height: 1.25rem;
         padding: 0 0.5rem;
-        border-radius: $radius-pill;
+        border-radius: $radius-sm;
         background-color: $neutral-color-300;
         line-height: 1;
         color: $neutral-color-50;
+        font-weight: 600;
         white-space: nowrap;
+
+        &[data-variant="new"],
+        &[data-variant="custom"] {
+            @include customize-fill;
+            background-position: left center;
+        }
+
+        &[data-variant="exclusive"] {
+            background-color: #ffb200;
+            color: $neutral-color-black;
+        }
+
+        &[data-variant="gift"] {
+            background-color: #a100ff;
+            color: $neutral-color-white;
+        }
     }
 
-    // 사은품 · 추천 · 수량 · 구매 (오른쪽 맨 아래)
+    // 사은품 · 수량 · 구매는 옵션 바로 아래에 배치한다.
     &__bottom {
-        margin-top: auto;
         padding-top: 2.5rem;
     }
 
@@ -3752,16 +3802,14 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
         }
     }
 
-    // "총 주문 금액" 글자 · 장바구니 아이콘은 모바일 하단 바에서만 (데스크톱은 금액 · 글자 버튼)
-    &__total-label,
-    &__cart img {
+    &__total-label {
         display: none;
     }
 
     &__actions {
         display: grid;
-        grid-template-columns: 1fr 1fr;
-        gap: 1.5rem;
+        grid-template-columns: 3.25rem 3.25rem minmax(0, 1fr);
+        gap: 0.75rem;
         margin-top: 1.875rem;
 
         button {
@@ -3777,13 +3825,13 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
         }
     }
 
-    &__cart {
-        border: 0.0625rem solid $neutral-color-500;
+    &__cart, &__wishlist {
+        display: grid;
+        place-items: center;
+        border: 0;
         color: $neutral-color-white;
 
-        &:hover:not(:disabled) {
-            border-color: $neutral-color-100;
-        }
+        img { width: 1.5rem; height: 1.5rem; }
     }
 
     &__purchase {
@@ -3806,15 +3854,6 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
 
         .design-rail {
             margin-top: 1.5rem;
-        }
-
-        // 카드 제목은 두 줄까지
-        .design-recommendation h3 {
-            display: -webkit-box;
-            overflow: hidden;
-            line-clamp: 2;
-            -webkit-line-clamp: 2;
-            -webkit-box-orient: vertical;
         }
 
         // 마우스로 끌어서 옆으로 (끄는 동안은 칸 맞춤 해제)
@@ -3917,7 +3956,7 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
         grid-template-columns: 1fr;
     }
 
-    // 큰 이미지 (최소 660 · 오른쪽 정보가 길면 같이 늘어남) · 옆으로 끌어서 넘김
+    // 큰 이미지 · 옆으로 끌어서 넘김
     &__main {
         position: relative;
         min-height: 41.25rem;
@@ -3949,7 +3988,19 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
             height: 100%;
             object-fit: cover;
             pointer-events: none;
+
+            &[src$="-detail-cutout.png"] {
+                object-fit: contain;
+            }
         }
+    }
+
+    &__empty {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: $neutral-color-100;
     }
 
     &__main.is-dragging &__track {
@@ -4032,6 +4083,10 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
             height: 100%;
             object-fit: cover;
             pointer-events: none;
+
+            &[src$="-detail-cutout.png"] {
+                object-fit: contain;
+            }
         }
 
         &:hover,
@@ -4042,6 +4097,151 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
         &.is-active {
             border-color: $pd-green;
         }
+    }
+}
+
+.pd-purchase-dialog {
+    width: min(22.5rem, calc(100% - 2rem));
+    max-height: calc(100dvh - 2rem);
+    margin: auto;
+    padding: 0;
+    border: 0;
+    border-radius: $radius-md;
+    background: $neutral-color-panel;
+    color: $neutral-color-white;
+    box-shadow: 0 0.5rem 1.5rem rgb(0 0 0 / 55%);
+
+    &::backdrop { background: rgb(0 0 0 / 65%); }
+
+    &__panel {
+        display: grid;
+        gap: 0.75rem;
+        padding: 0.5rem 1rem 0.75rem;
+        font-size: 0.875rem;
+    }
+
+    &__head {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin-bottom: -0.375rem;
+
+        button {
+            display: grid;
+            place-items: center;
+            width: 2.75rem;
+            height: 1rem;
+
+            &::before {
+                width: 2.25rem;
+                height: 0.25rem;
+                border-radius: $radius-pill;
+                background: $neutral-color-300;
+                content: "";
+            }
+        }
+    }
+
+    &__group {
+        summary {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 2.5rem;
+            padding: 0.5rem 0.75rem;
+            border: 1px solid $neutral-color-300;
+            border-radius: $radius-sm;
+            color: $neutral-color-100;
+            font-weight: 600;
+            list-style: none;
+            cursor: pointer;
+
+            &::-webkit-details-marker { display: none; }
+            &::after {
+                width: 0.875rem;
+                height: 0.875rem;
+                background: url('/icons/down-arrow.svg') center / contain no-repeat;
+                content: "";
+            }
+        }
+
+        &[open] summary::after { transform: rotate(180deg); }
+
+        ul {
+            max-height: min(11rem, 30dvh);
+            margin-top: 0.5rem;
+            overflow-y: auto;
+            background: $neutral-color-700;
+        }
+
+        button {
+            display: flex;
+            align-items: center;
+            gap: 0.625rem;
+            width: 100%;
+            min-height: 2.5rem;
+            padding: 0.5rem 0.625rem;
+            color: $neutral-color-100;
+            text-align: left;
+
+            &::before {
+                flex: 0 0 1rem;
+                height: 1rem;
+                border: 1px solid $neutral-color-100;
+                border-radius: $radius-sm;
+                content: "";
+            }
+
+            &[aria-pressed='true']::before { background: $main-primary-color; }
+            &:disabled { opacity: 0.5; }
+        }
+    }
+
+    &__selection {
+        display: grid;
+        gap: 0.25rem;
+        margin-top: 0.5rem;
+        padding: 1.125rem 0.625rem 0.5rem;
+        border-radius: $radius-sm;
+        background: #333;
+
+        >strong, >span { font-size: 0.75rem; }
+        >span { color: $neutral-color-50; }
+        >.pd-purchase-dialog__amount { margin-top: 0.5rem; }
+    }
+
+    &__amount, &__quantity {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 0.375rem;
+    }
+
+    &__quantity button {
+        width: 1rem;
+        height: 1.75rem;
+
+        &:disabled { opacity: 0.5; }
+    }
+
+    &__panel > &__amount {
+        margin-block: 0.5rem 0.25rem;
+        font-weight: 600;
+    }
+
+    &__submit {
+        width: 100%;
+        min-height: 3rem;
+        border-radius: $radius-md;
+        background: $main-primary-color;
+        color: $neutral-color-black;
+        font-weight: 700;
+
+        &:disabled { opacity: 0.5; }
+    }
+
+    @media (max-width: #{mobile.$phone}) {
+        margin: auto auto max(0.75rem, env(safe-area-inset-bottom));
     }
 }
 
@@ -4680,13 +4880,19 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
 .promotion {
     padding-bottom: 20rem;
 
-    // 콜라보 상세 히어로 영상(이너 너비 · 1920 x 700 비율)과 같은 높이
+    // 대표 이미지 (1920 x 700) 전체가 보이도록 화면 너비 비율 그대로 → 아래까지 내려옴
     &__hero {
-        height: calc(min(90rem, 100vw - 2rem) * 700 / 1920 + 3rem); // 콜라보 상세 영상 높이 + 3rem
+        height: auto;
+        aspect-ratio: 1920 / 700;
     }
 
     &__featured {
         padding-top: 6.125rem;
+    }
+
+    // 경로가 로고 띠 아래에 들어간 만큼 간격 줄임 (띠 ~ 카드 간격은 그대로)
+    .breadcrumb+&__featured {
+        padding-top: 2.875rem;
     }
 
     &__cards {
@@ -5184,16 +5390,25 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
 // TOP 버튼 (위: 초록 TOP / 아래: 로고)
 $top-green: $main-primary-color;
 
-.top-button {
+.floating-actions {
+    --floating-actions-right: max(1rem, calc((100vw - 90rem) * 0.29 - 2.1875rem));
+    --floating-actions-bottom: max(2.5rem, env(safe-area-inset-bottom));
+    --floating-actions-top-size: 4.375rem;
+    --floating-actions-gap: 0.625rem;
     position: fixed;
-    // 콘텐츠(90rem) 오른쪽 바깥 여백 안쪽 (여백이 좁으면 화면 끝에서 1rem)
-    right: max(1rem, calc((100vw - 90rem) * 0.29 - 2.1875rem));
-    bottom: 2.5rem; // 푸터 위에서도 그대로 (화면 아래 고정)
+    right: var(--floating-actions-right);
+    bottom: var(--floating-actions-bottom);
     z-index: 90;
+    display: grid;
+    justify-items: end;
+    gap: var(--floating-actions-gap);
+}
+
+.top-button {
     display: flex;
     flex-direction: column;
-    width: 4.375rem;
-    height: 4.375rem;
+    width: var(--floating-actions-top-size);
+    height: var(--floating-actions-top-size);
     border: 0.125rem solid $top-green;
     border-radius: 50%;
     background-color: $body-bg;
@@ -6297,3 +6512,168 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
 @include mobile.exclusive-phone;
 @include mobile.buying-phone;
 @include mobile.auth-phone;
+
+.product-detail__mobile-path,
+.pd-gallery__wishlist,
+.pd-gallery__position,
+.pd-content__mobile-label {
+    display: none;
+}
+
+@media (#{mobile.$phone} < width <= #{mobile.$tablet}) {
+    html { font-size: calc(100vw / 87.5); }
+    body { min-width: 0; }
+
+    .product-detail__title,
+    .pd-content__name {
+        font-size: 1.375rem;
+        line-height: 1.25;
+    }
+
+    .pd-content__feature-value,
+    .pd-content__band h3,
+    .pd-content__specs h3 {
+        font-size: 1.125rem;
+        line-height: 1.35;
+    }
+}
+
+@media (max-width: #{mobile.$phone}) {
+    body:has(.product-detail__top) { min-width: 0; }
+    main:has(> .product-detail__top, > .product-detail > .product-detail__top) > .breadcrumb { display: none; }
+
+    .product-detail:has(> .product-detail__top) {
+        display: flex;
+        flex-direction: column;
+        padding-top: 1.25rem;
+    }
+
+    .product-detail {
+        &__top {
+            grid-template-columns: minmax(0, 1fr);
+            width: calc(100% - 2rem);
+            padding-bottom: 1.125rem;
+            border-bottom: 1px solid $neutral-color-500;
+        }
+
+        &__mobile-path {
+            display: block;
+            margin-block: 0.625rem 0.75rem;
+
+            .breadcrumb {
+                width: 100%;
+                margin: 0;
+                padding: 0;
+                font-size: 0.6875rem;
+            }
+
+            .breadcrumb__sep:nth-last-child(2),
+            .breadcrumb__current[aria-current] { display: none; }
+        }
+
+        .pd-option, .pd-gift, &__buy, &__cart > span { display: none; }
+
+        &__head { gap: 0.375rem 0.5rem; }
+        &__title { @include body-14-m; width: 100%; font-weight: 700; }
+        &__badge { height: 0.875rem; padding-inline: 0.375rem; font-size: 0.5625rem; }
+        &__price { margin-top: 0.625rem; font-size: 0.9375rem; gap: 0.375rem; }
+        &__price del, &__discount { font-size: 0.6875rem; }
+        &__bottom { padding-top: 0; }
+        &__bottom > :not(.product-detail__purchase-panel) { display: none; }
+
+        &__actions {
+            grid-template-columns: 1.75rem 1.75rem minmax(0, 1fr);
+            gap: 0.375rem;
+            margin-top: 0.875rem;
+
+            button { height: 2rem; font-size: 0.75rem; }
+        }
+
+        &__actions &__wishlist, &__cart {
+            display: grid;
+            place-items: center;
+            border: 0;
+
+            img { display: block; width: 1.125rem; height: 1.125rem; }
+        }
+
+        &__content { padding: 1.25rem 0 2rem; }
+        &__recommend { order: 1; padding-inline: 1rem; }
+        &__content-title, &__recommend-title { @include heading-20-sb; }
+    }
+
+    .pd-gallery {
+        display: block;
+        min-width: 0;
+
+        &__list, &__customize { display: none; }
+        &__main { min-height: 0; aspect-ratio: 328 / 282; border-radius: 0; }
+
+        &__wishlist, &__position, &__actions { position: absolute; color: $neutral-color-white; }
+        &__wishlist {
+            display: grid;
+            place-items: center;
+            top: 0.25rem;
+            right: 0.25rem;
+            width: 2.25rem;
+            height: 2.25rem;
+
+            img { width: 1rem; height: 1rem; }
+        }
+
+        &__position {
+            display: block;
+            right: 0.625rem;
+            bottom: 0.625rem;
+            padding: 0.125rem 0.375rem;
+            background: rgb(0 0 0 / 60%);
+            font-size: 0.6875rem;
+            pointer-events: none;
+        }
+
+        &__actions { inset: auto auto 0.625rem 0.625rem; }
+        &__sound { gap: 0.375rem; font-size: 0.6875rem; }
+        &__sound img { width: 0.875rem; height: 0.875rem; }
+    }
+
+    .pd-content {
+        width: calc(100% - 2rem);
+        margin-top: 0.875rem;
+
+        &__desktop-label, &__band, &__brand { display: none; }
+        &__mobile-label { display: inline; }
+        &__notice { padding: 0.75rem; font-size: 0.625rem; }
+        &__hero { padding-bottom: 0; }
+        &__hero-text { align-items: flex-start; margin-top: 0; padding: 0.75rem; text-align: left; }
+        &__name { @include heading-20-sb; }
+        &__summary { font-size: 0.75rem; }
+        &__chips { grid-template-columns: minmax(0, 1fr); gap: 0.5rem; margin: 0; padding: 0.75rem; background: $neutral-color-300; }
+        &__chips li { flex-direction: row; align-items: baseline; border: 0; padding: 0; }
+        &__chips span, &__chips strong { font-size: 0.6875rem; }
+        &__feature { padding-top: 1.25rem; }
+        &__feature-label { font-size: 0.6875rem; }
+        &__feature-value { @include body-16-m; margin: 0.375rem 0.75rem 0; }
+        &__feature img { margin-top: 1rem; }
+        &__cards { padding: 0; gap: 0; }
+        &__card { flex: 1 1 0; min-width: 0; gap: 0.25rem; padding-bottom: 0.5rem; }
+        &__card-img { border-radius: 0; }
+        &__card p, &__card &__feature-label { font-size: 0.6875rem; overflow-wrap: anywhere; }
+        &__warranty { flex-direction: column; align-items: flex-start; padding: 1.5rem; gap: 0.625rem; }
+        &__warranty-badge { width: 3rem; height: 3rem; border-radius: $radius-md; }
+        &__warranty strong, &__warranty p { letter-spacing: normal; font-size: 0.8125rem; }
+        &__specs { padding: 1.25rem; }
+        &__specs h3 { text-align: center; font-size: 0.875rem; }
+        &__spec-row { display: none; }
+        &__spec-row--technical { display: block; margin-top: 0.75rem; }
+        &__spec-row--technical h4, &__spec-list li::before { display: none; }
+        &__spec-row &__spec-list li {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+            gap: 0.5rem;
+            padding: 0.375rem 0;
+            font-size: 0.6875rem;
+            overflow-wrap: anywhere;
+        }
+        &__spec-value { color: $neutral-color-100; }
+    }
+}

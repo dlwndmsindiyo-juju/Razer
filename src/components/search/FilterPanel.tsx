@@ -1,4 +1,5 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
+import { Collapse } from "../common/Collapse";
 import type { FilterGroup, SelectedFilters } from "../../data/searchData";
 
 interface FilterPanelProps {
@@ -13,6 +14,9 @@ interface FilterPanelProps {
 // 모든 필터 (왼쪽 슬라이드 창)
 export const FilterPanel = ({ isOpen, groups, selected, onToggle, onClose, onClear }: FilterPanelProps) => {
     const closeButton = useRef<HTMLButtonElement>(null);
+    // 펼친 그룹 (처음엔 모두 접힘)
+    const [opened, setOpened] = useState<string[]>([]);
+    const toggleGroup = (id: string) => setOpened((list) => (list.includes(id) ? list.filter((g) => g !== id) : [...list, id]));
     // ESC 로 닫기 · 열려 있는 동안 뒤 화면 스크롤 막기
     useEffect(() => {
         if (!isOpen) return;
@@ -41,9 +45,19 @@ export const FilterPanel = ({ isOpen, groups, selected, onToggle, onClose, onCle
                     </button>
                 </div>
 
-                {groups.map((group) => (
+                {groups.map((group) => {
+                    const open = opened.includes(group.id);
+                    return (
                     <section key={group.id} className="filter-panel__group">
-                        <h3 className="filter-panel__group-title">{group.title}</h3>
+                        {/* 제목 줄 전체를 누르면 접고 펴기 (오른쪽 ∨ · 펼치면 ∧) */}
+                        <h3 className="filter-panel__group-title">
+                            <button type="button" className="filter-panel__group-toggle" aria-expanded={open}
+                                aria-controls={`filter-group-${group.id}`} onClick={() => toggleGroup(group.id)}>
+                                {group.title}
+                                <img src="/icons/ui/chevron-down.svg" alt="" className="filter-panel__chevron" />
+                            </button>
+                        </h3>
+                        <Collapse open={open} id={`filter-group-${group.id}`}>
                         <ul className="filter-panel__chips">
                             {group.options.map((option) => {
                                 const isSelected = selected[group.id]?.includes(option.id) ?? false;
@@ -61,8 +75,10 @@ export const FilterPanel = ({ isOpen, groups, selected, onToggle, onClose, onCle
                                 );
                             })}
                         </ul>
+                        </Collapse>
                     </section>
-                ))}
+                    );
+                })}
 
                 {/* 선택 초기화 (시안의 필터 목록 아래) */}
                 <div className="filter-panel__foot">

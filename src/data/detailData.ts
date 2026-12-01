@@ -19,10 +19,12 @@ export interface DetailGift {
     price: string;
     desc: string;
     image?: string;
+    kind?: "credit";
 }
 
 export const detailGifts: DetailGift[] = [
     {
+        kind: "credit",
         title: "46,000원 반환 크레딧",
         price: "46,000원",
         desc: "교환 세부 정보는 주문이 완료된 후 이메일로 전송됩니다.",
@@ -31,9 +33,8 @@ export const detailGifts: DetailGift[] = [
 
 // 이미지 위 버튼 (키보드만)
 export const keyboardActions = {
-    soundLabel: "타건음 체험하기",
+    soundLabel: "타건음 들어보기",
     soundIcon: "/icons/headset.svg", // 헤드셋 아이콘 (파일이 없으면 글자만 표시)
-    soundSrc: (series?: string) => `/sounds/keyboards/${series ?? "default"}.mp3`, // 타건음 파일 위치
     customizeLabel: "커스터마이징 시작",
     customizeTo: (productId: number) => `/products/keyboards/${productId}/customize`,
 };

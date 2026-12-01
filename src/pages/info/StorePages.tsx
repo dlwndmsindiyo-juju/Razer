@@ -60,7 +60,7 @@ export function ExclusivesPage() {
                     </section>)}
             </div>
             <PageHeading title="PC 관련 기기" description="공식 온라인 스토어에서만 구매할 수 있는 PC 관련 기기들을 알아보세요" as="h2" />
-            <div className="design-tabs" aria-label="PC 관련 기기">
+            <div className="design-tabs design-tabs--accent" aria-label="PC 관련 기기">
                 {hardware.map(([key, label]) => <button type="button" key={key} onClick={() => setCategory(key)} aria-pressed={category === key}>{label}</button>)}
             </div>
             <ProductRail key={category} title="PC 관련 기기" products={hardwareProducts.slice(0, 8)} />

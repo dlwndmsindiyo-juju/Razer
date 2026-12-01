@@ -34,8 +34,9 @@ export const PromotionPage = () => {
             <Link to={getCollabPath(featured.slug)} className="promotion__hero" aria-label={`${featured.name} 컬렉션 보기`}>
                 <ImageOrText src={featuredCollab.hero} alt={featured.name} label="Promotion Image" />
             </Link>
-            <Breadcrumb inline />
             <CollabStrip collab={featured} />
+            {/* 경로: 로고 띠 아래 */}
+            <Breadcrumb inline />
 
             {/* 대표 컬렉션 상품 3개 */}
             <section className="promotion__featured promo-container">

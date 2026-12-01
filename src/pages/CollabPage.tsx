@@ -55,14 +55,12 @@ const ProductBlock = ({ block, layout }: { block: Block; layout: Layout }) => {
                     {to ? (
                         <Link to={to}>
                             {block.model}
-                            <br />
-                            {block.edition}
+                            <span className="text-line">{block.edition}</span>
                         </Link>
                     ) : (
                         <>
                             {block.model}
-                            <br />
-                            {block.edition}
+                            <span className="text-line">{block.edition}</span>
                         </>
                     )}
                 </h3>

@@ -1,13 +1,21 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { withoutPersonImages } from "../../data/personImages";
+import { canUseProductDetailImage } from "../../data/productDetailImages";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getBadgeLabel, getProductById, getSeriesTitle, isInCollection, productData } from "../../data/productData";
 import { detailGifts, keyboardActions } from "../../data/detailData";
+import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview";
+import { getKeyboardSoundSrc } from "../../data/keyboardSound";
+import { getCustomConfig, getCustomPath } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
+import { useProductStore } from "../../store/useProductStore";
+import { Breadcrumb } from "../../components/common/Breadcrumb";
+import { useRequireMember } from "../../components/auth/useRequireMember";
 import type { Product } from "../../types/product";
 import { ImageOrText } from "../../components/common/ImageOrText";
 import { ProductGallery } from "../../components/product/detail/ProductGallery";
 import { ProductOptions } from "../../components/product/detail/ProductOptions";
+import { ProductPurchaseDialog } from "../../components/product/detail/ProductPurchaseDialog";
 import { GiftList } from "../../components/product/detail/RecommendedProducts";
 import { ProductRail } from "../info/PageLayout";
 import { ProductDetailContent } from "../../components/product/detail/ProductDetailContent";
@@ -49,6 +57,13 @@ const getBadges = (product: Product) => {
     return [...new Set(labels)];
 };
 
+const badgeStyles: Record<string, string> = {
+    신규: "new",
+    "Razer 독점": "exclusive",
+    "사은품 증정": "gift",
+    커스터마이징: "custom",
+};
+
 // 할인율 (할인 전 가격이 있을 때만)
 const getDiscount = (product: Product) =>
     product.price != null && product.originalPrice && product.originalPrice > product.price
@@ -57,8 +72,13 @@ const getDiscount = (product: Product) =>
 
 const ProductDetails = ({ product }: { product: Product }) => {
     const navigate = useNavigate();
+    const requireMember = useRequireMember();
     const addItem = useCartStore((state) => state.addItem);
+    const liked = useProductStore((state) => state.hearts.some(({ id }) => id === product.id));
+    const toggleHeart = useProductStore((state) => state.toggleHeart);
+    const [savingHeart, setSavingHeart] = useState(false);
     const [count, setCount] = useState(1);
+    const [purchaseOpen, setPurchaseOpen] = useState(false);
     const [toast, setToast] = useState<{ text: string; cart?: boolean } | null>(null);
     const soundRef = useRef<HTMLAudioElement | null>(null);
 
@@ -66,23 +86,34 @@ const ProductDetails = ({ product }: { product: Product }) => {
     const badges = getBadges(product);
     const images = useMemo(() => {
         // 사람이 크게 나온 연출 사진은 빼고 제품 사진만
-        const gallery = withoutPersonImages([...new Set(product.gallery ?? [])]);
-        return gallery.length > 0 ? gallery : [product.image];
+        const gallery = withoutPersonImages([...new Set(product.gallery ?? [])]).filter(canUseProductDetailImage);
+        return gallery.length > 0 ? gallery : [product.image].filter(canUseProductDetailImage);
     }, [product]);
+    const galleryImages = [...new Set([product.image, ...images])].filter(canUseProductDetailImage);
+    const displayImages = galleryImages.map((image) =>
+        image === "/images/products/catalog/gallery-e455338b466f6952d0e58a7a.webp"
+            ? "/images/products/catalog/gigantus-v2-pro-3xl-detail-cutout.png" : image,
+    );
     const recommended = useMemo(() => getRecommended(product), [product]);
-    const isKeyboard = product.category === "keyboards";
-    const customizeTo = isKeyboard ? keyboardActions.customizeTo(product.id) : undefined;
+    const isKeyboard = isKeyboardProduct(product);
+    const soundSrc = getKeyboardSoundSrc(product);
+    // 커스터마이징: 키보드(3D) · 커스텀 가능한 마우스 · 마우스 패드 (data/customData)
+    const custom = getCustomConfig(product);
+    const customizeTo = isKeyboard && getProductPreview(product)
+        ? keyboardActions.customizeTo(product.id) : custom ? getCustomPath(product) : undefined;
 
     const soldOut = isSoldOut(product);
-    const unverified = product.stockStatus === "unverified";
-    const purchaseDisabled = soldOut || unverified;
+    const purchaseDisabled = soldOut || product.price == null;
     const discount = getDiscount(product);
-    const total = unverified ? "판매 정보 미확인" : product.price == null ? "가격 미정" : `${(product.price * count).toLocaleString("ko-KR")}원`;
+    const total = product.price == null ? (soldOut ? "품절" : "가격 미정") : `${(product.price * count).toLocaleString("ko-KR")}원`;
 
     // 옵션을 바꿔 다른 상품으로 이동하면 수량 초기화 · 타건음 정지
     useEffect(() => {
         setCount(1);
-        return () => soundRef.current?.pause();
+        return () => {
+            soundRef.current?.pause();
+            soundRef.current = null;
+        };
     }, [product.id]);
 
     // 알림 (2.5초 뒤 사라짐)
@@ -92,36 +123,62 @@ const ProductDetails = ({ product }: { product: Product }) => {
         return () => window.clearTimeout(timer);
     }, [toast]);
 
-    const addToCart = () => {
-        addItem(product, count);
-        setToast({ text: `${product.title} ${count}개를 장바구니에 담았어요.`, cart: true });
+    const addSelectionToCart = (variant: Product, quantity: number) => {
+        if (!requireMember()) return;
+        addItem(variant, quantity);
+        setPurchaseOpen(false);
+        setToast({ text: `${variant.title} ${quantity}개를 장바구니에 담았어요.`, cart: true });
     };
 
     const buyNow = () => {
-        addItem(product, count);
-        navigate("/cart");
+        if (!requireMember()) return;
+        setPurchaseOpen(true);
     };
 
-    // 타건음 (파일이 없으면 안내)
     const playSound = () => {
+        if (!soundSrc) return;
         soundRef.current?.pause();
-        const audio = new Audio(keyboardActions.soundSrc(product.series));
+        const audio = new Audio(soundSrc);
         soundRef.current = audio;
-        audio.play().catch(() => setToast({ text: "타건음을 준비 중이에요." }));
+        audio.play().catch(() => {
+            if (soundRef.current === audio) setToast({ text: "타건음을 재생하지 못했어요." });
+        });
     };
+
+    async function changeHeart() {
+        if (savingHeart || !requireMember()) return;
+        setSavingHeart(true);
+        try {
+            await toggleHeart(product);
+        } catch {
+            setToast({ text: "찜 상태를 저장하지 못했어요. 다시 시도해 주세요." });
+        } finally {
+            setSavingHeart(false);
+        }
+    }
+
+    const wishlistButton = (className: string) => (
+        <button type="button" className={className} aria-label="찜하기" aria-pressed={liked}
+            disabled={savingHeart} onClick={changeHeart}>
+            <img src={liked ? "/icons/wishlist-active.svg" : "/icons/wishlist-normal.svg"} alt="" />
+        </button>
+    );
 
     return (
         <div className="product-detail">
             <div className="product-detail__top">
                 {/* 왼쪽 위: 이미지 */}
                 <div className="product-detail__gallery">
-                    <ProductGallery key={product.id} images={images} alt={product.title}>
-                        {isKeyboard && (
+                    <ProductGallery key={product.id} images={displayImages} alt={product.title}>
+                        {wishlistButton("pd-gallery__wishlist")}
+                        {(soundSrc || customizeTo) && (
                             <div className="pd-gallery__actions">
-                                <button type="button" className="pd-gallery__sound" onClick={playSound}>
-                                    <ImageOrText src={keyboardActions.soundIcon} alt="" label="" />
-                                    {keyboardActions.soundLabel}
-                                </button>
+                                {soundSrc ? (
+                                    <button type="button" className="pd-gallery__sound" onClick={playSound}>
+                                        <ImageOrText src={keyboardActions.soundIcon} alt="" label="" />
+                                        {keyboardActions.soundLabel}
+                                    </button>
+                                ) : <span />}
                                 {customizeTo && (
                                     <Link to={customizeTo} className="pd-gallery__customize">
                                         {keyboardActions.customizeLabel}
@@ -134,15 +191,18 @@ const ProductDetails = ({ product }: { product: Product }) => {
 
                 {/* 오른쪽: 위(상품명 · 가격 · 옵션) / 아래(사은품 · 수량 · 구매) */}
                 <div className="product-detail__right">
+                    <div className="product-detail__mobile-path"><Breadcrumb inline /></div>
                     <div className="product-detail__head">
-                        <h1 className="product-detail__title">{title}</h1>
+                        <h1 className="product-detail__title">{product.title}</h1>
                         {badges.map((badge) => (
-                            <span key={badge} className="product-detail__badge">{badge}</span>
+                            <span key={badge} className="product-detail__badge" data-variant={badgeStyles[badge]}>
+                                {badge === "신규" ? "NEW" : badge === "Razer 독점" ? "독점" : badge}
+                            </span>
                         ))}
                     </div>
 
                     {/* 가격 (할인 중이면 할인율 · 할인가 · 원래 가격) */}
-                    {!unverified && product.price != null && (
+                    {product.price != null && (
                         <p className="product-detail__price">
                             {discount && <span className="product-detail__discount">{discount}%</span>}
                             <strong>{product.price.toLocaleString("ko-KR")}원</strong>
@@ -157,11 +217,11 @@ const ProductDetails = ({ product }: { product: Product }) => {
                         <div className="product-detail__purchase-panel">
                             <div className="product-detail__buy">
                                 <div className="pd-qty" aria-label="수량">
-                                    <button type="button" aria-label="수량 줄이기" disabled={count <= 1} onClick={() => setCount((n) => Math.max(1, n - 1))}>
+                                    <button type="button" aria-label="수량 줄이기" disabled={purchaseDisabled || count <= 1} onClick={() => setCount((n) => Math.max(1, n - 1))}>
                                         -
                                     </button>
                                     <span aria-live="polite">{count}</span>
-                                    <button type="button" aria-label="수량 늘리기" disabled={count >= 99} onClick={() => setCount((n) => Math.min(99, n + 1))}>
+                                    <button type="button" aria-label="수량 늘리기" disabled={purchaseDisabled || count >= 99} onClick={() => setCount((n) => Math.min(99, n + 1))}>
                                         +
                                     </button>
                                 </div>
@@ -172,12 +232,12 @@ const ProductDetails = ({ product }: { product: Product }) => {
                             </div>
 
                             <div className="product-detail__actions">
-                                <button type="button" className="product-detail__cart" disabled={purchaseDisabled} onClick={addToCart}>
-                                    <span>장바구니에 추가</span>
+                                {wishlistButton("product-detail__wishlist")}
+                                <button type="button" className="product-detail__cart" aria-label="장바구니에 추가" disabled={purchaseDisabled} onClick={() => addSelectionToCart(product, count)}>
                                     <img src="/icons/cart-mobile.svg" alt="" />
                                 </button>
                                 <button type="button" className="product-detail__purchase" disabled={purchaseDisabled} onClick={buyNow}>
-                                    {unverified ? "판매 정보 미확인" : soldOut ? "품절" : product.stockStatus === "preOrderStock" ? "예약 구매하기" : "구매하기"}
+                                    {soldOut ? "품절" : product.price == null ? "구매 불가" : product.stockStatus === "preOrderStock" ? "예약 구매하기" : "구매하기"}
                                 </button>
                             </div>
                         </div>
@@ -198,6 +258,11 @@ const ProductDetails = ({ product }: { product: Product }) => {
                 <h2 className="product-detail__content-title">상품 상세</h2>
                 <ProductDetailContent product={product} title={title} images={images} />
             </section>
+
+            {purchaseOpen && <ProductPurchaseDialog key={product.id} product={product} quantity={count}
+                onClose={() => setPurchaseOpen(false)} onPurchase={(variant, quantity) => {
+                    navigate("/checkout", { state: { directPurchase: { id: variant.id, quantity } } });
+                }} />}
 
             {toast && (
                 <div className="pd-toast" role="status">

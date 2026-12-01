@@ -1,8 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getProductById, getSeriesProducts } from "../../data/productData";
-import { getProductPreview } from "../../data/keyboardPreview";
+import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview";
 import { keyboardActions } from "../../data/detailData";
+import { getCustomConfig } from "../../data/customData";
+import { CustomStudio } from "./CustomStudio";
 import type { Product } from "../../types/product";
 import type { mountKeyboardScene, SwitchFeel, ViewAngle } from "./keyboardScene";
 import "../../style/ProductCustomize.scss";
@@ -71,6 +73,7 @@ function ProductViewer({ product }: { product: Product }) {
     const supportsLighting = product.specs?.chroma ?? specs.values.rgb.some(value => /chroma/i.test(value));
     const lightingFallback = product.id === 1091 ? "lavender" : (isKeyboard && supportsLighting) || product.id === 1090 ? "rainbow" : undefined;
     const edgeLighting = product.series === "blackwidow-v4-pro";
+    const lightColor = product.series === "joro" ? "#44d62c" : undefined;
     const visibleOptions = compatibleOptionLabels.flatMap(label => {
         const option = product.selectedOptions?.find(item => item.label === label);
         return option ? [option] : [];
@@ -116,6 +119,7 @@ function ProductViewer({ product }: { product: Product }) {
             getFeel: () => feel,
             lightingFallback,
             edgeLighting,
+            lightColor,
             onReady: controls => {
                 scene.current = controls;
                 setCanType(controls.canType);
@@ -135,7 +139,7 @@ function ProductViewer({ product }: { product: Product }) {
             controller.abort();
             scene.current = null;
         };
-    }, [modelUrl, feel, lightingFallback, edgeLighting]);
+    }, [modelUrl, feel, lightingFallback, edgeLighting, lightColor]);
 
     function changeView(next: ViewAngle) {
         scene.current?.setView(next);
@@ -164,7 +168,6 @@ function ProductViewer({ product }: { product: Product }) {
         <section className="keyboard-customize">
             <div className="keyboard-customize__heading">
                 <div>
-                    <Link to={`/products/${product.category}/${product.id}`}>← 상품 상세</Link>
                     <h2>{product.title}</h2>
                 </div>
             </div>
@@ -280,7 +283,10 @@ function ProductViewer({ product }: { product: Product }) {
 export function ProductCustomize() {
     const { category, productId } = useParams();
     const product = /^\d+$/.test(productId ?? "") ? getProductById(Number(productId)) : undefined;
-    if (!product || product.category !== category || (category !== "keyboards" && !getProductPreview(product))) {
+    // 마우스 · 마우스 패드 커스텀 (Razer Customs · Orochi V2 · Gigantus V2)
+    const custom = product && product.category === category ? getCustomConfig(product) : undefined;
+    if (product && custom) return <CustomStudio key={product.id} product={product} config={custom} />;
+    if (!product || product.category !== category || !isKeyboardProduct(product) || !getProductPreview(product)) {
         return <section className="keyboard-customize"><h1>3D로 볼 수 있는 상품을 찾을 수 없어요.</h1><Link to="/search">전체 상품 보기</Link></section>;
     }
     return <ProductViewer key={product.id} product={product} />;

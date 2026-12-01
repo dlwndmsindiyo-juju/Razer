@@ -29,7 +29,8 @@ export const orderActionLabel = (status: string) => {
 };
 
 // 화면에 보이는 주문번호 (앞 10자리 - 나머지 · 예: 2425355443-554444)
-export const formatOrderNumber = (id: number) => {
+export const formatOrderNumber = (id: number, test = false) => {
+    if (test) return `TEST-${id}`;
     const text = String(id);
     return text.length > 10 ? `${text.slice(0, 10)}-${text.slice(10)}` : text;
 };

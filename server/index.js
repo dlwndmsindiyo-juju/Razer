@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 import express from "express";
 import admin from "firebase-admin";
+import { saveSupportInquiry } from "./supportInquiry.js";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -171,6 +172,26 @@ app.get("/api/auth/discord/callback", async (req, res) => {
         console.error("[디스코드 로그인 실패]", err);
         backToClient(req, res, { error: "server" });
     }
+});
+
+const inquiryPath = "/api/support/inquiries";
+const inquiryCors = (req, res, next) => {
+    const origin = req.get("Origin");
+    if (!origin || !isAllowedOrigin(origin)) return res.sendStatus(403);
+    res.vary("Origin");
+    res.set({
+        "Access-Control-Allow-Origin": origin,
+        "Access-Control-Allow-Methods": "POST",
+        "Access-Control-Allow-Headers": "Content-Type",
+        "Cache-Control": "no-store",
+    });
+    next();
+};
+
+app.options(inquiryPath, inquiryCors, (req, res) => res.sendStatus(204));
+app.post(inquiryPath, inquiryCors, express.json({ limit: "12kb" }), async (req, res) => {
+    const status = await saveSupportInquiry(req.body, admin.firestore, admin.firestore.FieldValue.serverTimestamp);
+    res.status(status).json({ accepted: status < 300 });
 });
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));

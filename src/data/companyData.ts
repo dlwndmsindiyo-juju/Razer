@@ -16,16 +16,37 @@ export const sustainabilityNote =
 
 // ---------- 채용 (/info/company/careers) ----------
 export const careerSections: InfoCard[] = [
-    { title: "최고의 게이밍 기술", text: "혁신적인 하드웨어와 소프트웨어로 게이밍 업계를 이끄는 것을 목표로 합니다." },
-    { title: "함께 일하는 팀", text: "투명함과 협업을 중요하게 여기며, 일과 플레이를 똑같이 소중하게 생각합니다." },
-    { title: "For Gamers. By Gamers.", text: "구성원 모두가 게이머입니다. 팀워크와 창의적인 문제 해결, 끈기를 일에 그대로 가져옵니다." },
+    { title: "최고 수준의 게이밍", text: "끊임없이 진화하는 게임 방식에는 진화하는 소프트웨어와 하드웨어가 필요합니다. 바로 그 점에서 Razer가 중요한 역할을 합니다. 저희는 혁신적이고 최첨단 제품과 서비스를 설계하여 게이머들이 최고의 엔터테인먼트 경험을 누릴 수 있도록 끊임없이 앞서 나가고 있습니다. 모든 엔터테인먼트가 융합되는 시대에 게임은 머지않아 우리 삶의 필수적인 부분이 될 것입니다." },
+    { title: "훌륭한 팀에 합류하세요", text: "전 세계 15개 지사와 3개 연구 개발 연구소를 보유한 저희 회사에서 시간대와 지리적 경계를 초월하는 글로벌 팀의 일원이 되어보세요. 투명성과 협업을 중시하는 환경에서 일하는 즐거움을 누릴 수 있습니다. 무엇보다 저희는 일과 삶의 균형을 똑같이 중요하게 생각합니다." },
+    { title: "게이머를 위해, 게이머에 의해™", text: "Razer는 게이머들로 이루어진 회사입니다. 게이머들은 팀워크를 중시하고, 뛰어난 문제 해결 능력을 갖추고 있으며, 레이드 보스를 물리치든 제품을 출시하든 목표를 달성하기 위해 끈질기게 노력하기 때문에 Razer는 최고의 성과를 낼 수 있습니다. 진정한 도전을 항상 즐겨왔다면, 지금이 바로 기회입니다. Razer에 합류하세요!" },
 ];
 export const careerFacts = [
     { value: "15", label: "전 세계 오피스" },
     { value: "3", label: "R&D 연구소" },
 ];
-// 채용 공고 (등록된 공고가 없으면 빈 상태로 표시)
-export const careerOpenings: { title: string; team: string; location: string }[] = [];
+export const careerHeadquarters = { flag: "us", name: "미국 본사", lines: ["9 Pasteur", "Irvine, CA 92618", "미국"] };
+export const careerOffices = [
+    { flag: "br", country: "브라질", name: "브라질 사무소", lines: ["브라질 상파울루, 플로리다 거리 1703번지 5층", "우편번호 04565-001"] },
+    { flag: "de", country: "독일", name: "유럽 사무소 · 독일 함부르크", lines: ["Razer (Europe) GmbH", "Alter Teichweg 25", "22081 Hamburg", "Germany"] },
+    { flag: "nl", country: "네덜란드", name: "네덜란드 · 암스테르담", lines: ["Razer Europe / Razer GmbH", "Office 1.11, Signature Strawinskyhuis", "Strawinskylaan 6", "1077 XZ, Amsterdam, 네덜란드"] },
+    { flag: "tr", country: "터키", name: "터키 · 이스탄불", lines: ["바르바로스 마. Begonya Sok No:1/2", "Ataşehir / Istanbul, Türkiye 34746"] },
+    { flag: "sg", country: "싱가포르", name: "아시아 태평양 본사 · 싱가포르", lines: ["Razer SEA 본사", "1 one-north Crescent, #02-01", "싱가포르 138538"] },
+    { flag: "cn", country: "중국", name: "중국 · 상하이", lines: ["중국 상하이 푸둥 신구 둥위로 255번길 4번지", "뉴 번드 세계무역센터(1단계) A동 16층", "우편번호 200126"] },
+    { flag: "cn", country: "중국", name: "중국 · 청두", lines: ["중국 청두시 하이테크 지구 톈런로 388번지", "캐피타몰 톈푸 사무소 1402/03/04호", "우편번호 610094"] },
+    { flag: "cn", country: "중국", name: "중국 · 선전", lines: ["중국 선전시 커지 남로 하이테크 산업 단지", "비전 선전 비즈니스 파크 2동 1단계 동관 3층", "우편번호 518057"] },
+    { flag: "hk", country: "홍콩", name: "홍콩 · 코즈웨이베이", lines: ["홍콩 코즈웨이베이", "캐논 스트리트 1번지 1층 A호점 및 D호점"] },
+    { flag: "tw", country: "대만", name: "대만 · 타이베이 민성동로", lines: ["4층 69, 71, 초 3", "Minsheng E. Rd.", "중산구, 타이베이시 10478"] },
+    { flag: "tw", country: "대만", name: "대만 · 타이베이 충칭남로", lines: ["타이베이시 중산구 충칭남로 1단지 83호 6층", "우편번호 100"] },
+    { flag: "kr", country: "대한민국", name: "대한민국 · 서울", lines: ["대한민국 서울특별시 영등포구 국제금융로 10", "원 IFC 5층"] },
+    { flag: "jp", country: "일본", name: "일본 · 도쿄", lines: ["(우) 160-0022 도쿄도 신주쿠구 신주쿠 4-1-6", "JR 신주쿠 미라이나 타워 18층"] },
+    { flag: "my", country: "말레이시아", name: "말레이시아 · 쿠알라룸푸르", lines: ["35-2, Level 35, Vertical Corporate Tower B", "Avenue 10, Bangsar South", "No. 8, Jalan Kerinchi", "59200 Kuala Lumpur, Malaysia"] },
+    { flag: "my", country: "말레이시아", name: "말레이시아 · 샤알람", lines: ["J-39-1, Block J, Persiaran Multimedia", "i-City, Shah Alam", "40000 Selangor, Malaysia"] },
+    { flag: "id", country: "인도네시아", name: "인도네시아 · 자카르타", lines: ["Kantorkuu 공동 작업 및 사무실 공간", "Agro Plaza, 1층", "Jl. HR Rasuna Said, Blok X2 No. 1", "Setiabudi, Jakarta 12950, 인도네시아"] },
+    { flag: "ph", country: "필리핀", name: "필리핀 · 타기그", lines: ["필리핀 타기그시 맥킨리힐 맥킨리 타운센터", "캠퍼스 애비뉴 1030번지 상업산업광장", "건물 4층 C동 및 D동 414호"] },
+    { flag: "th", country: "태국", name: "태국 · 방콕", lines: ["950/136, Royal River Place, Soi Rama 3", "38, Rama 3 Road", "Bangphongphang, Yannawa, 방콕, 태국 10120"] },
+];
+export const careersPath = "/info/company/careers";
+export const careerOpeningsPath = `${careersPath}/openings`;
 
 // ---------- 연락처 (/info/company/contact) ----------
 export const contactChannels: InfoCard[] = [

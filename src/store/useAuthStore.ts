@@ -20,6 +20,7 @@ import { auth, db, googleProvider, twitchProvider } from "../firebase/firebase";
 import { deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
 // 로그인하면 계정의 찜·주문 조회, 로그아웃하면 목록 초기화
 import { useProductStore } from "./useProductStore";
+import { useCartStore } from "./useCartStore";
 
 // 회원가입 중인 정보 (initAuth가 기본 프로필로 덮어쓰지 않도록 공유)
 let pendingSignup: Partial<AppUser> | null = null;
@@ -110,6 +111,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     // 앱 시작 시 한 번 등록. 모든 로그인 방식의 프로필 처리를 여기서 담당
     initAuth: () =>
         onAuthStateChanged(auth, async (firebaseUser) => {
+            if (get().user?.uid !== firebaseUser?.uid) {
+                set({ user: null, authReady: false });
+                useProductStore.getState().clearUserData();
+                useCartStore.getState().setAccount(null);
+            }
             try {
                 if (!firebaseUser) {
                     set({ user: null });
@@ -142,6 +148,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
                 if (auth.currentUser?.uid !== firebaseUser.uid) return;
 
+                useCartStore.getState().setAccount(firebaseUser.uid);
                 set({ user: profile });
                 // 기존 회원·간편로그인 회원도 로그인할 때 가입 이메일 목록에 등록
                 registerEmail(firebaseUser.email);
@@ -149,7 +156,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             } catch (error) {
                 console.error("사용자 정보를 불러오지 못했어요.", error);
             } finally {
-                set({ authReady: true });
+                if (auth.currentUser?.uid === firebaseUser?.uid) set({ authReady: true });
             }
         }),
 

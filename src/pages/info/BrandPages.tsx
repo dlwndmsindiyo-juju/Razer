@@ -154,7 +154,7 @@ function YearTimeline() {
             <div>
                 <h2 className="design-about__heading design-about__heading--light">
                     <span className="design-display">{year}</span>년
-                    <br /><span className="design-display">Razer</span> 주요 성과
+                    <span className="text-line"><span className="design-display">Razer</span> 주요 성과</span>
                 </h2>
                 {milestone.paragraphs.length
                     ? <div className="design-display-text">{milestone.paragraphs.map((text) => <p key={text}>{text}</p>)}</div>
@@ -259,7 +259,7 @@ export function EsportsPage() {
                 <h2 id="esports-year-heading">{esportsCopy[2]}</h2>
                 <p>{esportsCopy[14]}</p>
             </div>
-            <div className="design-tabs design-container" role="group" aria-label="e스포츠 행사">
+            <div className="design-tabs design-tabs--accent design-container" role="group" aria-label="e스포츠 행사">
                 {albums.map(({ title }, index) => <button type="button" key={title} aria-pressed={event === index} onClick={() => setEvent(index)}>{title}</button>)}
             </div>
             <EsportsGallery key={album.slug} album={album} />

@@ -1,0 +1,875 @@
+{
+  "capturedOn": "2026-12-01",
+  "jobs": [
+    {
+      "id": "JR2025005486",
+      "title": "Senior Data Scientist (Computer Vision Engineer)",
+      "location": "2 Locations",
+      "department": "Data Scientist"
+    },
+    {
+      "id": "JR2025005484",
+      "title": "Senior Data Scientist",
+      "location": "Singapore",
+      "department": "Data Scientist"
+    },
+    {
+      "id": "JR2025005481",
+      "title": "Senior Audio Video (AV) Engineer",
+      "location": "2 Locations",
+      "department": "AI Software Engineer"
+    },
+    {
+      "id": "JR2025005483-1",
+      "title": "AI Software Engineer",
+      "location": "Singapore",
+      "department": "AI Software Engineer"
+    },
+    {
+      "id": "JR2025005485",
+      "title": "Senior Data Engineer",
+      "location": "Singapore",
+      "department": "Data Engineer"
+    },
+    {
+      "id": "JR2026007640",
+      "title": "Character Art Lead/ Designer (6-months Fixed Term Contract)",
+      "location": "Singapore",
+      "department": "Graphics Design"
+    },
+    {
+      "id": "JR2026008068",
+      "title": "Senior Community Specialist",
+      "location": "Ho Chi Minh",
+      "department": "Social/Community"
+    },
+    {
+      "id": "JR2026008119",
+      "title": "Community/Influencer Specialist",
+      "location": "2 Locations",
+      "department": "Social/Community"
+    },
+    {
+      "id": "JR2026008089",
+      "title": "Senior New Business Specialist",
+      "location": "Shah Alam",
+      "department": "Business Development"
+    },
+    {
+      "id": "JR2026008063",
+      "title": "Legal Counsel (IP)",
+      "location": "Singapore",
+      "department": "Patents/IP"
+    },
+    {
+      "id": "JR2026008013-1",
+      "title": "Head of Singapore (Fiuu)",
+      "location": "Singapore",
+      "department": "Business Development"
+    },
+    {
+      "id": "JR2026007832",
+      "title": "Public Relations Intern (Corporate Communications)",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026007585",
+      "title": "Head, Legal & Company Secretary",
+      "location": "Shah Alam",
+      "department": "Legal"
+    },
+    {
+      "id": "JR2026008097-1",
+      "title": "Associate Partnership Manager (AI)",
+      "location": "France",
+      "department": "Partnership"
+    },
+    {
+      "id": "JR2026007614",
+      "title": "Ecommerce Marketing Manager",
+      "location": "Tokyo, Japan",
+      "department": "Marketing"
+    },
+    {
+      "id": "JR2026008049",
+      "title": "Marketing Manager",
+      "location": "Singapore",
+      "department": "Marketing"
+    },
+    {
+      "id": "JR2026008105",
+      "title": "Manager, Product Marketing (Productivity)",
+      "location": "Singapore",
+      "department": "Product Marketing"
+    },
+    {
+      "id": "JR2026007999",
+      "title": "Enterprise Sales Manager",
+      "location": "Singapore",
+      "department": "Business Development Sales"
+    },
+    {
+      "id": "JR2026008148",
+      "title": "Influencer & Product Seeding Coordinator",
+      "location": "Irvine, CA",
+      "department": "Marketing"
+    },
+    {
+      "id": "JR2026008147-1",
+      "title": "Influencer & Product Seeding Coordinator",
+      "location": "Irvine, CA",
+      "department": "Marketing"
+    },
+    {
+      "id": "JR2026008130",
+      "title": "Senior Amazon Sales & Content Specialist",
+      "location": "2 Locations",
+      "department": "Sales Operations"
+    },
+    {
+      "id": "JR2026008103",
+      "title": "Product Evangelist - PC Audio",
+      "location": "Singapore",
+      "department": "Product Marketing"
+    },
+    {
+      "id": "JR2026008078",
+      "title": "Repair Operations Specialist",
+      "location": "Singapore",
+      "department": "Technical Support"
+    },
+    {
+      "id": "JR2026008132",
+      "title": "Product Evangelist (Console Controllers)",
+      "location": "Irvine, CA",
+      "department": "Product Marketing"
+    },
+    {
+      "id": "JR2026008052",
+      "title": "Customer Operations Lead (Services)",
+      "location": "Singapore",
+      "department": "Services Support"
+    },
+    {
+      "id": "JR2026007400",
+      "title": "Associate Compliance & Regulatory Assurance Manager",
+      "location": "Bangsar South",
+      "department": "Operations"
+    },
+    {
+      "id": "JR2026007277",
+      "title": "Regulatory Compliance Manager (MY)",
+      "location": "Bangsar South",
+      "department": "Risk & Compliance"
+    },
+    {
+      "id": "JR2026008084",
+      "title": "Account Specialist",
+      "location": "Bangsar South",
+      "department": "Accounting"
+    },
+    {
+      "id": "JR2026008096",
+      "title": "Senior AI Engineer",
+      "location": "2 Locations",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026008075",
+      "title": "Senior AI Engineer – Embedded Systems",
+      "location": "France",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026008067",
+      "title": "Senior Community Specialist",
+      "location": "Singapore",
+      "department": "Social/Community"
+    },
+    {
+      "id": "JR2026008070",
+      "title": "Senior Marketing Specialist",
+      "location": "Ho Chi Minh",
+      "department": "Digital Marketing"
+    },
+    {
+      "id": "JR2026008087-1",
+      "title": "Senior Graphic Designer",
+      "location": "Ho Chi Minh",
+      "department": "Graphics Design"
+    },
+    {
+      "id": "JR2026008069",
+      "title": "Senior User Acquisition Specialist",
+      "location": "Ho Chi Minh",
+      "department": "Digital Marketing"
+    },
+    {
+      "id": "JR2026008091",
+      "title": "Graphic Designer",
+      "location": "Ho Chi Minh",
+      "department": "Graphics Design"
+    },
+    {
+      "id": "JR2026008039",
+      "title": "Office & HR Specialist (18-months Fixed Term Contract)",
+      "location": "France",
+      "department": "Office Administration"
+    },
+    {
+      "id": "JR2026008108",
+      "title": "Manual Software Testing Intern",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026008126",
+      "title": "Manual Software Testing Intern",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026008142",
+      "title": "Senior New Business Manager",
+      "location": "Shah Alam",
+      "department": "Business Development"
+    },
+    {
+      "id": "JR2026008056",
+      "title": "PQ Automation Intern (Keyboards & Mice)",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026008123",
+      "title": "Repair Operations Intern",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026008149",
+      "title": "Ecommerce Platform Intern",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026008054",
+      "title": "PQ Automation Intern (Audio & Others)",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026008094-1",
+      "title": "Live Commerce Intern",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026008073",
+      "title": "Product Marketing Intern (AI Wearables)",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026007892",
+      "title": "Senior Sales Manager (Turkey)",
+      "location": "Turkey",
+      "department": "Sales"
+    },
+    {
+      "id": "JR2026008016",
+      "title": "Channel Marketing Specialist (UK)",
+      "location": "2 Locations",
+      "department": "Channel Marketing"
+    },
+    {
+      "id": "JR2026007629",
+      "title": "Associate Business Development Manager",
+      "location": "Singapore",
+      "department": "Social/Community"
+    },
+    {
+      "id": "JR2026008021-1",
+      "title": "Firmware Engineer",
+      "location": "Shenzhen",
+      "department": "Firmware"
+    },
+    {
+      "id": "JR2026008030",
+      "title": "Software Testing Intern",
+      "location": "Shenzhen",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026007293",
+      "title": "Senior Merchant Risk Analyst & Underwriting Manager",
+      "location": "Singapore",
+      "department": "Technical Support"
+    },
+    {
+      "id": "JR2026007474",
+      "title": "Human Resources Manager",
+      "location": "Amsterdam - Netherlands",
+      "department": "Human Resources"
+    },
+    {
+      "id": "JR2026008082",
+      "title": "Senior Tax Specialist",
+      "location": "Bangsar South",
+      "department": "Tax"
+    },
+    {
+      "id": "JR2026008081",
+      "title": "Senior Tax Specialist",
+      "location": "Bangsar South",
+      "department": "Tax"
+    },
+    {
+      "id": "JR2026007572",
+      "title": "Senior Project Manager II",
+      "location": "Singapore",
+      "department": "Project/Program Management"
+    },
+    {
+      "id": "JR2026007864",
+      "title": "Senior Security Engineer",
+      "location": "Singapore",
+      "department": "Systems Administrator"
+    },
+    {
+      "id": "JR2026007994-1",
+      "title": "Associate Data Engineer",
+      "location": "Singapore",
+      "department": "Data Engineer"
+    },
+    {
+      "id": "JR2025005657",
+      "title": "Senior Machine Learning Engineer",
+      "location": "Chengdu",
+      "department": "Machine Learning Engineer"
+    },
+    {
+      "id": "JR2026007772",
+      "title": "Partnerships Marketing Intern",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026008062",
+      "title": "Global Head of Razer.com",
+      "location": "Singapore",
+      "department": "E-Commerce"
+    },
+    {
+      "id": "JR2026008058-1",
+      "title": "Regional Sales Manager, South Asia",
+      "location": "Remote, India",
+      "department": "Sales"
+    },
+    {
+      "id": "JR2026008042",
+      "title": "Product Evangelist, Lifestyle",
+      "location": "Singapore",
+      "department": "Product Marketing"
+    },
+    {
+      "id": "JR2026008060",
+      "title": "Senior Manager , eCommerce Sales",
+      "location": "Singapore",
+      "department": "E-Commerce"
+    },
+    {
+      "id": "JR2026007993",
+      "title": "Business Development Manager, Razer Gold Korea",
+      "location": "2 Locations",
+      "department": "Business Development"
+    },
+    {
+      "id": "JR2026007747",
+      "title": "Database Engineer",
+      "location": "Shah Alam",
+      "department": "Database Engineer"
+    },
+    {
+      "id": "JR2026008061-1",
+      "title": "Senior Finance Specialist",
+      "location": "Shah Alam",
+      "department": "Accounting"
+    },
+    {
+      "id": "JR2026008029",
+      "title": "Marketing Manager",
+      "location": "Taipei",
+      "department": "Marketing"
+    },
+    {
+      "id": "JR2026007854",
+      "title": "UI/UX & Visual Design Intern",
+      "location": "Chengdu",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026007744",
+      "title": "Associate Operational Compliance Manager",
+      "location": "Singapore",
+      "department": "Risk & Compliance"
+    },
+    {
+      "id": "JR2026008005-1",
+      "title": "Director, D2C Digital Marketing",
+      "location": "Singapore",
+      "department": "Digital Marketing"
+    },
+    {
+      "id": "JR2026007491",
+      "title": "Risk and Compliance Senior Manager",
+      "location": "Bangkok",
+      "department": "Risk & Compliance"
+    },
+    {
+      "id": "JR2025005459",
+      "title": "Senior Electronics Engineer I",
+      "location": "Singapore",
+      "department": "Electronics"
+    },
+    {
+      "id": "JR2026007780",
+      "title": "Cloud Systems Administrator",
+      "location": "Shah Alam",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007843-1",
+      "title": "Cloud Systems Administrator",
+      "location": "Shah Alam",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007638",
+      "title": "Manager, Data Scientist",
+      "location": "Singapore",
+      "department": "Data Scientist"
+    },
+    {
+      "id": "JR2026008019-1",
+      "title": "Associate Director, Global Partnerships",
+      "location": "Irvine, CA",
+      "department": "Partnership"
+    },
+    {
+      "id": "JR2026007991",
+      "title": "Risk Manager",
+      "location": "Bangsar South",
+      "department": "Risk & Compliance"
+    },
+    {
+      "id": "JR2025006580",
+      "title": "Razer Gold Product Owner – Razer Pay",
+      "location": "Singapore",
+      "department": "Product Development"
+    },
+    {
+      "id": "JR2026007894",
+      "title": "Legal Counsel",
+      "location": "Irvine, CA",
+      "department": "Legal"
+    },
+    {
+      "id": "JR2026008015",
+      "title": "Senior Platform Engineer",
+      "location": "Singapore",
+      "department": "Systems/Architecture"
+    },
+    {
+      "id": "JR2026008014",
+      "title": "Software Engineer",
+      "location": "Shah Alam",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007981-1",
+      "title": "Business Development Manager",
+      "location": "Bangkok",
+      "department": "Business Development Sales"
+    },
+    {
+      "id": "JR2026007388",
+      "title": "Public Relations Manager",
+      "location": "Singapore",
+      "department": "Marketing"
+    },
+    {
+      "id": "JR2026007866",
+      "title": "Senior Project Manager",
+      "location": "Singapore",
+      "department": "Technical Project/Program Management"
+    },
+    {
+      "id": "JR2026007989",
+      "title": "Software Engineer (Android)",
+      "location": "Singapore",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007618",
+      "title": "Regional Category Manager (Product Marketing)",
+      "location": "Singapore",
+      "department": "Product Marketing"
+    },
+    {
+      "id": "JR2026008022",
+      "title": "Senior Firmware Engineer",
+      "location": "Shenzhen",
+      "department": "Firmware"
+    },
+    {
+      "id": "JR2026006836",
+      "title": "Head of Game Operations (Game Publishing)",
+      "location": "Ho Chi Minh",
+      "department": "Product Development"
+    },
+    {
+      "id": "JR2026007694",
+      "title": "Associate Business Development Manager",
+      "location": "Shah Alam",
+      "department": "Business Development Sales"
+    },
+    {
+      "id": "JR2026007695",
+      "title": "Senior Business Development Manager",
+      "location": "Shah Alam",
+      "department": "Business Development Sales"
+    },
+    {
+      "id": "JR2026007969-1",
+      "title": "Associate Manager, Marketing Operations (EMEA)",
+      "location": "2 Locations",
+      "department": "Marketing"
+    },
+    {
+      "id": "JR2026007759",
+      "title": "Senior Electronics Engineer II",
+      "location": "4 Locations",
+      "department": "Electronics"
+    },
+    {
+      "id": "JR2026007897",
+      "title": "Senior Sales Manager, Media & Brand Partnerships",
+      "location": "Irvine, CA",
+      "department": "E-Commerce"
+    },
+    {
+      "id": "JR2026007898",
+      "title": "Head of Sales, Media & Brand Partnerships",
+      "location": "Irvine, CA",
+      "department": "E-Commerce"
+    },
+    {
+      "id": "JR2026007683",
+      "title": "Senior Security Specialist",
+      "location": "Shah Alam",
+      "department": "Information Security"
+    },
+    {
+      "id": "JR2026007617",
+      "title": "Senior Risk & Compliance Manager",
+      "location": "Singapore",
+      "department": "Risk & Compliance"
+    },
+    {
+      "id": "JR2026007979",
+      "title": "Business Analysis Manager (Mobile Game)",
+      "location": "Ho Chi Minh",
+      "department": "Business/Process Analysis"
+    },
+    {
+      "id": "JR2026007983",
+      "title": "Product Developer",
+      "location": "Chengdu",
+      "department": "Product Development"
+    },
+    {
+      "id": "JR2026007689",
+      "title": "Senior Creator Partnerships Marketing Manager",
+      "location": "USA - Remote",
+      "department": "Partnership"
+    },
+    {
+      "id": "JR2025006573",
+      "title": "Principal AI Software Engineer, Multimodal Systems (Gaming)",
+      "location": "France",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007868",
+      "title": "Senior Cloud Systems Administrator",
+      "location": "Shah Alam",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007943",
+      "title": "Key Account Manager, Japan",
+      "location": "Tokyo, Japan",
+      "department": "Sales"
+    },
+    {
+      "id": "JR2026007926",
+      "title": "Performance Marketing Specialist",
+      "location": "Singapore",
+      "department": "Digital Marketing"
+    },
+    {
+      "id": "JR2026007273",
+      "title": "Razer Gold Product Owner – AI Digital Wallet",
+      "location": "2 Locations",
+      "department": "Product Development"
+    },
+    {
+      "id": "JR2026007885",
+      "title": "AI-Assisted Software Engineer – Fintech",
+      "location": "4 Locations",
+      "department": "Software"
+    },
+    {
+      "id": "JR2025006701",
+      "title": "Director, Sales & Commercial Strategy, Razer AI",
+      "location": "2 Locations",
+      "department": "Sales"
+    },
+    {
+      "id": "JR2026007505",
+      "title": "Category Manager – Lifestyle and Content Creation",
+      "location": "2 Locations",
+      "department": "Product Marketing"
+    },
+    {
+      "id": "JR2026006985",
+      "title": "Senior Data Scientist (Computer Vision)",
+      "location": "Singapore",
+      "department": "Data Scientist"
+    },
+    {
+      "id": "JR2026006987",
+      "title": "Senior Data Scientist (Generative AI)",
+      "location": "Singapore",
+      "department": "Data Scientist"
+    },
+    {
+      "id": "JR2025006764",
+      "title": "Senior Business Support Specialist",
+      "location": "Shah Alam",
+      "department": "Sales Operations"
+    },
+    {
+      "id": "JR2026007865",
+      "title": "Business Development Manager",
+      "location": "One Park Drive Building (Philippines)",
+      "department": "Business Development"
+    },
+    {
+      "id": "JR2026006947",
+      "title": "AI Engineer Intern",
+      "location": "Singapore",
+      "department": "Intern"
+    },
+    {
+      "id": "JR2026007857",
+      "title": "Global Esports Marketing Specialist",
+      "location": "Singapore",
+      "department": "Social/Community"
+    },
+    {
+      "id": "JR2026007875",
+      "title": "Product Quality Engineer (1-year Fixed Term Contract)",
+      "location": "Singapore",
+      "department": "Software Quality"
+    },
+    {
+      "id": "JR2026007870",
+      "title": "Public Relations Manager",
+      "location": "Irvine, CA",
+      "department": "Public Relations"
+    },
+    {
+      "id": "JR2025006572",
+      "title": "AI Engineer, Multimodal Systems",
+      "location": "France",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007778",
+      "title": "Associate Retail Marketing Manager",
+      "location": "Singapore",
+      "department": "Social/Community"
+    },
+    {
+      "id": "JR2026007816",
+      "title": "Technical Support Engineer",
+      "location": "Chengdu",
+      "department": "Technical Support"
+    },
+    {
+      "id": "JR2026007789",
+      "title": "Principal Engineer",
+      "location": "Singapore",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007708",
+      "title": "Merchant Risk and Underwriting",
+      "location": "Shah Alam",
+      "department": "Technical Support"
+    },
+    {
+      "id": "JR2026007709",
+      "title": "Merchant Risk Analyst & Underwriting",
+      "location": "Shah Alam",
+      "department": "Technical Support"
+    },
+    {
+      "id": "JR2026007688",
+      "title": "Product Evangelist I - Console Audio (Global Product Marketing)",
+      "location": "Irvine, CA",
+      "department": "Product Marketing"
+    },
+    {
+      "id": "JR2026007697-1",
+      "title": "Director, Product Marketing (AI)",
+      "location": "Irvine, CA",
+      "department": "BU Management"
+    },
+    {
+      "id": "JR2025004977",
+      "title": "Principal Architect Engineer",
+      "location": "Singapore",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007698",
+      "title": "Global Product Marketing Manager (AI Systems & Accessories)",
+      "location": "Irvine, CA",
+      "department": "Product Marketing"
+    },
+    {
+      "id": "JR2026007681",
+      "title": "Senior Security Specialist",
+      "location": "Shah Alam",
+      "department": "Information Security"
+    },
+    {
+      "id": "JR2025006642",
+      "title": "Product Engineer",
+      "location": "Shah Alam",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007418",
+      "title": "Senior Design Manager, Advertising",
+      "location": "Singapore",
+      "department": "Graphics Design"
+    },
+    {
+      "id": "JR2026007665",
+      "title": "Senior Software QA Engineer",
+      "location": "Chengdu",
+      "department": "Software Quality"
+    },
+    {
+      "id": "JR2026007666",
+      "title": "Senior Software Automation Testing Engineer",
+      "location": "Chengdu",
+      "department": "AI Software Engineer"
+    },
+    {
+      "id": "JR2025006712",
+      "title": "Senior Data Scientist",
+      "location": "Singapore",
+      "department": "Data Scientist"
+    },
+    {
+      "id": "JR2026007372",
+      "title": "Senior IT Risk & Compliance Specialist",
+      "location": "Bangsar South",
+      "department": "Risk & Compliance"
+    },
+    {
+      "id": "JR2025006731",
+      "title": "Senior Product Manager, Software Ecosystem",
+      "location": "Singapore",
+      "department": "Product Manager"
+    },
+    {
+      "id": "JR2026007297",
+      "title": "Game AI Developer",
+      "location": "Singapore",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007375-1",
+      "title": "Senior AI Software Engineer",
+      "location": "Chengdu",
+      "department": "AI Software Engineer"
+    },
+    {
+      "id": "JR2025006722",
+      "title": "Product Developer",
+      "location": "Singapore",
+      "department": "Product Development"
+    },
+    {
+      "id": "JR2025006032",
+      "title": "Senior Manager, Product Development",
+      "location": "Singapore",
+      "department": "Product Development"
+    },
+    {
+      "id": "JR2026007067",
+      "title": "Senior AI Engineer (Applied)",
+      "location": "Singapore",
+      "department": "Data Scientist"
+    },
+    {
+      "id": "JR2026007201",
+      "title": "Senior Software Engineer",
+      "location": "Singapore",
+      "department": "Software"
+    },
+    {
+      "id": "JR2026007019",
+      "title": "Senior Product Manager (Monetization)",
+      "location": "Singapore",
+      "department": "Product Technology"
+    },
+    {
+      "id": "JR2025004860",
+      "title": "Senior Audio Video (AV) Engineer",
+      "location": "2 Locations",
+      "department": "AI Software Engineer"
+    },
+    {
+      "id": "JR2024004749",
+      "title": "Cloud Service Development Engineer",
+      "location": "Singapore",
+      "department": "Software"
+    },
+    {
+      "id": "JR2024003607",
+      "title": "Risk & Compliance Specialist",
+      "location": "Bangkok",
+      "department": "Risk & Compliance"
+    },
+    {
+      "id": "JR2024003613",
+      "title": "RazerStore Supervisor (Funan Store)",
+      "location": "Singapore",
+      "department": "RazerStore"
+    },
+    {
+      "id": "JR2023002558",
+      "title": "Merchandising Specialist",
+      "location": "Singapore",
+      "department": "Digital Marketing"
+    }
+  ]
+}

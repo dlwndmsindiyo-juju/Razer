@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useCartStore } from "../store/useCartStore";
 import { money, subtotal } from "../data/checkoutData";
 import { PageHeading } from "./info/PageLayout";
+import { ConfirmModal } from "../components/mypage/MypageModals";
 
 const FREE_SHIPPING = 139900;
 const SHIPPING_FEE = 13200;
@@ -12,6 +13,8 @@ export function Cart() {
     const { items, removeItem, updateCount } = useCartStore();
     const [excluded, setExcluded] = useState<number[]>([]);
     const [showSummary, setShowSummary] = useState(true);
+    const [removeId, setRemoveId] = useState<number | null>(null);
+    const pendingRemoval = items.find(({ id }) => id === removeId);
     const summaryId = useId();
     const selection = items.filter(({ id, price }) => price !== null && !excluded.includes(id));
     const available = items.filter(({ price }) => price !== null);
@@ -41,7 +44,7 @@ export function Cart() {
                 <div className="design-checkout__product">
                     <img src={item.image} alt="" />
                     <div>
-                        <Link to={"/products/" + item.category + "/" + item.id}>{item.title}</Link>
+                        <Link to={item.link ?? "/products/" + item.category + "/" + item.id}>{item.title}</Link>
                         <strong className="design-cart__price">{item.price === null ? "가격 미정" : money(item.price * item.count)}</strong>
                         <div className="design-cart__quantity">
                             <button type="button" aria-label={item.title + " 수량 줄이기"} disabled={item.count <= 1} onClick={() => updateCount(item.id, item.count - 1)}>−</button>
@@ -51,7 +54,7 @@ export function Cart() {
                     </div>
                 </div>
                 <div className="design-cart__end">
-                    <button type="button" aria-label={item.title + " 삭제"} onClick={() => removeItem(item.id)}><img src="/icons/ui/close.svg" alt="" /></button>
+                    <button type="button" aria-label={item.title + " 삭제"} onClick={() => setRemoveId(item.id)}><img src="/icons/ui/close.svg" alt="" /></button>
                 </div>
             </div>)}
         </section>
@@ -80,5 +83,11 @@ export function Cart() {
                 {money(total)} 주문하기 ({count}개)
             </Link> : <button type="button" className="pay-submit design-cart__submit" disabled>주문할 상품을 선택해 주세요</button>}
         </aside>
+        {pendingRemoval && <ConfirmModal title="상품을 삭제할까요?" text={pendingRemoval.title}
+            confirmLabel="삭제" danger onClose={() => setRemoveId(null)} onConfirm={() => {
+                removeItem(pendingRemoval.id);
+                setExcluded((previous) => previous.filter((id) => id !== pendingRemoval.id));
+                setRemoveId(null);
+            }} />}
     </div>;
 }
