@@ -4,47 +4,6 @@ body:has(main > :is(.design-page, .auth)) {
     min-width: 0;
 }
 
-// PC 에서만 (태블릿 · 모바일 헤더 · 푸터는 App.scss 공용)
-@media (min-width: 1400px) {
-    body:has(main > :is(.design-page, .auth)) {
-
-        .header__inner,
-        .footer__inner {
-            width: min(100% - 2rem, 105rem);
-        }
-
-        .header__nav {
-            position: static;
-        }
-
-        .header__menu {
-            column-gap: clamp(.5rem, 4vw, 6.25rem);
-        }
-
-        .header__menu li {
-            width: auto;
-        }
-
-        .header__promo {
-            height: auto;
-            min-height: 2.5rem;
-            padding: .5rem 1rem;
-            text-align: center;
-        }
-
-        .footer__groups {
-            width: 100%;
-            margin-left: min(26vw, 35.5625rem);
-            gap: 1rem;
-        }
-
-        .footer__group {
-            width: auto;
-            flex: 1;
-        }
-    }
-}
-
 .design-page {
     padding-bottom: clamp(3rem, 6vw, 7rem);
     color: v.$neutral-color-white;
@@ -2322,27 +2281,6 @@ a.design-support:hover {
     .design-exclusive .design-rail {
         margin-inline: 0;
         gap: 1.25rem;
-    }
-}
-
-@media (min-width: 1680px) {
-    body:has(main > :is(.design-page, .design-password)) {
-        .header__gnb {
-            height: 5rem;
-        }
-
-        .mega-menu {
-            top: 5rem;
-        }
-
-        .footer__groups {
-            margin-left: 35.5625rem;
-            gap: 0;
-        }
-
-        .footer__group {
-            flex: 0 1 19.4375rem;
-        }
     }
 }
 
