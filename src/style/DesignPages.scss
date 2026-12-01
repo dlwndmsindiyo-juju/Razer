@@ -3547,13 +3547,15 @@ a.design-support:hover {
         color: v.$neutral-color-black;
         font-weight: 700;
 
-        &:hover, &:focus-visible {
+        &:hover,
+        &:focus-visible {
             background: v.$neutral-color-black;
             color: v.$main-primary-color;
         }
     }
 
-    &__band, &__office {
+    &__band,
+    &__office {
         padding-block: var(--careers-space);
     }
 
@@ -3571,7 +3573,8 @@ a.design-support:hover {
         word-break: keep-all;
     }
 
-    &__intro, &__network {
+    &__intro,
+    &__network {
         display: grid;
         align-items: center;
         gap: clamp(1.25rem, 4vw, 3.75rem);
@@ -3579,7 +3582,14 @@ a.design-support:hover {
 
     &__intro {
         grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-        p { color: v.$neutral-color-100; }
+
+        span {
+            display: block;
+        }
+
+        p {
+            color: v.$neutral-color-100;
+        }
     }
 
     &__network {
@@ -3624,13 +3634,14 @@ a.design-support:hover {
             line-height: 1.75;
         }
 
-        strong, h3 {
+        strong,
+        h3 {
             color: v.$neutral-color-white;
             font-weight: 700;
         }
     }
 
-    &__office > .design-company__heading {
+    &__office>.design-company__heading {
         margin-bottom: 0.625rem;
     }
 
@@ -3759,7 +3770,9 @@ a.design-support:hover {
             object-position: 60% center;
         }
 
-        &__intro, &__network, &__office-photos {
+        &__intro,
+        &__network,
+        &__office-photos {
             grid-template-columns: minmax(0, 1fr);
         }
 
@@ -3807,7 +3820,8 @@ a.design-support:hover {
             font-size: 0.875rem;
         }
 
-        input[type='search'], .design-openings__location-toggle {
+        input[type='search'],
+        .design-openings__location-toggle {
             width: 100%;
             min-width: 0;
             height: 3rem;
@@ -3825,7 +3839,9 @@ a.design-support:hover {
             }
         }
 
-        .design-openings__search input { padding-left: 2.5rem; }
+        .design-openings__search input {
+            padding-left: 2.5rem;
+        }
 
         .design-openings__location-toggle {
             appearance: none;
@@ -3834,7 +3850,10 @@ a.design-support:hover {
             cursor: pointer;
             transition: border-color 0.2s;
 
-            &:hover, &:focus { border-color: v.$neutral-color-100; }
+            &:hover,
+            &:focus {
+                border-color: v.$neutral-color-100;
+            }
 
         }
     }
@@ -3853,7 +3872,9 @@ a.design-support:hover {
         overflow: hidden;
         text-overflow: ellipsis;
 
-        &[aria-expanded='true'] { border-color: v.$main-primary-color; }
+        &[aria-expanded='true'] {
+            border-color: v.$main-primary-color;
+        }
     }
 
     &__location-panel {
@@ -3866,7 +3887,9 @@ a.design-support:hover {
         background: v.$body-bg;
         box-shadow: 0 0.75rem 1.5rem rgba(0, 0, 0, 0.45);
 
-        input[type='search'] { height: 2.25rem; }
+        input[type='search'] {
+            height: 2.25rem;
+        }
 
         fieldset {
             min-width: 0;
@@ -3875,7 +3898,9 @@ a.design-support:hover {
             border: 0;
         }
 
-        legend { margin-bottom: 0.5rem; }
+        legend {
+            margin-bottom: 0.5rem;
+        }
     }
 
     &__location-options {
@@ -3891,11 +3916,18 @@ a.design-support:hover {
             padding: 0.625rem 0.75rem;
             cursor: pointer;
 
-            &:hover { background: v.$neutral-color-canvas; }
+            &:hover {
+                background: v.$neutral-color-canvas;
+            }
         }
 
-        input { accent-color: v.$main-primary-color; }
-        p { padding: 0.625rem 0.75rem; }
+        input {
+            accent-color: v.$main-primary-color;
+        }
+
+        p {
+            padding: 0.625rem 0.75rem;
+        }
     }
 
     &__location-actions {
@@ -3937,7 +3969,9 @@ a.design-support:hover {
         padding-inline: 0.5rem;
         color: v.$main-primary-color;
 
-        &:disabled { color: v.$neutral-color-100; }
+        &:disabled {
+            color: v.$neutral-color-100;
+        }
     }
 
     &__content {
@@ -3948,7 +3982,8 @@ a.design-support:hover {
         padding-block: clamp(2rem, 5vw, 4rem);
     }
 
-    &__list-title, &__aside h2 {
+    &__list-title,
+    &__aside h2 {
         font-size: 1.25rem;
         font-weight: 700;
     }
@@ -3959,15 +3994,23 @@ a.design-support:hover {
         border-radius: v.$radius-md;
         background: v.$neutral-color-700;
 
-        p { margin-block: 0.5rem 1rem; color: v.$neutral-color-100; }
-        a { color: v.$main-primary-color; }
+        p {
+            margin-block: 0.5rem 1rem;
+            color: v.$neutral-color-100;
+        }
+
+        a {
+            color: v.$main-primary-color;
+        }
     }
 
     &__count {
         margin-block: 0.375rem 1rem;
         color: v.$neutral-color-100;
 
-        strong { color: v.$main-primary-color; }
+        strong {
+            color: v.$main-primary-color;
+        }
     }
 
     &__list {
@@ -3987,12 +4030,15 @@ a.design-support:hover {
                 overflow-wrap: anywhere;
             }
 
-            p, span {
+            p,
+            span {
                 color: v.$neutral-color-100;
                 font-size: 0.875rem;
             }
 
-            p { margin-top: 0.375rem; }
+            p {
+                margin-top: 0.375rem;
+            }
 
             span {
                 padding: 0.25rem 0.625rem;
@@ -4017,15 +4063,28 @@ a.design-support:hover {
             border-radius: v.$radius-sm;
             color: v.$neutral-color-white;
 
-            &:disabled { opacity: 0.4; }
+            &:disabled {
+                opacity: 0.4;
+            }
         }
     }
 
     @media (max-width: 699px) {
-        &__content { grid-template-columns: minmax(0, 1fr); }
-        &__filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-        &__search { grid-column: 1 / -1; }
-        &__reset { justify-self: start; }
+        &__content {
+            grid-template-columns: minmax(0, 1fr);
+        }
+
+        &__filters {
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+        }
+
+        &__search {
+            grid-column: 1 / -1;
+        }
+
+        &__reset {
+            justify-self: start;
+        }
     }
 
     @media (max-width: 399px) {
@@ -4033,7 +4092,9 @@ a.design-support:hover {
             grid-template-columns: minmax(0, 1fr);
             gap: 0.5rem;
 
-            span { justify-self: start; }
+            span {
+                justify-self: start;
+            }
         }
     }
 }
