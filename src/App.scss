@@ -2178,7 +2178,6 @@ main {
 // =========================================================
 // 로그인 · 회원가입 (/login, /signup)
 // =========================================================
-$auth-error-color: #FF4646; // 입력 에러 문구
 
 .auth {
     padding: 7.5rem 0 12.5rem;
@@ -5194,16 +5193,25 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
 // TOP 버튼 (위: 초록 TOP / 아래: 로고)
 $top-green: $main-primary-color;
 
-.top-button {
+.floating-actions {
+    --floating-actions-right: max(1rem, calc((100vw - 90rem) * 0.29 - 2.1875rem));
+    --floating-actions-bottom: max(2.5rem, env(safe-area-inset-bottom));
+    --floating-actions-top-size: 4.375rem;
+    --floating-actions-gap: 0.625rem;
     position: fixed;
-    // 콘텐츠(90rem) 오른쪽 바깥 여백 안쪽 (여백이 좁으면 화면 끝에서 1rem)
-    right: max(1rem, calc((100vw - 90rem) * 0.29 - 2.1875rem));
-    bottom: 2.5rem; // 푸터 위에서도 그대로 (화면 아래 고정)
+    right: var(--floating-actions-right);
+    bottom: var(--floating-actions-bottom);
     z-index: 90;
+    display: grid;
+    justify-items: end;
+    gap: var(--floating-actions-gap);
+}
+
+.top-button {
     display: flex;
     flex-direction: column;
-    width: 4.375rem;
-    height: 4.375rem;
+    width: var(--floating-actions-top-size);
+    height: var(--floating-actions-top-size);
     border: 0.125rem solid $top-green;
     border-radius: 50%;
     background-color: $body-bg;

@@ -3,6 +3,7 @@ import { Navigate, Route, Routes } from "react-router-dom";
 import { Header } from "./components/layout/Header";
 import { Footer } from "./components/layout/Footer";
 import { TopButton } from "./components/common/TopButton";
+import { ShoppingAssistant } from "./components/support/ShoppingAssistant";
 import { useDragScroll } from "./types/useDragScroll";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
@@ -102,8 +103,10 @@ function App() {
       </main>
 
       <Footer />
-      {/* TOP 버튼: 메인부터 모든 페이지에 항상 표시 */}
-      <TopButton />
+      <div className="floating-actions">
+        <ShoppingAssistant />
+        <TopButton />
+      </div>
     </>
   );
 }
