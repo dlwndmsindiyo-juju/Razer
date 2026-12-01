@@ -1,9 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { withoutPersonImages } from "../../data/personImages";
+import { canUseProductDetailImage } from "../../data/productDetailImages";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getBadgeLabel, getProductById, getSeriesTitle, isInCollection, productData } from "../../data/productData";
 import { detailGifts, keyboardActions } from "../../data/detailData";
 import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview";
+import { getKeyboardSoundSrc } from "../../data/keyboardSound";
 import { getCustomConfig, getCustomPath } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
 import type { Product } from "../../types/product";
@@ -68,26 +70,30 @@ const ProductDetails = ({ product }: { product: Product }) => {
     const badges = getBadges(product);
     const images = useMemo(() => {
         // 사람이 크게 나온 연출 사진은 빼고 제품 사진만
-        const gallery = withoutPersonImages([...new Set(product.gallery ?? [])]);
-        return gallery.length > 0 ? gallery : [product.image];
+        const gallery = withoutPersonImages([...new Set(product.gallery ?? [])]).filter(canUseProductDetailImage);
+        return gallery.length > 0 ? gallery : [product.image].filter(canUseProductDetailImage);
     }, [product]);
+    const galleryImages = [...new Set([product.image, ...images])].filter(canUseProductDetailImage);
     const recommended = useMemo(() => getRecommended(product), [product]);
     const isKeyboard = isKeyboardProduct(product);
+    const soundSrc = getKeyboardSoundSrc(product);
     // 커스터마이징: 키보드(3D) · 커스텀 가능한 마우스 · 마우스 패드 (data/customData)
     const custom = getCustomConfig(product);
     const customizeTo = isKeyboard && getProductPreview(product)
         ? keyboardActions.customizeTo(product.id) : custom ? getCustomPath(product) : undefined;
 
     const soldOut = isSoldOut(product);
-    const unverified = product.stockStatus === "unverified";
-    const purchaseDisabled = soldOut || unverified;
+    const purchaseDisabled = soldOut || product.price == null;
     const discount = getDiscount(product);
-    const total = unverified ? "판매 정보 미확인" : product.price == null ? "가격 미정" : `${(product.price * count).toLocaleString("ko-KR")}원`;
+    const total = product.price == null ? (soldOut ? "품절" : "가격 미정") : `${(product.price * count).toLocaleString("ko-KR")}원`;
 
     // 옵션을 바꿔 다른 상품으로 이동하면 수량 초기화 · 타건음 정지
     useEffect(() => {
         setCount(1);
-        return () => soundRef.current?.pause();
+        return () => {
+            soundRef.current?.pause();
+            soundRef.current = null;
+        };
     }, [product.id]);
 
     // 알림 (2.5초 뒤 사라짐)
@@ -107,12 +113,14 @@ const ProductDetails = ({ product }: { product: Product }) => {
         navigate("/cart");
     };
 
-    // 타건음 (파일이 없으면 안내)
     const playSound = () => {
+        if (!soundSrc) return;
         soundRef.current?.pause();
-        const audio = new Audio(keyboardActions.soundSrc(product.series));
+        const audio = new Audio(soundSrc);
         soundRef.current = audio;
-        audio.play().catch(() => setToast({ text: "타건음을 준비 중이에요." }));
+        audio.play().catch(() => {
+            if (soundRef.current === audio) setToast({ text: "타건음을 재생하지 못했어요." });
+        });
     };
 
     return (
@@ -120,10 +128,10 @@ const ProductDetails = ({ product }: { product: Product }) => {
             <div className="product-detail__top">
                 {/* 왼쪽 위: 이미지 */}
                 <div className="product-detail__gallery">
-                    <ProductGallery key={product.id} images={images} alt={product.title}>
-                        {(isKeyboard || custom) && (
+                    <ProductGallery key={product.id} images={galleryImages} alt={product.title}>
+                        {(soundSrc || customizeTo) && (
                             <div className="pd-gallery__actions">
-                                {isKeyboard ? (
+                                {soundSrc ? (
                                     <button type="button" className="pd-gallery__sound" onClick={playSound}>
                                         <ImageOrText src={keyboardActions.soundIcon} alt="" label="" />
                                         {keyboardActions.soundLabel}
@@ -149,7 +157,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
                     </div>
 
                     {/* 가격 (할인 중이면 할인율 · 할인가 · 원래 가격) */}
-                    {!unverified && product.price != null && (
+                    {product.price != null && (
                         <p className="product-detail__price">
                             {discount && <span className="product-detail__discount">{discount}%</span>}
                             <strong>{product.price.toLocaleString("ko-KR")}원</strong>
@@ -164,11 +172,11 @@ const ProductDetails = ({ product }: { product: Product }) => {
                         <div className="product-detail__purchase-panel">
                             <div className="product-detail__buy">
                                 <div className="pd-qty" aria-label="수량">
-                                    <button type="button" aria-label="수량 줄이기" disabled={count <= 1} onClick={() => setCount((n) => Math.max(1, n - 1))}>
+                                    <button type="button" aria-label="수량 줄이기" disabled={purchaseDisabled || count <= 1} onClick={() => setCount((n) => Math.max(1, n - 1))}>
                                         -
                                     </button>
                                     <span aria-live="polite">{count}</span>
-                                    <button type="button" aria-label="수량 늘리기" disabled={count >= 99} onClick={() => setCount((n) => Math.min(99, n + 1))}>
+                                    <button type="button" aria-label="수량 늘리기" disabled={purchaseDisabled || count >= 99} onClick={() => setCount((n) => Math.min(99, n + 1))}>
                                         +
                                     </button>
                                 </div>
@@ -184,7 +192,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
                                     <img src="/icons/cart-mobile.svg" alt="" />
                                 </button>
                                 <button type="button" className="product-detail__purchase" disabled={purchaseDisabled} onClick={buyNow}>
-                                    {unverified ? "판매 정보 미확인" : soldOut ? "품절" : product.stockStatus === "preOrderStock" ? "예약 구매하기" : "구매하기"}
+                                    {soldOut ? "품절" : product.price == null ? "구매 불가" : product.stockStatus === "preOrderStock" ? "예약 구매하기" : "구매하기"}
                                 </button>
                             </div>
                         </div>

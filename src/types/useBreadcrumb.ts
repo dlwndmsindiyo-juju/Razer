@@ -92,7 +92,8 @@ export const getBreadcrumb = (pathname: string, search: string): Crumb[] => {
         // 한 단계 더: 제품 기술 > 기술 · e스포츠 > NiKo / Esports Green
         if (fourth) {
             const sub =
-                third === "technology"
+                second === "company" && third === "careers" && fourth === "openings" ? "채용 공고"
+                : third === "technology"
                     ? technologyCategories.find(({ slug }) => slug === fourth)?.label
                     : third === "esports"
                       ? { niko: "NiKo", green: "Esports Green" }[fourth]
@@ -153,7 +154,9 @@ const resolveTrail = (key: string, pathname: string, search: string): Crumb[] =>
                 : base;
         } else {
             // 같은 종류 상세끼리 이동 (추천 상품 → 다른 상품): 마지막만 바꿈
-            const from = prevLeaf === leaf
+            const differentProductCategory = leaf === "product" && prevLeaf === "product"
+                && prev.pathname.split("/")[2] !== pathname.split("/")[2];
+            const from = differentProductCategory ? base.slice(0, -1) : prevLeaf === leaf
                 ? prev.trail.slice(0, -1)
                 : [...prev.trail.slice(0, -1), { ...prev.trail[prev.trail.length - 1], to: prev.path }];
             trail = [...from, current].slice(-MAX_DEPTH);

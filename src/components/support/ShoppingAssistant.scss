@@ -32,6 +32,7 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
     }
 
     &__launcher {
+        position: relative;
         display: grid;
         place-items: center;
         width: clamp(3.5rem, 10vw, 4.375rem);
@@ -45,6 +46,41 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
         &:focus-visible {
             outline: 2px solid v.$neutral-color-white;
             outline-offset: 3px;
+        }
+    }
+
+    &__hint {
+        display: none;
+    }
+
+    @media (min-width: 768px) and (hover: hover) and (pointer: fine) {
+        &__launcher[aria-expanded="false"]:is(:hover, :focus-visible) .shopping-assistant__hint {
+            display: block;
+            position: absolute;
+            right: 0;
+            bottom: calc(100% + 0.625rem);
+            padding: 0.625rem 0.875rem;
+            border: 1px solid v.$neutral-color-500;
+            border-radius: 0.75rem;
+            background: v.$neutral-color-black;
+            color: v.$neutral-color-white;
+            font-size: 0.875rem;
+            line-height: 1.4;
+            white-space: nowrap;
+            pointer-events: none;
+
+            &::after {
+                position: absolute;
+                right: 1.75rem;
+                bottom: -0.25rem;
+                width: 0.5rem;
+                height: 0.5rem;
+                border-right: 1px solid v.$neutral-color-500;
+                border-bottom: 1px solid v.$neutral-color-500;
+                background: inherit;
+                transform: rotate(45deg);
+                content: "";
+            }
         }
     }
 

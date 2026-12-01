@@ -31,9 +31,8 @@ export const detailGifts: DetailGift[] = [
 
 // 이미지 위 버튼 (키보드만)
 export const keyboardActions = {
-    soundLabel: "타건음 체험하기",
+    soundLabel: "타건음 들어보기",
     soundIcon: "/icons/headset.svg", // 헤드셋 아이콘 (파일이 없으면 글자만 표시)
-    soundSrc: (series?: string) => `/sounds/keyboards/${series ?? "default"}.mp3`, // 타건음 파일 위치
     customizeLabel: "커스터마이징 시작",
     customizeTo: (productId: number) => `/products/keyboards/${productId}/customize`,
 };

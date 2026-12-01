@@ -4,6 +4,8 @@ import { hiddenOptionLabels, largeOptionLabels, optionLabelNames, optionValueNam
 import type { Product } from "../../../types/product";
 
 const won = (price?: number | null) => (price == null ? "가격 미정" : `${price.toLocaleString("ko-KR")}원`);
+const layoutLabel = "키보드 레이아웃";
+const standardLayouts = ["미국 배치", "한국 레이아웃"];
 
 // 지금 상품과의 가격 차이 (+ 96,000 원 · - 10,000 원 · 같으면 표시 안 함)
 const priceDiff = (price?: number | null, base?: number | null) => {
@@ -15,8 +17,11 @@ const priceDiff = (price?: number | null, base?: number | null) => {
 // 색상 / 디자인(동그라미) · 모델 등(버튼) 옵션 선택 → 같은 모델의 다른 상품 페이지로 이동
 export const ProductOptions = ({ product }: { product: Product }) => {
     const navigate = useNavigate();
-    // 고를 값이 2개 이상인 옵션만 (1개뿐이면 버튼을 만들지 않음)
-    const groups = getOptionGroups(product).filter(
+    const groups = getOptionGroups(product).map((group) =>
+        group.label === layoutLabel && group.values.some((value) => standardLayouts.includes(value))
+            ? { ...group, values: [...new Set([...group.values, ...standardLayouts])] }
+            : group,
+    ).filter(
         (group) => !hiddenOptionLabels.includes(group.label) && group.values.length > 1,
     );
     const selected = Object.fromEntries((product.selectedOptions ?? []).map((o) => [o.label, o.value]));
@@ -32,8 +37,10 @@ export const ProductOptions = ({ product }: { product: Product }) => {
                         <h2 className="pd-option__title">{optionLabelNames[label] ?? label}</h2>
                         <ul className={listClass}>
                             {values.map((value) => {
-                                const variant = findVariant(product, label, value);
                                 const isActive = selected[label] === value;
+                                const isLayout = label === layoutLabel;
+                                const variant = isActive ? product : findVariant(product, label, value, isLayout);
+                                const unavailable = isLayout && (!variant || variant.soldOut || variant.stockStatus === "outOfStock");
                                 const color = swatchColors[value];
                                 const diff = priceDiff(variant?.price, product.price);
                                 const select = () => {
@@ -51,7 +58,7 @@ export const ProductOptions = ({ product }: { product: Product }) => {
                                             aria-pressed={isActive}
                                             aria-label={isSwatch ? `${value} · ${won(variant?.price)}` : undefined}
                                             title={isSwatch ? `${value} · ${won(variant?.price)}` : undefined}
-                                            disabled={!variant} // 우리 데이터에 없는 조합은 선택 불가
+                                            disabled={!variant || (!isActive && unavailable)}
                                             onClick={select}
                                         >
                                             {isSwatch ? (
@@ -64,7 +71,7 @@ export const ProductOptions = ({ product }: { product: Product }) => {
                                                     {diff && <span className="pd-swatch__price">{diff}</span>}
                                                 </>
                                             ) : (
-                                                optionValueNames[value] ?? value
+                                                <>{optionValueNames[value] ?? value}{unavailable && " · 품절"}</>
                                             )}
                                         </button>
                                     </li>

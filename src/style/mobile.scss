@@ -1234,10 +1234,6 @@ $phone: 699px;
                 grid-template-columns: 1fr;
             }
 
-            &__facts {
-                gap: 3rem;
-            }
-
             &__table li {
                 grid-template-columns: 1fr;
                 gap: 0.5rem;
@@ -1770,9 +1766,6 @@ $phone: 699px;
             gap: 0.5rem;
             height: 2.75rem;
             margin-top: 0.75rem;
-            border: 0.0625rem solid v.$neutral-color-500;
-            background: v.$neutral-color-700;
-            color: v.$neutral-color-white;
 
             &::before {
                 content: "";

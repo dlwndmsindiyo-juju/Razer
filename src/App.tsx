@@ -27,6 +27,8 @@ import { NikoPage } from "./pages/info/NikoPage";
 import { EsportsGreenPage } from "./pages/info/EsportsGreenPage";
 import { FaqPage, SupportPage, WarrantyPage } from "./pages/info/ServicePages";
 import { CareersPage, ContactPage, RazerCarePage, SustainabilityPage, ZVenturesPage } from "./pages/info/CompanyPages";
+import { CareerOpeningsPage } from "./pages/info/CareerOpeningsPage";
+import { careerOpeningsPath } from "./data/companyData";
 import { BuyingGuidePage, ExclusivesPage, MembershipPage } from "./pages/info/StorePages";
 import { TechnologyPage } from "./pages/info/TechnologyPage";
 import { Breadcrumb } from "./components/common/Breadcrumb";
@@ -92,6 +94,7 @@ function App() {
           <Route path="/info/company/about" element={<AboutPage />} />
           <Route path="/info/company/sustainability" element={<SustainabilityPage />} />
           <Route path="/info/company/careers" element={<CareersPage />} />
+          <Route path={careerOpeningsPath} element={<CareerOpeningsPage />} />
           <Route path="/info/company/zventures" element={<ZVenturesPage />} />
           <Route path="/info/company/contact" element={<ContactPage />} />
           <Route path="/info/service/razercare" element={<RazerCarePage />} />

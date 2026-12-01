@@ -248,9 +248,11 @@ function AssistantPanel({ product }: { product?: Product }) {
     return <>
         <button ref={launcher} type="button" className="shopping-assistant__launcher" aria-haspopup="dialog"
             aria-label={product ? "상품 도움말" : "채팅 도움말"}
+            aria-expanded={opened}
             onClick={() => { dialog.current?.showModal(); setOpened(true); }}>
             <img className="shopping-assistant__icon" src="/icons/chat-icon.svg"
                 width="150" height="130" alt="" />
+            <span className="shopping-assistant__hint" aria-hidden="true">무엇을 도와드릴까요?</span>
         </button>
         <dialog ref={dialog} className="shopping-assistant" aria-labelledby="shopping-assistant-title"
             onClose={() => { setOpened(false); launcher.current?.focus({ preventScroll: true }); }}>
