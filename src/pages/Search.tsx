@@ -31,7 +31,7 @@ export const Search = ({ title, products = productData }: { title?: string; prod
     const [searchParams, setSearchParams] = useSearchParams();
     const keyword = searchParams.get("q") ?? "";
     const changeKeyword = (value: string) => {
-        setLimit(PAGE_SIZE);
+        setPage(1);
         setSearchParams(value ? { q: value } : {}, { replace: true });
     };
 
@@ -45,7 +45,8 @@ export const Search = ({ title, products = productData }: { title?: string; prod
     const [sortId, setSortId] = useState<SortId>("recommended");
     const [selected, setSelected] = useState<SelectedFilters>({});
     const [isFilterOpen, setIsFilterOpen] = useState(false);
-    const [limit, setLimit] = useState(PAGE_SIZE);
+    const [page, setPage] = useState(1); // 상품 목록 페이지 (한 페이지 PAGE_SIZE 개)
+    const resultsRef = useRef<HTMLElement>(null);
     const groups = useMemo(() => getFilterGroups(products), [products]);
 
     // 검색어 → 필터 → 정렬 순서로 적용
@@ -54,6 +55,17 @@ export const Search = ({ title, products = productData }: { title?: string; prod
         const searched = word ? products.filter((p) => [p.title, p.sku, p.summary].some((text) => text?.toLowerCase().includes(word))) : products;
         return sortProducts(applyFilters(searched, selected, groups), sortId);
     }, [keyword, selected, sortId, products, groups]);
+
+    const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
+    const currentPage = Math.min(page, pageCount);
+    // 번호는 5개씩 (지금 페이지가 가운데 · 처음 · 끝에서는 붙여서)
+    const firstNumber = Math.max(1, Math.min(currentPage - 2, pageCount - 4));
+    const pageNumbers = Array.from({ length: Math.min(5, pageCount) }, (_, i) => firstNumber + i);
+    // 페이지를 바꾸면 목록 맨 위로
+    const goPage = (number: number) => {
+        setPage(number);
+        resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    };
 
     const recommended = useMemo(
         () =>
@@ -65,7 +77,7 @@ export const Search = ({ title, products = productData }: { title?: string; prod
     );
 
     const toggleFilter = (groupId: string, optionId: string) => {
-        setLimit(PAGE_SIZE);
+        setPage(1);
         setSelected((prev) => {
             const ids = prev[groupId] ?? [];
             const next = ids.includes(optionId) ? ids.filter((id) => id !== optionId) : [...ids, optionId];
@@ -110,25 +122,41 @@ export const Search = ({ title, products = productData }: { title?: string; prod
             <Breadcrumb inline />
 
             {/* 검색 결과 */}
-            <section className="home-section search-page__results">
+            <section className="home-section search-page__results" ref={resultsRef}>
                 <div className="search-page__toolbar">
                     <button ref={filterButton} type="button" className="search-page__filter-btn" aria-haspopup="dialog" aria-expanded={isFilterOpen} onClick={() => setIsFilterOpen(true)}>
                         <img src="/icons/filter.svg" alt="" />
                         모든 필터{selectedCount > 0 && ` (${selectedCount})`}
                     </button>
-                    <SortDropdown value={sortId} onChange={(value) => { setSortId(value); setLimit(PAGE_SIZE); }} />
+                    <SortDropdown value={sortId} onChange={(value) => { setSortId(value); setPage(1); }} />
                     <span className="search-page__count" aria-live="polite">{results.length}개 상품</span>
                 </div>
 
                 {results.length > 0 ? (
-                    <HomeProductList products={results.slice(0, limit).map(toCardProduct)} />
+                    <HomeProductList products={results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(toCardProduct)} />
                 ) : (
                     <p className="home-section__empty">조건에 맞는 상품이 없어요.</p>
                 )}
             </section>
 
-            {results.length > limit && (
-                <button type="button" className="search-page__more" onClick={() => setLimit((value) => value + PAGE_SIZE)}>더보기</button>
+            {/* 페이지 번호 (‹ 1 2 3 ›) */}
+            {pageCount > 1 && (
+                <div className="search-page__pages" role="group" aria-label="상품 목록 페이지">
+                    <button type="button" className="search-page__page-arrow" aria-label="이전 페이지"
+                        disabled={currentPage === 1} onClick={() => goPage(currentPage - 1)}>
+                        <img src="/icons/ui/chevron-left.svg" alt="" />
+                    </button>
+                    {pageNumbers.map((number) => (
+                        <button type="button" key={number} aria-label={`${number}페이지`}
+                            aria-current={number === currentPage ? "page" : undefined} onClick={() => goPage(number)}>
+                            {number}
+                        </button>
+                    ))}
+                    <button type="button" className="search-page__page-arrow" aria-label="다음 페이지"
+                        disabled={currentPage === pageCount} onClick={() => goPage(currentPage + 1)}>
+                        <img src="/icons/ui/chevron-right.svg" alt="" />
+                    </button>
+                </div>
             )}
 
             {/* 추천상품 */}
@@ -139,7 +167,7 @@ export const Search = ({ title, products = productData }: { title?: string; prod
                 <HomeProductList products={recommended} />
             </section>}
 
-            <FilterPanel isOpen={isFilterOpen} groups={groups} selected={selected} onToggle={toggleFilter} onClose={closeFilter} onClear={() => { setSelected({}); setLimit(PAGE_SIZE); }} />
+            <FilterPanel isOpen={isFilterOpen} groups={groups} selected={selected} onToggle={toggleFilter} onClose={closeFilter} onClear={() => { setSelected({}); setPage(1); }} />
         </div>
     );
 };

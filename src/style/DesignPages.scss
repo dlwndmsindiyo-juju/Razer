@@ -353,9 +353,15 @@ body:has(main > :is(.design-page, .auth)) {
         text-align: center;
     }
 
+    // 선택: 흰 배경 (FAQ 고객 가이드 등 기본)
     >[aria-pressed="true"] {
-        background: v.$main-primary-color;
+        background: v.$neutral-color-white;
         color: v.$body-bg;
+    }
+
+    // 선택: 초록 배경 (e스포츠 행사 · Razer 독점 PC 관련 기기)
+    &--accent>[aria-pressed="true"] {
+        background: v.$main-primary-color;
     }
 }
 
