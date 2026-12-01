@@ -118775,7 +118775,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 1090,
@@ -118787,7 +118788,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6028,
@@ -118799,7 +118801,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3039,
@@ -118810,7 +118813,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 4069,
@@ -118821,7 +118825,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 1091,
@@ -118832,7 +118837,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 4070,
@@ -118843,7 +118849,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 2077,
@@ -118854,7 +118861,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6029,
@@ -118865,7 +118873,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 4071,
@@ -118876,7 +118885,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 2078,
@@ -118887,7 +118897,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3040,
@@ -118898,7 +118909,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6030,
@@ -118909,7 +118921,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3041,
@@ -118920,7 +118933,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3042,
@@ -118931,7 +118945,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6031,
@@ -118942,7 +118957,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3043,
@@ -118953,7 +118969,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6032,
@@ -118964,7 +118981,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3044,
@@ -118975,7 +118993,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6033,
@@ -118986,7 +119005,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3045,
@@ -118997,7 +119017,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6034,
@@ -119009,7 +119030,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3046,
@@ -119021,7 +119043,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6035,
@@ -119033,7 +119056,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 4072,
@@ -119045,7 +119069,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6036,
@@ -119057,7 +119082,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3047,
@@ -119068,7 +119094,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6037,
@@ -119079,7 +119106,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 4073,
@@ -119090,7 +119118,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified",
+        "stockStatus": "outOfStock",
+        "soldOut": true,
         "gallery": [
             "/images/products/catalog/collab/razer-kraken-kitty-v2-pok-mon-gengar-edition.webp",
             "/images/products/catalog/collab/razer-kraken-kitty-v2-pok-mon-gengar-edition-2.webp",
@@ -119102,11 +119131,13 @@ export const productData: Product[] = [
         "title": "Razer BlackWidow V3 - Roblox Edition",
         "category": "keyboards",
         "price": null,
-        "image": "/images/products/catalog/collab/razer-blackwidow-v3-roblox-edition.webp",
+        "image": "/images/products/catalog/collab/razer-blackwidow-v3-roblox-edition-product.svg",
+        "gallery": ["/images/products/catalog/collab/razer-blackwidow-v3-roblox-edition.webp"],
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 2079,
@@ -119117,7 +119148,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 4074,
@@ -119128,7 +119160,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 2080,
@@ -119139,18 +119172,21 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 1093,
         "title": "Razer Huntsman V2 - PUBG: BATTLEGROUNDS Edition",
         "category": "keyboards",
         "price": null,
-        "image": "/images/products/catalog/collab/razer-huntsman-v2-pubg-battlegrounds-edition.webp",
+        "image": "/images/products/catalog/collab/razer-huntsman-v2-pubg-battlegrounds-edition-product.svg",
+        "gallery": ["/images/products/catalog/collab/razer-huntsman-v2-pubg-battlegrounds-edition.webp"],
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 4075,
@@ -119161,18 +119197,21 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 1094,
         "title": "Razer Huntsman V2 TKL - ESL Gaming Edition",
         "category": "keyboards",
         "price": null,
-        "image": "/images/products/catalog/collab/razer-huntsman-v2-tkl-esl-gaming-edition.webp",
+        "image": "/images/products/catalog/collab/razer-huntsman-v2-tkl-esl-gaming-edition-product.svg",
+        "gallery": ["/images/products/catalog/collab/razer-huntsman-v2-tkl-esl-gaming-edition.webp"],
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 4076,
@@ -119183,7 +119222,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 2081,
@@ -119194,7 +119234,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3048,
@@ -119205,7 +119246,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 2082,
@@ -119216,18 +119258,21 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 1095,
         "title": "Razer BlackWidow V3 - Halo Infinite Edition",
         "category": "keyboards",
         "price": null,
-        "image": "/images/products/catalog/collab/razer-blackwidow-v3-halo-infinite-edition.webp",
+        "image": "/images/products/catalog/collab/razer-blackwidow-v3-halo-infinite-edition-product.svg",
+        "gallery": ["/images/products/catalog/collab/razer-blackwidow-v3-halo-infinite-edition.webp"],
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 3049,
@@ -119238,7 +119283,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 6038,
@@ -119249,7 +119295,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 4077,
@@ -119260,7 +119307,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 4078,
@@ -119271,7 +119319,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     },
     {
         "id": 2083,
@@ -119282,7 +119331,8 @@ export const productData: Product[] = [
         "collections": [
             "collab"
         ],
-        "stockStatus": "unverified"
+        "stockStatus": "outOfStock",
+        "soldOut": true
     }
 ];
 
@@ -119342,16 +119392,20 @@ export const getOptionGroups = (product: Product) => {
 };
 
 // 선택한 옵션 조합에 맞는 상품 찾기 (정확히 맞는 게 없으면 바꾼 옵션이 같고 나머지가 가장 많이 겹치는 상품)
-export const findVariant = (product: Product, label: string, value: string) => {
+export const findVariant = (product: Product, label: string, value: string, exact = false) => {
     const current = Object.fromEntries((product.selectedOptions ?? []).map((o) => [o.label, o.value]));
     const wanted = { ...current, [label]: value };
 
     const score = (item: Product) =>
         (item.selectedOptions ?? []).reduce((sum, o) => sum + (wanted[o.label] === o.value ? 1 : 0), 0);
 
-    return getSeriesProducts(product)
-        .filter((item) => item.selectedOptions?.some((o) => o.label === label && o.value === value))
-        .sort((a, b) => score(b) - score(a))[0];
+    const candidates = getSeriesProducts(product)
+        .filter((item) => item.selectedOptions?.some((o) => o.label === label && o.value === value));
+    if (exact) {
+        const optionCount = Object.keys(wanted).length;
+        return candidates.find((item) => item.selectedOptions?.length === optionCount && score(item) === optionCount);
+    }
+    return candidates.sort((a, b) => score(b) - score(a))[0];
 };
 
 // 배지 표기 (데이터 원문 → 화면 문구)

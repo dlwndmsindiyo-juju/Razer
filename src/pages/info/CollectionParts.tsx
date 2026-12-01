@@ -3,6 +3,7 @@ import { SafeImage } from "../../components/common/SafeImage";
 import { getProductById } from "../../data/productData";
 import type { AwardBadge, Feature } from "../../data/esportsCollectionData";
 import { useCartStore } from "../../store/useCartStore";
+import { useRequireMember } from "../../components/auth/useRequireMember";
 
 // e스포츠 컬렉션 페이지 (Esports Green · NiKo) 공용 조각
 
@@ -23,9 +24,14 @@ export function AwardSeal({ award }: { award: AwardBadge }) {
 export function BuyButton({ productId, label = "구입", className = "collection-buy" }: { productId: number; label?: string; className?: string }) {
     const addItem = useCartStore((state) => state.addItem);
     const navigate = useNavigate();
+    const requireMember = useRequireMember();
     const product = getProductById(productId);
     if (!product) return null;
-    return <button type="button" className={className} onClick={() => { addItem(product); navigate("/cart"); }}>{label}</button>;
+    return <button type="button" className={className} onClick={() => {
+        if (!requireMember()) return;
+        addItem(product);
+        navigate("/cart");
+    }}>{label}</button>;
 }
 
 // 상품 칸: 이미지 · 이름 · (설명) · 자세한 정보 > · 구입

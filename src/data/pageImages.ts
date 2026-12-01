@@ -110,6 +110,8 @@ export const aboutImages = {
     milestones2023: img("about/milestones-2023.webp"),
     sustainabilityBanner: img("about/sustainability-banner.webp"),
     careersBanner: img("about/careers-banner.webp"),
+    careersOffice: img("about/careers-office.webp"),
+    careersTeam: img("about/careers-team.webp"),
     awards: {
         pc: img("about/awards-service-background.webp"),
         console: img("about/awards-console.webp"),
@@ -134,11 +136,12 @@ export const paymentImages = {
 
 // ---------- 주문 완료 ----------
 export const orderCompleteImages = {
-    bag: img("order-complete/bag.svg"),
+    mascot: img("order-complete/sneki-snek.png"),
 };
 
 // ---------- 비밀번호 찾기 ----------
 export const passwordResetImages = {
-    check: ui("check"),
-    info: ui("info"),
+    // 초록 체크 · 안내 아이콘 (시안 · public/images/password-reset)
+    check: img("password-reset/check.svg"),
+    info: img("password-reset/info.svg"),
 };

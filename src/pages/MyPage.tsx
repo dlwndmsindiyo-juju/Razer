@@ -31,6 +31,7 @@ import type { Order, Product, RegisteredProduct } from "../types/product";
 import type { SupportRequest } from "../types/auth";
 import { ConfirmModal, RegisterModal, ReturnModal, SupportModal, TrackingModal, today } from "../components/mypage/MypageModals";
 import { registerProductNames, useRegisterProduct, type RegisterValues } from "../types/useRegisterProduct";
+import { InlineToast } from "../components/common/InlineToast";
 
 // 마이페이지 팝업 (어디서 눌러도 MyPage 가 띄움)
 type MypageModal =
@@ -47,8 +48,8 @@ const SectionHead = ({ title, more }: { title: string; more?: { to: string; labe
     <div className="mypage__section-head">
         <h2 className="mypage__section-title">{title}</h2>
         {more && (
-            <Link to={more.to} className="mypage__more">
-                {more.label}
+            <Link to={more.to} className="mypage__more" aria-label={more.label}>
+                <span className="mypage__more-label">{more.label}</span>
                 <span className="mypage__chevron">
                     <ChevronIcon />
                 </span>
@@ -87,6 +88,7 @@ const orderDetailPath = (id: number) => `/mypage?tab=orders&order=${id}`;
 // 상태별 버튼: 배송 중 → 배송 조회 팝업 · 배송 완료 → 반품 신청 팝업 · 취소/반품 → 주문 상세
 const OrderAction = ({ order }: { order: Order }) => {
     const open = useContext(ModalContext);
+    if (order.test) return null;
     const label = orderActionLabel(order.status);
     if (isCancelStatus(order.status)) {
         return (
@@ -112,7 +114,7 @@ const OrderCard = ({ order }: { order: Order }) => {
         <div className="order-card">
             <header className="order-card__head">
                 <strong className="order-card__date">{formatOrderDate(order.date)}</strong>
-                <span className="order-card__number">주문번호 {formatOrderNumber(order.id)}</span>
+                <span className="order-card__number">주문번호 {formatOrderNumber(order.id, order.test)}</span>
                 <Link to={orderDetailPath(order.id)} className="order-card__detail">
                     주문 상세
                     <span className="mypage__chevron">
@@ -136,11 +138,15 @@ const OrderCard = ({ order }: { order: Order }) => {
                         </p>
                         <strong className="order-card__price">{order.price.toLocaleString("ko-KR")}원</strong>
                     </div>
-                    <span className={`order-card__status ${isCancelStatus(order.status) ? "is-cancel" : ""}`}>
+                    <span className={`order-card__status ${isCancelStatus(order.status) ? "is-cancel" : ""} ${order.status === "배송 완료" ? "is-done" : ""}`}>
                         <span className="order-card__status-icon">{isShipping ? <TruckIcon /> : <BoxIcon />}</span>
                         {order.status}
                     </span>
-                    <OrderAction order={order} />
+                    {/* 버튼: 모바일은 주문 상세 + 상태 버튼 두 개 (PC 는 주문 상세가 위 줄 오른쪽) */}
+                    <div className="order-card__actions">
+                        <Link to={orderDetailPath(order.id)} className="mypage__line-btn order-card__detail-btn">주문 상세</Link>
+                        <OrderAction order={order} />
+                    </div>
                 </div>
             )}
         </div>
@@ -255,7 +261,9 @@ const OrderDetail = ({ order }: { order: Order }) => {
                 </Link>
             </div>
             <p className="mypage__meta">
-                {formatOrderDate(order.date)} · 주문번호 {formatOrderNumber(order.id)}
+                <span className="mypage__meta-date">{formatOrderDate(order.date)}</span>
+                <span className="mypage__meta-sep"> · </span>
+                <span>주문번호 {formatOrderNumber(order.id, order.test)}</span>
             </p>
 
             <div className="mypage__panels">
@@ -280,7 +288,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                     </ul>
                 </Panel>
 
-                <Panel title="배송 정보">
+                {!order.test && <Panel title="배송 정보">
                     <p className={`mypage__status-line ${isCancelStatus(order.status) ? "is-cancel" : ""}`}>{statusLine}</p>
                     <p className="mypage__sub">
                         {done ? (
@@ -288,8 +296,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                         ) : (
                             <>
                                 배송 예정일 · {order.expectedAt ? formatOrderDate(order.expectedAt) : "확인 중"}
-                                <br />
-                                택배사 · {order.trackingNumber ? `송장번호 ${order.trackingNumber}` : "송장번호 업데이트 대기"}
+                                <span className="text-line">택배사 · {order.trackingNumber ? `송장번호 ${order.trackingNumber}` : "송장번호 업데이트 대기"}</span>
                             </>
                         )}
                     </p>
@@ -298,18 +305,17 @@ const OrderDetail = ({ order }: { order: Order }) => {
                             배송 조회
                         </button>
                     )}
-                </Panel>
+                </Panel>}
 
                 <Panel title="결제·수령 정보">
                     <p className="mypage__pay">
-                        결제금액 {order.price.toLocaleString("ko-KR")}원 · {formatPayment(order.payment)}
+                        {order.test ? "테스트 주문 금액" : "결제금액"} {order.price.toLocaleString("ko-KR")}원 · {formatPayment(order.payment)}
                     </p>
                     <p className="mypage__sub">
-                        {receiver ? (
+                        {order.test ? "테스트 주문입니다." : receiver ? (
                             <>
                                 {receiver.name} · {maskPhone(receiver.phone)}
-                                <br />
-                                {maskAddress(receiver.address)}
+                                <span className="text-line">{maskAddress(receiver.address)}</span>
                             </>
                         ) : (
                             "수령 정보 확인 중"
@@ -319,7 +325,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
             </div>
 
             <div className="mypage__actions">
-                {!isCancelStatus(order.status) && (
+                {!order.test && !isCancelStatus(order.status) && (
                     <Link to={supportPath} className="mypage__line-btn">
                         취소 가능 여부 문의
                     </Link>
@@ -390,6 +396,7 @@ export const MyPage = () => {
     const { hearts, orderList, registeredList } = useProductStore();
     const [searchParams, setSearchParams] = useSearchParams();
     const [modal, setModal] = useState<MypageModal>(null);
+    const [toast, setToast] = useState(""); // 모바일 접수 안내 (지원 요청)
     const registerProduct = useRegisterProduct();
     const tabParam = searchParams.get("tab");
     const tab: MypageTab = mypageTabs.some((t) => t.key === tabParam) ? (tabParam as MypageTab) : "home";
@@ -418,6 +425,12 @@ export const MyPage = () => {
     const addRequest = async (request: Omit<SupportRequest, "id" | "createdAt">, done: { title: string; text: string }) => {
         const next: SupportRequest = { ...request, id: `${Date.now()}`, createdAt: today() };
         await onUpdateProfile({ requests: [...(user.requests ?? []), next] });
+        // 모바일 지원 요청: 팝업 대신 목록 아래 안내 상자 (시안)
+        if (request.type === "support" && window.matchMedia("(max-width: 699px)").matches) {
+            setModal(null);
+            setToast("지원 요청을 접수했습니다");
+            return;
+        }
         setModal({ type: "done", ...done });
     };
 
@@ -490,12 +503,12 @@ export const MyPage = () => {
                             <StatsBoard orders={orders} likes={hearts.length} />
                         </section>
 
-                        <section className="mypage__section">
+                        <section className="mypage__section mypage__section--recent">
                             <SectionHead title="최근 주문 내역" more={{ to: "/mypage?tab=orders", label: "전체 주문 보기" }} />
                             <OrderList orders={orders} limit={RECENT_ORDER_COUNT} />
                         </section>
 
-                        <section className="mypage__section">
+                        <section className="mypage__section mypage__section--best">
                             <SectionHead title="함께 둘러볼 장비" more={{ to: "/search", label: "전체 제품 보기" }} />
                             <ProductGrid products={bestProducts} />
                         </section>
@@ -506,7 +519,7 @@ export const MyPage = () => {
                     (detailOrder ? (
                         <OrderDetail order={detailOrder} />
                     ) : (
-                        <section className="mypage__section">
+                        <section className="mypage__section mypage__section--orders">
                             <SectionHead title="주문 내역" />
                             {orderParam && <p className="mypage__meta">주문을 찾을 수 없어요. 전체 주문 내역을 보여드려요.</p>}
                             <OrderList orders={orders} />
@@ -532,6 +545,7 @@ export const MyPage = () => {
                                 )}
                             </Panel>
                         </div>
+                        <InlineToast text={toast} onClose={() => setToast("")} />
                     </section>
                 )}
 

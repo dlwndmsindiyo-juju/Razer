@@ -1,8 +1,9 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { Header } from "./components/layout/Header";
 import { Footer } from "./components/layout/Footer";
 import { TopButton } from "./components/common/TopButton";
+import { ShoppingAssistant } from "./components/support/ShoppingAssistant";
 import { useDragScroll } from "./types/useDragScroll";
 import { Home } from "./pages/Home";
 import { Login } from "./pages/Login";
@@ -16,22 +17,33 @@ import { Payment } from "./pages/Payment";
 import { useAuthStore } from "./store/useAuthStore";
 import "./App.scss";
 import { ProductsDetail } from "./pages/products/ProductsDetail";
-import { InfoPage } from "./pages/InfoPage";
 import { CollabPage } from "./pages/CollabPage";
 import { PromotionPage } from "./pages/PromotionPage";
 import { ScrollToTop } from "./components/common/ScrollToTop";
-import { PasswordReset } from "./pages/PasswordReset";
+import { FindId, PasswordReset } from "./pages/PasswordReset";
 import { OrderComplete } from "./pages/OrderComplete";
 import { AboutPage, EsportsPage } from "./pages/info/BrandPages";
 import { NikoPage } from "./pages/info/NikoPage";
 import { EsportsGreenPage } from "./pages/info/EsportsGreenPage";
 import { FaqPage, SupportPage, WarrantyPage } from "./pages/info/ServicePages";
 import { CareersPage, ContactPage, RazerCarePage, SustainabilityPage, ZVenturesPage } from "./pages/info/CompanyPages";
+import { CareerOpeningsPage } from "./pages/info/CareerOpeningsPage";
+import { careerOpeningsPath } from "./data/companyData";
 import { BuyingGuidePage, ExclusivesPage, MembershipPage } from "./pages/info/StorePages";
 import { TechnologyPage } from "./pages/info/TechnologyPage";
+import { Breadcrumb } from "./components/common/Breadcrumb";
 
 const ProductCustomize = lazy(() => import("./pages/products/ProductCustomize")
   .then(({ ProductCustomize }) => ({ default: ProductCustomize })));
+
+function MemberCheckout() {
+  const user = useAuthStore((state) => state.user);
+  const authReady = useAuthStore((state) => state.authReady);
+  const { pathname, search, hash } = useLocation();
+
+  if (!authReady) return <p role="status">로그인 상태를 확인하고 있어요.</p>;
+  return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname + search + hash }} />;
+}
 
 function App() {
   useDragScroll(); // 가로 목록 마우스 드래그
@@ -51,19 +63,24 @@ function App() {
 
       {/* 주소에 따라 메인 영역의 페이지만 변경 */}
       <main>
+        {/* 경로 표시 (히어로가 있는 페이지는 페이지 안 히어로 아래) */}
+        <Breadcrumb />
         <Routes>
           <Route path="/" element={<Home />} />
           <Route path="/login" element={<Login />} />
           <Route path="/signup" element={<Signup />} />
           <Route path="/password-reset" element={<PasswordReset />} />
+          <Route path="/find-id" element={<FindId />} />
           {/* 디스코드 로그인 서버에서 돌아오는 주소 */}
           <Route path="/login/discord" element={<DiscordCallback />} />
           <Route path="/mypage" element={<MyPage />} />
           <Route path="/search" element={<Search />} />
           <Route path="/products/:catalogSlug" element={<CatalogPage />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Payment />} />
-          <Route path="/checkout/complete" element={<OrderComplete />} />
+          <Route element={<MemberCheckout />}>
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Payment />} />
+            <Route path="/checkout/complete" element={<OrderComplete />} />
+          </Route>
           <Route
             path="/products/:category/:productId"
             element={<ProductsDetail />}
@@ -73,8 +90,6 @@ function App() {
             element={<Suspense fallback={<p role="status">커스텀 페이지를 불러오는 중이에요.</p>}><ProductCustomize /></Suspense>}
           />
           {/* 푸터 내부 링크 페이지 */}
-          {/* 그룹 메뉴 페이지 (헤더 메뉴 → 왼쪽 메뉴만) */}
-          <Route path="/info/:group" element={<InfoPage />} />
           {/* 프로모션 알아보기 (PDF 화면) · 콜라보 상세 (콜라보 카드에서 이동) */}
           <Route path="/info/promotion/promotions" element={<PromotionPage />} />
           <Route path="/info/product/how-to-buy" element={<BuyingGuidePage />} />
@@ -90,17 +105,22 @@ function App() {
           <Route path="/info/company/about" element={<AboutPage />} />
           <Route path="/info/company/sustainability" element={<SustainabilityPage />} />
           <Route path="/info/company/careers" element={<CareersPage />} />
+          <Route path={careerOpeningsPath} element={<CareerOpeningsPage />} />
           <Route path="/info/company/zventures" element={<ZVenturesPage />} />
           <Route path="/info/company/contact" element={<ContactPage />} />
           <Route path="/info/service/razercare" element={<RazerCarePage />} />
           <Route path="/promotion/collab/:collabSlug" element={<CollabPage />} />
-          <Route path="/info/:group/:page" element={<InfoPage />} />
+          {/* 그룹 주소 (/info/promotion 등) · 없는 안내 주소 → 홈 (그룹 메뉴 페이지는 안 씀) */}
+          <Route path="/info/:group" element={<Navigate to="/" replace />} />
+          <Route path="/info/:group/:page" element={<Navigate to="/" replace />} />
         </Routes>
       </main>
 
       <Footer />
-      {/* TOP 버튼: 메인부터 모든 페이지에 항상 표시 */}
-      <TopButton />
+      <div className="floating-actions">
+        <ShoppingAssistant />
+        <TopButton />
+      </div>
     </>
   );
 }

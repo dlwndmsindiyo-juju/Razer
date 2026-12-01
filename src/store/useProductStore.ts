@@ -1,8 +1,12 @@
 import { create } from "zustand";
-import { doc, getDoc } from "firebase/firestore";
+import { doc, getDoc, runTransaction } from "firebase/firestore";
 import { auth, db } from "../firebase/firebase";
 import { productData } from "../data/productData";
 import type { Order, Product, ProductState, RegisteredProduct } from "../types/product";
+
+let heartsRevision = 0;
+let ordersRevision = 0;
+let pendingHeartWrite = Promise.resolve();
 
 export const useProductStore = create<ProductState>((set) => ({
     // 홈과 상품 목록에서 사용할 기본 상품 데이터
@@ -13,6 +17,48 @@ export const useProductStore = create<ProductState>((set) => ({
     orderList: [],
     registeredList: [],
 
+    saveOrder: async (uid, order) => {
+        if (auth.currentUser?.uid !== uid) throw new Error("로그인이 필요합니다.");
+        const userRef = doc(db, "users", uid);
+        const orderList = await runTransaction(db, async (transaction) => {
+            const snapshot = await transaction.get(userRef);
+            const data = snapshot.data();
+            const existing: Order[] = data?.orderList ?? data?.OrderList ?? [];
+            if (existing.some(({ id }) => id === order.id)) return existing;
+            const next = [order, ...existing];
+            transaction.set(userRef, { orderList: next }, { merge: true });
+            return next;
+        });
+        if (auth.currentUser?.uid !== uid) throw new Error("로그인 계정이 변경되었습니다.");
+        ordersRevision += 1;
+        set({ orderList });
+    },
+
+    toggleHeart: (product) => {
+        const uid = auth.currentUser?.uid;
+        if (!uid) return Promise.reject(new Error("로그인이 필요합니다."));
+        const change = pendingHeartWrite.then(async () => {
+            if (auth.currentUser?.uid !== uid) throw new Error("로그인이 필요합니다.");
+            const userRef = doc(db, "users", uid);
+            const hearts = await runTransaction(db, async (transaction) => {
+                const snapshot = await transaction.get(userRef);
+                const saved: Product[] = snapshot.data()?.likes ?? [];
+                const { id, title, category, price, image } = product;
+                const entry: Product = { id, title, category, price, image, soldOut: Boolean(product.soldOut) };
+                const next = saved.some(({ id }) => id === product.id)
+                    ? saved.filter(({ id }) => id !== product.id) : [...saved, entry];
+                transaction.set(userRef, { likes: next }, { merge: true });
+                return next;
+            });
+            if (auth.currentUser?.uid === uid) {
+                heartsRevision += 1;
+                set({ hearts });
+            }
+        });
+        pendingHeartWrite = change.catch(() => {});
+        return change;
+    },
+
     loadUserData: async (uid) => {
         // 로그인 중인 계정과 요청한 계정이 같은지 확인
         if (auth.currentUser?.uid !== uid) return;
@@ -20,6 +66,8 @@ export const useProductStore = create<ProductState>((set) => ({
         // 새 계정 데이터를 기다리는 동안 이전 목록 비우기
         set({ hearts: [], orderList: [], registeredList: [] });
 
+        const revision = heartsRevision;
+        const orderRevision = ordersRevision;
         const snapshot = await getDoc(doc(db, "users", uid));
 
         // 조회 도중 로그아웃하거나 계정이 바뀌면 결과 적용 멈추기
@@ -33,9 +81,9 @@ export const useProductStore = create<ProductState>((set) => ({
         } | undefined;
 
         set({
-            hearts: data?.likes ?? [],
+            ...(revision === heartsRevision ? { hearts: data?.likes ?? [] } : {}),
             // 이전 코드에서 대문자로 저장한 주문 필드도 읽기
-            orderList: data?.orderList ?? data?.OrderList ?? [],
+            ...(orderRevision === ordersRevision ? { orderList: data?.orderList ?? data?.OrderList ?? [] } : {}),
             registeredList: data?.registeredProducts ?? [],
         });
     },

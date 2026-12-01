@@ -10,6 +10,14 @@ const usLayoutsFromKr = new Set([
 ]);
 
 export function getProductPreview(product: Product) {
+    if (product.series === "joro") {
+        return {
+            src: `${base}demos/keyboard/catalog/1046.glb`,
+            poster: product.image,
+            alt: "Razer Joro",
+            sample: false,
+        };
+    }
     if (usLayoutsFromKr.has(product.id) || suppliedProductIds.has(product.id)) {
         const folder = usLayoutsFromKr.has(product.id) ? "us-from-kr" : "supplied";
         return {
@@ -29,4 +37,10 @@ export function getProductPreview(product: Product) {
         };
     }
     return undefined;
+}
+
+export function isKeyboardProduct(product: Product) {
+    return product.category === "keyboards"
+        && product.series !== "travel-case-folio-for-portable-keyboards"
+        && product.series !== "tartarus-v2-pro";
 }

@@ -8,7 +8,7 @@ import { money } from "../data/checkoutData";
 export function CheckoutItem({ item }: { item: CartItem }) {
     return <div className="design-checkout__product">
         <img src={item.image} alt="" />
-        <div><Link to={"/products/" + item.category + "/" + item.id}>{item.title}</Link>
+        <div><Link to={item.link ?? "/products/" + item.category + "/" + item.id}>{item.title}</Link>
             <p>{formatPrice(item)}</p>
             {item.size && <ItemDetail text={item.size} />}
         </div>
