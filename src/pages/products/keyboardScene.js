@@ -1,7 +1,8 @@
 import { Box3, Color, DirectionalLight, HemisphereLight, MathUtils, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, ACESFilmicToneMapping } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { AdditiveBlending, DataTexture, DoubleSide, InstancedMesh, LinearFilter, Matrix4, MeshBasicMaterial, PlaneGeometry, RGBAFormat, Source } from "three";
+import { AdditiveBlending, DataTexture, DoubleSide, InstancedMesh, LinearFilter, Matrix4, MeshBasicMaterial, PlaneGeometry, RGBAFormat } from "three";
+import { rebuildJoroKeys } from "./joroLayout.js";
 
 const angles = {
     hero: [.20, .66, .81],
@@ -65,7 +66,7 @@ function addLightSpill(scene, sources, resources, aroundKeys = false, contour = 
     return spill;
 }
 
-function addKeyLightLeak(scene, sources, resources) {
+function addKeyLightLeak(scene, sources, resources, solidColor) {
     if (!sources.length) return null;
     const resolution = 64;
     const pixels = new Uint8Array(resolution * resolution * 4);
@@ -83,7 +84,7 @@ function addKeyLightLeak(scene, sources, resources) {
     mask.minFilter = mask.magFilter = LinearFilter;
     mask.needsUpdate = true;
     const material = new MeshBasicMaterial({
-        alphaMap: mask, opacity: .83, transparent: true, depthWrite: false,
+        alphaMap: mask, opacity: solidColor ? .45 : .83, transparent: true, depthWrite: false,
         blending: AdditiveBlending, side: DoubleSide, forceSinglePass: true, toneMapped: false,
     });
     const geometry = new PlaneGeometry();
@@ -92,7 +93,7 @@ function addKeyLightLeak(scene, sources, resources) {
     const offset = .00115;
     sources.forEach(({ cap, color }, index) => {
         const { center, size, bottom } = cap;
-        const coreColor = new Color().copy(color).lerp(new Color(1, 1, 1), .24);
+        const coreColor = solidColor ? color : color.clone().lerp(new Color(1, 1, 1), .24);
         for (let side = 0; side < 4; side++) {
             const end = side % 2 ? -1 : 1;
             const across = side < 2;
@@ -112,33 +113,6 @@ function addKeyLightLeak(scene, sources, resources) {
     scene.add(leak);
     [leak, geometry, material, mask].forEach(resource => resources.add(resource));
     return leak;
-}
-
-function legendMask(texture) {
-    const image = texture.image;
-    if (!image?.width || !image.height) return null;
-    const canvas = document.createElement("canvas");
-    canvas.width = image.width;
-    canvas.height = image.height;
-    const context = canvas.getContext("2d");
-    if (!context) return null;
-    context.drawImage(image, 0, 0);
-    const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
-    for (let i = 0; i < pixels.data.length; i += 4) {
-        const r = pixels.data[i];
-        const g = pixels.data[i + 1];
-        const b = pixels.data[i + 2];
-        const green = MathUtils.smoothstep(g - Math.max(r, b), 13, 72);
-        const white = MathUtils.smoothstep(Math.min(r, g, b), 76, 170);
-        const amount = Math.round(Math.max(green, white * .45) * pixels.data[i + 3]);
-        pixels.data[i] = pixels.data[i + 1] = pixels.data[i + 2] = amount;
-        pixels.data[i + 3] = 255;
-    }
-    const mask = texture.clone();
-    context.putImageData(pixels, 0, 0);
-    mask.source = new Source(canvas);
-    mask.needsUpdate = true;
-    return mask;
 }
 
 export async function mountKeyboardScene(stage, modelUrl, options) {
@@ -208,6 +182,8 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
         // Imported studio props should not render or influence camera framing.
         for (const surface of studioSurfaces) surface.removeFromParent();
         scene.add(model);
+        const lightColor = options.lightColor ? new Color(options.lightColor) : null;
+        if (lightColor) rebuildJoroKeys(model, lightColor, resources);
         const bounds = new Box3().setFromObject(model);
         const center = bounds.getCenter(new Vector3());
         const size = bounds.getSize(new Vector3());
@@ -259,8 +235,6 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
         const keys = new Map();
         const caps = [];
         const glowing = new Map();
-        const lightColor = options.lightColor ? new Color(options.lightColor) : null;
-        const legendMaterials = new Set();
         const emitters = [];
         const scale = new Vector3();
         model.traverse(obj => {
@@ -269,9 +243,7 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
                 const isLight = /^(?:rgb(?:[ _]|$)|diffuser[ _]|switch[ _]light|media[ _]control[ _]rgb)|underglow|rgb[ _].*edge/i.test(obj.name)
                     || /^(?:rgb_diffuser|key_rgb|housing_rgb)$/.test(part ?? "");
                 for (const material of [obj.material].flat()) {
-                    if (lightColor && material.emissive && (/^Legend|^Photo \| Product-specific key prints/i.test(material.name))) {
-                        legendMaterials.add(material);
-                    }
+                    if (lightColor && material.name === "Legend | Joro") glowing.set(material, 1);
                     if (!isLight || !material.emissive?.getHex() || material.emissiveIntensity <= 0) continue;
                     glowing.set(material, material.emissiveIntensity);
                     if (lightColor) material.emissive.copy(lightColor);
@@ -295,15 +267,6 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
                 caps.push(mesh);
             });
         });
-        for (const material of legendMaterials) {
-            const mask = material.map && legendMask(material.map);
-            if (mask) {
-                material.emissiveMap = mask;
-                resources.add(mask);
-            }
-            material.emissive.copy(lightColor);
-            glowing.set(material, 1);
-        }
 
         const box = new Box3();
         const capBounds = [...keys.values()].filter(key => key.cap).map(key => {
@@ -338,7 +301,7 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
                 litCaps.set(cap, lightColor);
                 sources.push({
                     center: new Vector3(cap.center.x, cap.bottom + .0008, cap.center.z),
-                    width: cap.size.x + .004, depth: cap.size.z + .004, color: lightColor,
+                    width: cap.size.x + .0025, depth: cap.size.z + .0025, color: lightColor,
                 });
             }
         } else if (!litCaps.size && options.lightingFallback) {
@@ -386,7 +349,7 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
         }
         const lightSpill = addLightSpill(scene, sources, resources, true, Boolean(lightColor));
         const edgeSpill = addLightSpill(scene, edgeSources, resources);
-        const keyLightLeak = addKeyLightLeak(scene, [...litCaps].map(([cap, color]) => ({ cap, color })), resources);
+        const keyLightLeak = addKeyLightLeak(scene, [...litCaps].map(([cap, color]) => ({ cap, color })), resources, Boolean(lightColor));
         for (const [material, intensity] of glowing) material.emissiveIntensity = Math.max(intensity, .85);
 
         const byLabel = new Map();
