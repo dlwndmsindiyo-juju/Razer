@@ -79,7 +79,7 @@ export const ProductGallery = ({ images, alt, children }: { images: string[]; al
                 onPointerCancel={onUp}
                 data-no-drag
             >
-                <ul
+                {images.length > 0 ? <ul
                     className="pd-gallery__track"
                     style={{ transform: `translateX(calc(${-index * 100}% + ${dragX}px))` }}
                     aria-live="polite"
@@ -94,7 +94,7 @@ export const ProductGallery = ({ images, alt, children }: { images: string[]; al
                             />
                         </li>
                     ))}
-                </ul>
+                </ul> : <p className="pd-gallery__empty">등록된 상세 이미지가 없어요.</p>}
                 {children}
             </div>
         </div>

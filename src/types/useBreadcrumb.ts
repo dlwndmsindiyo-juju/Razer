@@ -153,7 +153,9 @@ const resolveTrail = (key: string, pathname: string, search: string): Crumb[] =>
                 : base;
         } else {
             // 같은 종류 상세끼리 이동 (추천 상품 → 다른 상품): 마지막만 바꿈
-            const from = prevLeaf === leaf
+            const differentProductCategory = leaf === "product" && prevLeaf === "product"
+                && prev.pathname.split("/")[2] !== pathname.split("/")[2];
+            const from = differentProductCategory ? base.slice(0, -1) : prevLeaf === leaf
                 ? prev.trail.slice(0, -1)
                 : [...prev.trail.slice(0, -1), { ...prev.trail[prev.trail.length - 1], to: prev.path }];
             trail = [...from, current].slice(-MAX_DEPTH);

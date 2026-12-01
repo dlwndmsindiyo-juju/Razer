@@ -1645,7 +1645,7 @@ main {
         color: $neutral-color-100;
     }
 
-    // 제품 자세히 보기 (초록 그라데이션 버튼)
+    // 제품 자세히 보기
     &__product-btn {
         @include label-14-sb;
         display: inline-flex;
@@ -1654,7 +1654,7 @@ main {
         margin-top: 1.5rem;
         padding: 0 1.5rem;
         border-radius: $radius-sm;
-        background: $gradient-primary;
+        background-color: $neutral-color-white;
         color: $neutral-color-black;
     }
 }
@@ -3666,15 +3666,15 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
     &__top {
         @include container;
         display: grid;
-        grid-template-columns: 51.75rem 1fr;
+        grid-template-columns: 51.75rem minmax(0, 1fr);
         column-gap: 1.375rem; // 시안: 이미지 828 · 간격 22 · 정보 830
         padding-bottom: 7.5rem;
     }
 
-    // 왼쪽 이미지 · 오른쪽 정보 높이를 맞춤
-    // 정보가 적으면 구매 버튼이 이미지 아랫선에 · 많으면 이미지가 정보 높이만큼 늘어남
+    // 상품 옵션 수가 달라도 대표 이미지의 크기는 일정하게 유지한다.
     &__gallery {
         display: flex;
+        align-self: start;
     }
 
     &__right {
@@ -3734,9 +3734,8 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
         white-space: nowrap;
     }
 
-    // 사은품 · 추천 · 수량 · 구매 (오른쪽 맨 아래)
+    // 사은품 · 수량 · 구매는 옵션 바로 아래에 배치한다.
     &__bottom {
-        margin-top: auto;
         padding-top: 2.5rem;
     }
 
@@ -3920,7 +3919,7 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
         grid-template-columns: 1fr;
     }
 
-    // 큰 이미지 (최소 660 · 오른쪽 정보가 길면 같이 늘어남) · 옆으로 끌어서 넘김
+    // 큰 이미지 · 옆으로 끌어서 넘김
     &__main {
         position: relative;
         min-height: 41.25rem;
@@ -3953,6 +3952,18 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
             object-fit: cover;
             pointer-events: none;
         }
+
+        li:first-child img {
+            object-fit: contain;
+        }
+    }
+
+    &__empty {
+        position: absolute;
+        inset: 0;
+        display: grid;
+        place-items: center;
+        color: $neutral-color-100;
     }
 
     &__main.is-dragging &__track {
