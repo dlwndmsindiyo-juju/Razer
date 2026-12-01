@@ -92,7 +92,8 @@ export const getBreadcrumb = (pathname: string, search: string): Crumb[] => {
         // 한 단계 더: 제품 기술 > 기술 · e스포츠 > NiKo / Esports Green
         if (fourth) {
             const sub =
-                third === "technology"
+                second === "company" && third === "careers" && fourth === "openings" ? "채용 공고"
+                : third === "technology"
                     ? technologyCategories.find(({ slug }) => slug === fourth)?.label
                     : third === "esports"
                       ? { niko: "NiKo", green: "Esports Green" }[fourth]

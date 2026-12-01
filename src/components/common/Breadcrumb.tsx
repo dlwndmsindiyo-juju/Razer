@@ -11,15 +11,15 @@ const heroPages = [
     /^\/promotion\/collab\//,
     /^\/info\/product\/(razer-exclusives|membership)$/,
     /^\/info\/promotion\/esports(\/(niko|green))?$/,
-    /^\/info\/service\/registration-warranty$/,
-    /^\/info\/company\/about$/,
+    /^\/info\/service\/(registration-warranty|razercare)$/,
+    /^\/info\/company\/(about|careers|sustainability|zventures)$/,
 ];
 
 // 경로 표시 (예: 제품 > 키보드 > 제품명) · 마지막은 현재 페이지
 export const Breadcrumb = ({ inline = false }: { inline?: boolean }) => {
     const { pathname } = useLocation();
     const crumbs = useBreadcrumb();
-    if (!inline && heroPages.some((re) => re.test(pathname))) return null;
+    if (!inline && heroPages.some((re) => re.test(pathname.replace(/\/+$/, "")))) return null;
     if (!crumbs.length) return null;
 
     return (

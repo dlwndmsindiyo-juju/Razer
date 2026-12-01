@@ -1,10 +1,14 @@
+import { useId, useState } from "react";
 import { Link } from "react-router-dom";
+import { Breadcrumb } from "../../components/common/Breadcrumb";
+import { Collapse } from "../../components/common/Collapse";
 import { aboutCopy } from "../../data/editorialData";
 import {
-    careerFacts, careerOpenings, careerSections, contactChannels, razerCareBenefits, razerCareNotes, razerCarePeriods,
+    careerFacts, careerHeadquarters, careerOffices, careerOpeningsPath, careerSections, contactChannels, razerCareBenefits, razerCareNotes, razerCarePeriods,
     razerCarePlans, sustainabilityNote, sustainabilityPillars, zventuresFocus, type InfoCard,
 } from "../../data/companyData";
 import { aboutImages, supportImages, warrantyImages } from "../../data/pageImages";
+import { PageHero } from "./PageLayout";
 
 // 예전 외부 링크(razer.com · careers · zVentures · RazerCare)를 대신하는 사이트 안 페이지
 
@@ -13,7 +17,10 @@ function CompanyIntro({ banner, title, lead, text, display = false }: {
     banner?: string; title: string; lead?: string; text?: string; display?: boolean;
 }) {
     return <>
-        {banner && <div className="design-company__banner"><img src={banner} alt="" /></div>}
+        {banner && <>
+            <div className="design-company__banner"><img src={banner} alt="" /></div>
+            <Breadcrumb inline />
+        </>}
         <section className="design-container design-company__intro">
             <h1 className={"design-company__title" + (display ? " design-display" : "")}>{title}</h1>
             {lead && <p className="design-company__lead">{lead}</p>}
@@ -53,22 +60,96 @@ export function SustainabilityPage() {
 }
 
 // ---------- 채용 ----------
+const officesByCountry = new Map<string, typeof careerOffices>();
+for (const office of careerOffices) {
+    const offices = officesByCountry.get(office.country) ?? [];
+    offices.push(office);
+    officesByCountry.set(office.country, offices);
+}
+
+function CareerOfficeGroup({ country, offices }: { country: string; offices: typeof careerOffices }) {
+    const [open, setOpen] = useState(false);
+    const addressesId = useId();
+
+    return <li>
+        <button type="button" className="design-careers__office-toggle" aria-expanded={open}
+            aria-controls={addressesId} onClick={() => setOpen(!open)}>
+            <img className="design-careers__flag" src={`/icons/flags/${offices[0].flag}.svg`} alt="" width={21} height={21} />
+            {country}
+        </button>
+        <Collapse open={open} id={addressesId}>
+            <div className="design-careers__office-addresses">
+                {offices.map(({ name, lines }) => <div key={name}>
+                    <h4>{name}</h4>
+                    <address>{lines.join("\n")}</address>
+                </div>)}
+            </div>
+        </Collapse>
+    </li>;
+}
+
 export function CareersPage() {
-    return <div className="design-page design-company">
-        <CompanyIntro banner={aboutImages.careersBanner} title="채용" lead={aboutCopy[11]} text={aboutCopy[12]} />
-        <section className="design-container design-company__section">
-            <ul className="design-company__facts">
-                {careerFacts.map((fact) => <li key={fact.label}><strong className="design-display">{fact.value}</strong><span>{fact.label}</span></li>)}
-            </ul>
+    return <div className="design-page design-company design-careers">
+        <PageHero src={aboutImages.careersBanner}>
+            <div className="design-careers__hero-copy">
+                <p>Razer 채용</p>
+                <h1>{aboutCopy[11]}</h1>
+                <Link className="design-careers__cta" to={careerOpeningsPath}>채용 공고 보기</Link>
+            </div>
+        </PageHero>
+        <section className="design-careers__band">
+            <div className="design-container design-careers__intro">
+                <h2>탁월한 사람이 되세요.<br />저희와 함께 하세요.</h2>
+                <p>Razer에서 당신은 세계에서 가장 흥미진진한 산업인 비디오 게임 산업의 최전선에 서게 될 것입니다. 그리고 게이머들이 좋아하는 게임에 더욱 가까이 다가갈 수 있도록 돕는 가장 위대한 사명을 수행하게 될 것입니다.</p>
+            </div>
         </section>
-        <CardGrid title="Razer에서 일한다는 것" cards={careerSections} />
-        <section className="design-container design-company__section">
-            <h2 className="design-company__heading">채용 공고</h2>
-            {careerOpenings.length
-                ? <ul className="design-company__openings">
-                    {careerOpenings.map((job) => <li key={job.title}><strong>{job.title}</strong><span>{job.team} · {job.location}</span></li>)}
-                </ul>
-                : <p className="design-company__empty">현재 등록된 채용 공고가 없습니다.<br />채용 관련 문의는 <Link to="/info/service/faq?topic=contact">1 : 1 문의</Link>로 남겨 주세요.</p>}
+        <section className="design-careers__band design-careers__band--muted">
+            <div className="design-container">
+                <h2>Razer의 글로벌 네트워크</h2>
+                <div className="design-careers__network">
+                    <img src={aboutImages.city} alt="" loading="lazy" />
+                    <ul className="design-careers__facts">
+                        {careerFacts.map((fact) => <li key={fact.label}>
+                            <strong>{fact.value}</strong><span>{fact.label}</span>
+                        </li>)}
+                    </ul>
+                </div>
+            </div>
+        </section>
+        <div className="design-careers__band">
+            <CardGrid title="Razer에서 일한다는 것" cards={careerSections} />
+        </div>
+        <section className="design-careers__band design-careers__band--muted">
+            <div className="design-container design-careers__company">
+                <h2>회사 소개</h2>
+                <p>Razer는 <strong>‘게이머를 위해, 게이머에 의해’</strong>라는 사명 아래 게이밍 하드웨어, 소프트웨어, 서비스와 AI를 개발합니다. 차세대 장비 개발부터 글로벌 운영까지, 다양한 배경의 동료들과 함께 게이밍의 미래를 만들어갑니다.</p>
+                <p>Razer는 미국과 싱가포르에서 <strong>Great Place to Work®</strong> 인증을 받았으며, Top Employers Institute로부터 <strong>싱가포르 최고 고용주</strong>로 인정받았습니다.</p>
+                <h3>기회균등 고용주</h3>
+                <p>Razer는 다양한 배경을 존중하며 모두에게 공정한 고용 기회를 제공합니다. 장애나 종교적 신념 등으로 필요한 경우 합리적인 편의를 제공합니다.</p>
+            </div>
+        </section>
+        <section className="design-container design-careers__office">
+            <h2 className="design-company__heading">Razer 오피스</h2>
+            <address className="design-careers__headquarters">
+                <strong>
+                    <img className="design-careers__flag" src={`/icons/flags/${careerHeadquarters.flag}.svg`} alt="" width={21} height={21} />
+                    {careerHeadquarters.name}
+                </strong>
+                <span>{careerHeadquarters.lines.join(", ")}</span>
+            </address>
+            <div className="design-careers__office-photos">
+                <img src={aboutImages.careersOffice} alt="Razer 오피스 내부" width={828} height={539} loading="lazy" />
+                <img src={aboutImages.careersTeam} alt="Razer 팀원들이 함께 작업하는 모습" width={828} height={539} loading="lazy" />
+            </div>
+            <h3 className="design-careers__office-heading">
+                <img src="/icons/ui/location.svg" alt="" width={20} height={20} />
+                국가·지역별 사무소
+            </h3>
+            <ul className="design-careers__office-list">
+                {[...officesByCountry].map(([country, offices]) =>
+                    <CareerOfficeGroup key={country} country={country} offices={offices} />,
+                )}
+            </ul>
         </section>
     </div>;
 }
