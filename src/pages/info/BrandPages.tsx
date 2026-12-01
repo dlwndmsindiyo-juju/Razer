@@ -259,7 +259,7 @@ export function EsportsPage() {
                 <h2 id="esports-year-heading">{esportsCopy[2]}</h2>
                 <p>{esportsCopy[14]}</p>
             </div>
-            <div className="design-tabs design-container" role="group" aria-label="e스포츠 행사">
+            <div className="design-tabs design-tabs--accent design-container" role="group" aria-label="e스포츠 행사">
                 {albums.map(({ title }, index) => <button type="button" key={title} aria-pressed={event === index} onClick={() => setEvent(index)}>{title}</button>)}
             </div>
             <EsportsGallery key={album.slug} album={album} />

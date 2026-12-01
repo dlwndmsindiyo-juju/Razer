@@ -1846,6 +1846,7 @@ main {
     // 검색 결과
     &__results {
         margin-top: 9.375rem;
+        scroll-margin-top: 8rem; // 페이지 바꿀 때 고정 헤더 아래로
 
         .home-section__products {
             row-gap: 3rem;
@@ -2014,19 +2015,46 @@ main {
         }
     }
 
-    // 그룹 (제목 + 칩) · 그룹 사이 넉넉하게 (시안)
+    // 그룹 (제목 + 칩) · 아래 얇은 구분선
     &__group {
-        margin-top: 3.75rem;
+        padding: 1.5rem 0;
+        border-bottom: 0.0625rem solid $neutral-color-700;
 
-        &+& {
-            margin-top: 4.625rem;
+        &:first-of-type {
+            margin-top: 2.5rem;
         }
     }
 
     &__group-title {
         @include heading-24-sb;
-        margin-bottom: 0.875rem;
         color: $neutral-color-50;
+    }
+
+    // 제목 줄 (누르면 접고 펴기 · 오른쪽 chevron-down 이 펼치면 위로)
+    &__group-toggle {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        width: 100%;
+        color: inherit;
+        font: inherit;
+        text-align: left;
+    }
+
+    &__chevron {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        transition: transform $reveal-duration $reveal-ease;
+    }
+
+    &__group-toggle[aria-expanded="true"] &__chevron {
+        transform: rotate(180deg);
+    }
+
+    // 펼친 칩 목록 (접혔을 때 높이 0 이 되도록 여백은 목록 쪽에 · 포커스 테두리가 잘리지 않게)
+    .reveal__inner>&__chips {
+        padding: 0.875rem 0.25rem 0.25rem 0;
     }
 
     &__chips {
@@ -2059,9 +2087,7 @@ main {
 
     // 선택 초기화: 맨 아래 (칩과 같은 테두리 버튼)
     &__foot {
-        margin-top: 4.625rem;
-        padding-top: 1.5rem;
-        border-top: 0.0625rem solid $neutral-color-500;
+        margin-top: 2.5rem;
     }
 }
 
@@ -2077,12 +2103,45 @@ main {
     margin-left: auto;
 }
 
-.search-page__more {
-    display: table;
-    margin: 10rem auto 0;
-    padding: 0.65rem 1rem;
-    border-radius: 0.25rem;
-    background: $neutral-color-500;
+// 상품 목록 페이지 번호 (FAQ 페이지 번호와 같은 모양 · 지금 페이지는 흰 칸)
+.search-page__pages {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.5rem;
+    margin-top: 5rem;
+
+    button {
+        @include body-16-m;
+        display: grid;
+        place-items: center;
+        width: 3rem;
+        height: 3rem;
+        border: 0.0625rem solid $neutral-color-500;
+        border-radius: $radius-sm;
+        color: $neutral-color-white;
+        transition: border-color 0.2s, background-color 0.2s, color 0.2s;
+
+        &:hover:not(:disabled) {
+            border-color: $neutral-color-100;
+        }
+
+        &[aria-current="page"] {
+            border-color: $neutral-color-white;
+            background-color: $neutral-color-white;
+            color: $body-bg;
+        }
+
+        &:disabled {
+            opacity: 0.35;
+            cursor: default;
+        }
+
+        img {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+    }
 }
 
 .filter-panel__reset {
