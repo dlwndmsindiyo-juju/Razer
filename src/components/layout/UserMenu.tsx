@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useAuthStore } from "../../store/useAuthStore";
+import { useProductStore } from "../../store/useProductStore";
 import { ConfirmModal } from "../mypage/MypageModals";
 
 // 내 계정 메뉴 (모바일 "내 계정"과 같은 워딩 · 아이콘: public/icons/ui)
@@ -104,31 +105,34 @@ export const AccountLinks = ({ user, onLogout, onNavigate }: {
     user: { profile?: string | null; nickname?: string | null; name?: string | null };
     onLogout: () => void;
     onNavigate?: () => void;
-}) => (
-    <>
-        {/* 프로필: 이미지 · 별명님 · 프로필 설정 (모바일 내 계정과 같은 구성) */}
-        <div className="user-menu__profile">
-            <span className={`user-avatar user-avatar--md ${user.profile ? "" : "is-default"}`}>
-                {user.profile ? <img src={user.profile} alt="" /> : <img src="/icons/user.svg" alt="" className="user-avatar__icon" />}
-            </span>
-            <div className="user-menu__who">
-                <strong>{user.nickname || user.name || "Razer 회원"}님</strong>
-                <Link to="/mypage?tab=account&section=profile" className="user-menu__profile-link" role="menuitem" onClick={onNavigate}>프로필 설정</Link>
+}) => {
+    const wishlistCount = useProductStore((state) => state.hearts.length);
+    return (
+        <>
+            {/* 프로필: 이미지 · 별명님 · 프로필 설정 (모바일 내 계정과 같은 구성) */}
+            <div className="user-menu__profile">
+                <span className={`user-avatar user-avatar--md ${user.profile ? "" : "is-default"}`}>
+                    {user.profile ? <img src={user.profile} alt="" /> : <img src="/icons/user.svg" alt="" className="user-avatar__icon" />}
+                </span>
+                <div className="user-menu__who">
+                    <strong>{user.nickname || user.name || "Razer 회원"}님</strong>
+                    <Link to="/mypage?tab=account&section=profile" className="user-menu__profile-link" role="menuitem" onClick={onNavigate}>프로필 설정</Link>
+                </div>
             </div>
-        </div>
 
-        {menuItems.map((item) => (
-            <Link key={item.label} to={item.to} className="user-menu__item" role="menuitem" onClick={onNavigate}>
-                <img src={item.icon} alt="" className="user-menu__icon" />
-                <span>{item.label}</span>
+            {menuItems.map((item) => (
+                <Link key={item.label} to={item.to} className="user-menu__item" role="menuitem" onClick={onNavigate}>
+                    <img src={item.icon} alt="" className="user-menu__icon" />
+                    <span>{item.label}{item.to === "/mypage?view=wishlist" && <> <span className="user-menu__wishlist-count">{wishlistCount}</span></>}</span>
+                    <img src="/icons/ui/chevron-right.svg" alt="" className="user-menu__arrow" />
+                </Link>
+            ))}
+
+            <button type="button" className="user-menu__item user-menu__item--logout" role="menuitem" onClick={onLogout}>
+                <img src="/icons/ui/logout.svg" alt="" className="user-menu__icon" />
+                <span>로그아웃</span>
                 <img src="/icons/ui/chevron-right.svg" alt="" className="user-menu__arrow" />
-            </Link>
-        ))}
-
-        <button type="button" className="user-menu__item user-menu__item--logout" role="menuitem" onClick={onLogout}>
-            <img src="/icons/ui/logout.svg" alt="" className="user-menu__icon" />
-            <span>로그아웃</span>
-            <img src="/icons/ui/chevron-right.svg" alt="" className="user-menu__arrow" />
-        </button>
-    </>
-);
+            </button>
+        </>
+    );
+};

@@ -179,11 +179,34 @@ main {
             height: 100%;
         }
     }
+
+    &__icon--cart { position: relative; }
+
+    &__cart-count {
+        position: absolute;
+        top: -0.375rem;
+        right: -0.5rem;
+        min-width: 1rem;
+        padding-inline: 0.2rem;
+        border-radius: $radius-pill;
+        background: $main-primary-color;
+        color: $neutral-color-black;
+        font-size: 0.625rem;
+        font-weight: 700;
+        line-height: 1rem;
+        text-align: center;
+    }
 }
 
 // 유저 아이콘 메뉴 (로그인 상태 · 264px)
 .user-menu {
     position: relative;
+
+    &__wishlist-count {
+        margin-inline-start: 0.25rem;
+        color: $main-primary-color;
+        font-variant-numeric: tabular-nums;
+    }
 
     // 시안: 320 너비 · 얇은 테두리 · 위 "내 계정" + 닫기
     &__panel {

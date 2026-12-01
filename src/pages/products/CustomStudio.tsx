@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 import { getProductById } from "../../data/productData";
 import { choiceImage, customCartId, getCustomArtwork, getCustomPath, type CustomArtwork, type CustomChoice, type CustomConfig } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
+import { useRequireMember } from "../../components/auth/useRequireMember";
 import type { Product } from "../../types/product";
 
 // =========================================================
@@ -54,6 +55,7 @@ const ChoiceTile = memo(function ChoiceTile({ artwork, selected, onSelect }: {
 });
 
 export function CustomStudio({ product, config }: { product: Product; config: CustomConfig }) {
+    const requireMember = useRequireMember();
     const addCustomItem = useCartStore((state) => state.addCustomItem);
     const isMouse = config.kind === "mouse";
 
@@ -184,6 +186,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     };
 
     const addToCart = () => {
+        if (!requireMember()) return;
         const keys = isMouse ? [config.key, color?.key ?? "", mousePrint?.key ?? "none", shell?.key ?? "none"] : [config.key, size?.key ?? "", design?.key ?? ""];
         addCustomItem({
             ...product,

@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Navigate, Route, Routes } from "react-router-dom";
+import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { Header } from "./components/layout/Header";
 import { Footer } from "./components/layout/Footer";
 import { TopButton } from "./components/common/TopButton";
@@ -36,6 +36,15 @@ import { Breadcrumb } from "./components/common/Breadcrumb";
 const ProductCustomize = lazy(() => import("./pages/products/ProductCustomize")
   .then(({ ProductCustomize }) => ({ default: ProductCustomize })));
 
+function MemberCheckout() {
+  const user = useAuthStore((state) => state.user);
+  const authReady = useAuthStore((state) => state.authReady);
+  const { pathname, search, hash } = useLocation();
+
+  if (!authReady) return <p role="status">로그인 상태를 확인하고 있어요.</p>;
+  return user ? <Outlet /> : <Navigate to="/login" replace state={{ from: pathname + search + hash }} />;
+}
+
 function App() {
   useDragScroll(); // 가로 목록 마우스 드래그
   const initAuth = useAuthStore((state) => state.initAuth);
@@ -67,9 +76,11 @@ function App() {
           <Route path="/mypage" element={<MyPage />} />
           <Route path="/search" element={<Search />} />
           <Route path="/products/:catalogSlug" element={<CatalogPage />} />
-          <Route path="/cart" element={<Cart />} />
-          <Route path="/checkout" element={<Payment />} />
-          <Route path="/checkout/complete" element={<OrderComplete />} />
+          <Route element={<MemberCheckout />}>
+            <Route path="/cart" element={<Cart />} />
+            <Route path="/checkout" element={<Payment />} />
+            <Route path="/checkout/complete" element={<OrderComplete />} />
+          </Route>
           <Route
             path="/products/:category/:productId"
             element={<ProductsDetail />}

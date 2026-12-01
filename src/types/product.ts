@@ -116,6 +116,7 @@ export interface RegisteredProduct {
 export interface ProductState {
     items: Product[];
     hearts: Product[];
+    toggleHeart: (product: Product) => Promise<void>;
     orderList: Order[];
     registeredList: RegisteredProduct[];
 

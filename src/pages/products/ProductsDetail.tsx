@@ -8,6 +8,7 @@ import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview
 import { getKeyboardSoundSrc } from "../../data/keyboardSound";
 import { getCustomConfig, getCustomPath } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
+import { useRequireMember } from "../../components/auth/useRequireMember";
 import type { Product } from "../../types/product";
 import { ImageOrText } from "../../components/common/ImageOrText";
 import { ProductGallery } from "../../components/product/detail/ProductGallery";
@@ -61,6 +62,7 @@ const getDiscount = (product: Product) =>
 
 const ProductDetails = ({ product }: { product: Product }) => {
     const navigate = useNavigate();
+    const requireMember = useRequireMember();
     const addItem = useCartStore((state) => state.addItem);
     const [count, setCount] = useState(1);
     const [toast, setToast] = useState<{ text: string; cart?: boolean } | null>(null);
@@ -104,11 +106,13 @@ const ProductDetails = ({ product }: { product: Product }) => {
     }, [toast]);
 
     const addToCart = () => {
+        if (!requireMember()) return;
         addItem(product, count);
         setToast({ text: `${product.title} ${count}개를 장바구니에 담았어요.`, cart: true });
     };
 
     const buyNow = () => {
+        if (!requireMember()) return;
         addItem(product, count);
         navigate("/cart");
     };
