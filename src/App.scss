@@ -2229,9 +2229,27 @@ main {
     }
 }
 
-.product-card__price del {
-    opacity: 0.7;
-    margin-right: 0.65rem;
+// 할인 가격: 할인율(빨강 · 판매가보다 살짝 작게) · 판매가 · 원가(작게 · 보통 굵기 · 취소선)
+.product-card__price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    column-gap: 0.5rem;
+
+    strong {
+        font-weight: inherit;
+    }
+
+    del {
+        @include body-14-r;
+        color: $neutral-color-100;
+    }
+}
+
+.product-card__discount {
+    @include body-14-m;
+    font-weight: $font-weight-semibold;
+    color: $sale-color;
 }
 
 // =========================================================
@@ -3767,12 +3785,16 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
             font-weight: inherit;
         }
 
+        // 원가: 작게 · 보통 굵기
         del {
+            @include body-16-r;
             color: $neutral-color-100;
         }
     }
 
+    // 할인율: 판매가보다 살짝 작게
     &__discount {
+        font-size: 1.25rem;
         color: $sale-color;
     }
 

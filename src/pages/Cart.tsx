@@ -41,7 +41,7 @@ export function Cart() {
                 <div className="design-checkout__product">
                     <img src={item.image} alt="" />
                     <div>
-                        <Link to={"/products/" + item.category + "/" + item.id}>{item.title}</Link>
+                        <Link to={item.link ?? "/products/" + item.category + "/" + item.id}>{item.title}</Link>
                         <strong className="design-cart__price">{item.price === null ? "가격 미정" : money(item.price * item.count)}</strong>
                         <div className="design-cart__quantity">
                             <button type="button" aria-label={item.title + " 수량 줄이기"} disabled={item.count <= 1} onClick={() => updateCount(item.id, item.count - 1)}>−</button>

@@ -197,7 +197,7 @@ export function Payment() {
                             const product = getProductById(item.id);
                             const spec = itemSpec(item);
                             return <li className="pay-item" key={item.id}>
-                                <Link className="pay-item__image" to={`/products/${item.category}/${item.id}`}>
+                                <Link className="pay-item__image" to={item.link ?? `/products/${item.category}/${item.id}`}>
                                     <img src={item.image} alt="" />
                                 </Link>
                                 <div className="pay-item__info">
