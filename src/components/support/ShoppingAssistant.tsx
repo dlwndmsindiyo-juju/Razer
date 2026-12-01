@@ -81,7 +81,7 @@ function OtherInquiry({ onAccepted }: { onAccepted: () => void }) {
         const controller = new AbortController();
         inFlight.current = controller;
         const form = new FormData(event.currentTarget);
-        const server = import.meta.env.VITE_AUTH_SERVER_URL ??
+        const server = import.meta.env.VITE_SUPPORT_SERVER_URL ??
             window.location.origin;
         setStatus("sending");
         try {

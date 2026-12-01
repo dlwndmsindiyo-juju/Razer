@@ -7,6 +7,7 @@ import { fileURLToPath } from "node:url";
 import dotenv from "dotenv";
 import express from "express";
 import admin from "firebase-admin";
+import { saveSupportInquiry } from "./supportInquiry.js";
 
 const dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -189,30 +190,8 @@ const inquiryCors = (req, res, next) => {
 
 app.options(inquiryPath, inquiryCors, (req, res) => res.sendStatus(204));
 app.post(inquiryPath, inquiryCors, express.json({ limit: "12kb" }), async (req, res) => {
-    const { requestId, name, phone, message, consent } = req.body ?? {};
-    if (typeof requestId !== "string" || !/^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i.test(requestId) ||
-        typeof name !== "string" || !name.trim() || name.length > 60 ||
-        typeof phone !== "string" || !/^01[016789]-?[0-9]{3,4}-?[0-9]{4}$/.test(phone) ||
-        typeof message !== "string" || !message.trim() || message.length > 1000 || consent !== true) {
-        return res.status(400).json({ accepted: false });
-    }
-
-    try {
-        await admin.firestore().collection("supportInquiries").doc(requestId).create({
-            name: name.trim(),
-            phone: phone.replaceAll("-", ""),
-            message: message.trim(),
-            consent,
-            status: "pending",
-            createdAt: admin.firestore.FieldValue.serverTimestamp(),
-        });
-        return res.status(201).json({ accepted: true });
-    } catch (error) {
-        // A retry may arrive after the first request committed but its response was lost.
-        if (error?.code === 6) return res.status(200).json({ accepted: true });
-        console.error("Support inquiry storage failed", error?.code);
-        return res.status(503).json({ accepted: false });
-    }
+    const status = await saveSupportInquiry(req.body, admin.firestore, admin.firestore.FieldValue.serverTimestamp);
+    res.status(status).json({ accepted: status < 300 });
 });
 
 app.get("/api/health", (req, res) => res.json({ ok: true }));
