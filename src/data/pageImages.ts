@@ -136,7 +136,7 @@ export const paymentImages = {
 
 // ---------- 주문 완료 ----------
 export const orderCompleteImages = {
-    bag: img("order-complete/bag.svg"),
+    mascot: img("order-complete/sneki-snek.png"),
 };
 
 // ---------- 비밀번호 찾기 ----------

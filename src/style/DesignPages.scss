@@ -1850,6 +1850,7 @@ a.design-support:hover {
 
     >img {
         width: clamp(6.875rem, 13vw, 15.625rem);
+        height: auto;
     }
 
     .design-heading h1 {
@@ -1858,7 +1859,22 @@ a.design-support:hover {
 
     strong {
         color: v.$main-primary-color;
+        white-space: nowrap;
     }
+
+    >p {
+        font-size: clamp(1rem, 1.65vw, 2rem);
+        font-weight: 600;
+    }
+
+    >small {
+        margin-top: 0.75rem;
+        color: v.$neutral-color-100;
+    }
+}
+
+.design-order-confirmation__recommendations {
+    padding-bottom: clamp(2rem, 6vw, 6rem);
 }
 
 .design-visually-hidden {

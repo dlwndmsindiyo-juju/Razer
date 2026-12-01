@@ -8,14 +8,16 @@ const recommendations = getProductsByCollection("new").slice(0, 8);
 export function OrderComplete() {
     const { state } = useLocation();
     const orderNumber = typeof state?.previewNumber === "string" ? state.previewNumber : undefined;
-    return <div className="design-page design-container">
+    return <div className="design-page design-container design-order-confirmation">
         <section className="design-order-complete">
-            <img src={orderCompleteImages.bag} alt="" />
-            <PageHeading title={orderNumber ? "테스트 주문이 완료되었습니다" : "주문 완료"} />
-            {orderNumber ? <p>테스트 주문 번호는 <strong>{orderNumber}</strong>입니다.</p> :
-                <p>확인할 수 있는 주문 정보가 없습니다. <Link to="/mypage?tab=orders">주문 내역 보기</Link></p>}
+            {orderNumber && <img src={orderCompleteImages.mascot} alt="" width={260} height={260} />}
+            <PageHeading title={orderNumber ? "주문이 완료되었습니다" : "주문 정보를 확인할 수 없습니다"} />
+            {orderNumber ? <>
+                <p>주문하신 상품의 주문 번호는 <strong>{orderNumber}</strong>입니다.</p>
+                <small>테스트 주문이며 실제 결제는 진행되지 않았습니다.</small>
+            </> : <Link className="btn btn--primary" to="/cart">장바구니로 돌아가기</Link>}
         </section>
-        <section className="design-stack">
+        <section className="design-stack design-order-confirmation__recommendations">
             <h2>추천 상품</h2><ProductRail products={recommendations} title="추천 상품" />
         </section>
     </div>;
