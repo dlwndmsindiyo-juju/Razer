@@ -87,6 +87,7 @@ export interface CartItem extends Product {
 // Firestore users/{uid} 문서에서 읽어오는 주문 내역
 export interface Order {
     id: number;
+    test?: boolean;
     date: string;
     items: CartItem[];
     price: number;
@@ -118,6 +119,7 @@ export interface ProductState {
     hearts: Product[];
     toggleHeart: (product: Product) => Promise<void>;
     orderList: Order[];
+    saveOrder: (uid: string, order: Order) => Promise<void>;
     registeredList: RegisteredProduct[];
 
     // 로그인한 계정의 찜과 주문 불러오기

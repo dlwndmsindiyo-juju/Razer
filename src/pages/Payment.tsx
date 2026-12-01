@@ -1,7 +1,9 @@
-import { useEffect, useMemo, useState, type FormEvent } from "react";
+import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCartStore } from "../store/useCartStore";
 import { useAuthStore } from "../store/useAuthStore";
+import { useProductStore } from "../store/useProductStore";
+import { formatOrderNumber } from "../types/mypageData";
 import { detailGifts } from "../data/detailData";
 import { getProductById } from "../data/productData";
 import { subtotal } from "../data/checkoutData";
@@ -62,7 +64,14 @@ export function Payment() {
     const user = useAuthStore((store) => store.user);
     const onUpdateProfile = useAuthStore((store) => store.onUpdateProfile);
     const ids: unknown = state?.ids;
-    const selected = items.filter(({ id, price }) => price !== null && (!Array.isArray(ids) || ids.includes(id)));
+    const direct = state?.directPurchase;
+    const directProduct = typeof direct?.id === "number" ? getProductById(direct.id) : undefined;
+    const directCount = direct?.quantity;
+    const selected: CartItem[] = direct != null
+        ? (directProduct && directProduct.price != null && !directProduct.soldOut && directProduct.stockStatus !== "outOfStock"
+            && Number.isInteger(directCount) && directCount >= 1 && directCount <= 99
+            ? [{ ...directProduct, count: directCount, size: directProduct.selectedOptions?.map(({ value }) => value).join(" · ") ?? "" }] : [])
+        : items.filter(({ id, price }) => price !== null && (!Array.isArray(ids) || ids.includes(id)));
 
     // 주문자 ("주문자 정보 입력" 팝업에서 입력 → 바로 적용 · 아이디(닉네임)는 쓰지 않음)
     const [buyer, setBuyer] = useState<OrderBuyer>({ name: "", phone: "" });
@@ -87,6 +96,8 @@ export function Payment() {
     const [showAllGifts, setShowAllGifts] = useState(false);
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
+    const submitting = useRef(false);
+    const attemptId = useRef<number>(null);
 
     // 계정 정보가 늦게 들어와도 채움
     useEffect(() => {
@@ -137,6 +148,7 @@ export function Payment() {
 
     const submit = async (event: FormEvent) => {
         event.preventDefault();
+        if (submitting.current || !user) return;
         setError("");
         if (!buyerValid) return setError("주문자 정보를 정확히 입력해 주세요.");
         if (!address) return setError("배송지를 추가해 주세요.");
@@ -148,16 +160,19 @@ export function Payment() {
             if (card.password.length !== 2) return setError("비밀번호 앞 두 자리를 입력해 주세요.");
         }
         if (!agreed) return setError("구매 조건 확인 및 결제 진행에 동의해 주세요.");
+        submitting.current = true;
+        setSaving(true);
+        const id = attemptId.current ??= Date.now() * 1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 1000;
 
         // 로그인 상태면 이번에 입력한 카드 · 배송지 · 연락처를 계정에 반영
-        let last4 = cards.find((item) => item.id === cardId)?.last4;
-        if (user) {
+        let last4 = method === "card" ? cards.find((item) => item.id === cardId)?.last4 : undefined;
+        try {
             const changes: Parameters<typeof onUpdateProfile>[0] = {};
             if (enteringCard) {
                 const number = digits(card.number);
                 last4 = number.slice(-4);
                 const saved: PaymentCard = {
-                    id: "card-" + Date.now(),
+                    id: `card-${id}`,
                     brand: cardBrand(number),
                     last4,
                     issuer: card.issuer,
@@ -165,28 +180,34 @@ export function Payment() {
                     installment: card.installment,
                     isDefault: cards.length === 0,
                 };
-                changes.cards = [...cards, saved];
+                if (!cards.some((item) => item.id === saved.id)) changes.cards = [...cards, saved];
             }
             if (!user.phone && buyer.phone) changes.phone = buyer.phone; // 계정에 연락처가 없으면 채움
-            if (Object.keys(changes).length) {
-                setSaving(true);
-                try {
-                    await onUpdateProfile(changes);
-                } catch {
-                    setSaving(false);
-                    return setError("결제 정보를 저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
-                }
-            }
+            if (Object.keys(changes).length) await onUpdateProfile(changes);
+            await useProductStore.getState().saveOrder(user.uid, {
+                id,
+                test: true,
+                date: new Date().toISOString(),
+                items: selected.map(({ id: itemId, title, category, price: itemPrice, image, size, count, link }) => ({
+                    id: itemId, title, category, price: itemPrice, image, count, size: size ?? "",
+                    ...(link ? { link } : {}),
+                })),
+                price: total,
+                status: "테스트 주문 완료",
+                payment: { method, ...(last4 ? { last4 } : {}) },
+            });
+            navigate("/checkout/complete", { replace: true, state: { previewNumber: formatOrderNumber(id, true), orderId: id } });
+        } catch {
+            setError("주문을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        } finally {
+            submitting.current = false;
+            setSaving(false);
         }
-        navigate("/checkout/complete", {
-            replace: true,
-            state: { previewNumber: "TEST-" + Date.now(), method, last4 },
-        });
     };
 
     return <div className="design-page pay-page">
         <h1 className="pay-page__title">결제하기</h1>
-        <Link to="/info/service/faq">결제 도움말</Link>
+        <Link className="pay-page__help" to="/info/service/faq">결제 도움말</Link>
         <form className="pay" onSubmit={submit} noValidate>
             {/* 왼쪽: 한 박스 안에 구역을 선으로 나눔 */}
             <div className="pay__main pay-panel">
@@ -202,7 +223,9 @@ export function Payment() {
                                     <img src={item.image} alt="" />
                                 </Link>
                                 <div className="pay-item__info">
-                                    <h3>{item.title}</h3>
+                                    <h3 className="pay-item__title">
+                                        <Link to={item.link ?? `/products/${item.category}/${item.id}`}>{item.title}</Link>
+                                    </h3>
                                     {product?.summary && <p className="pay-item__summary">{product.summary}</p>}
                                     <strong className="pay-item__price">
                                         {won((item.price ?? 0) * item.count)}
@@ -222,7 +245,7 @@ export function Payment() {
                 <section className="pay-section">
                     <div className="pay-panel__head">
                         <h2 className="pay-panel__title">주문자 정보</h2>
-                        {buyerValid && <button type="button" className="pay-edit" onClick={() => setOrderOpen(true)}>수정</button>}
+                        <button type="button" className={`pay-edit${buyerValid ? "" : " pay-edit--mobile-only"}`} onClick={() => setOrderOpen(true)}>수정</button>
                     </div>
                     {/* 실명 · 연락처가 다 있으면 보기 · 없으면 입력 버튼만 크게 */}
                     {buyerValid ? <ul className="pay-rows">
@@ -270,11 +293,13 @@ export function Payment() {
                     <p className="pay-panel__desc">이 제품 구매시 함께 제공되는 제품(들)</p>
                     <ul className="pay-gifts">
                         {(showAllGifts ? gifts : gifts.slice(0, GIFTS_VISIBLE)).map((gift) => <li key={gift.title}>
-                            <span className="pay-gifts__image">{gift.image ? <img src={gift.image} alt="" /> : <span>사은품</span>}</span>
+                            <span className="pay-gifts__image" aria-hidden="true">
+                                {gift.image ? <img src={gift.image} alt="" /> : gift.kind !== "credit" && <span>사은품</span>}
+                            </span>
                             <div>
                                 <strong>{gift.title}</strong>
                                 <p>{gift.desc}</p>
-                                <b>{gift.price}</b>
+                                {gift.kind !== "credit" && <b>{gift.price}</b>}
                             </div>
                         </li>)}
                     </ul>
@@ -290,9 +315,9 @@ export function Payment() {
                     <h2 className="pay-panel__title">최종 결제금액</h2>
                     <ul className="pay-total">
                         <li><span>상품 가격</span><b>{won(price)}</b></li>
-                        <li><span>쿠폰 할인</span><b>-0 원</b></li>
-                        <li><span>포인트 사용</span><b>-0 원</b></li>
-                        <li><span>배송비</span><b>+{won(shipping)}</b></li>
+                        <li><span>쿠폰 할인</span><b>{won(0)}</b></li>
+                        <li><span>포인트 사용</span><b>{won(0)}</b></li>
+                        <li><span>배송비</span><b>{shipping > 0 ? "+" : ""}{won(shipping)}</b></li>
                     </ul>
                     <p className="pay-total__sum"><span>총 결제 금액</span><strong>{won(total)}</strong></p>
                 </section>

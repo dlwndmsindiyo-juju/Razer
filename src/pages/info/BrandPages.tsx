@@ -154,7 +154,7 @@ function YearTimeline() {
             <div>
                 <h2 className="design-about__heading design-about__heading--light">
                     <span className="design-display">{year}</span>년
-                    <br /><span className="design-display">Razer</span> 주요 성과
+                    <span className="text-line"><span className="design-display">Razer</span> 주요 성과</span>
                 </h2>
                 {milestone.paragraphs.length
                     ? <div className="design-display-text">{milestone.paragraphs.map((text) => <p key={text}>{text}</p>)}</div>

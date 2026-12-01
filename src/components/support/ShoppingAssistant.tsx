@@ -269,7 +269,7 @@ function AssistantPanel({ product }: { product?: Product }) {
                     <span>주문과 배송, 제품 사용에 관한 도움을 받을 수 있어요.</span>
                 </p>
                 <div className="shopping-assistant__intro">
-                    <p>안녕하세요, Razer입니다.<br />무엇을 도와드릴까요?</p>
+                    <p>안녕하세요, Razer입니다. <span className="text-line">무엇을 도와드릴까요?</span></p>
                     {!user && <div>
                         <p>로그인하면 내 주문을 확인할 수 있어요.</p>
                         <Link to="/login" state={{ from: location.pathname + location.search }}>로그인</Link>

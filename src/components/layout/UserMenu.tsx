@@ -88,8 +88,8 @@ export const UserMenu = () => {
 // 비회원: 환영 문구 · 로그인 · 회원가입 · 도움말 (모바일 내 계정과 같은 구성)
 export const GuestPanel = ({ from, onNavigate }: { from: string; onNavigate?: () => void }) => (
     <>
-        <p className="user-menu__welcome"><em>RAZER</em>에 오신 것을<br />환영합니다.</p>
-        <p className="user-menu__desc">로그인하고 주문과 등록 제품을<br />한곳에서 관리하세요.</p>
+        <p className="user-menu__welcome"><em>RAZER</em>에 오신 것을 <span className="text-line">환영합니다.</span></p>
+        <p className="user-menu__desc">로그인하고 주문과 등록 제품을 <span className="text-line">한곳에서 관리하세요.</span></p>
         <Link to="/login" state={{ from }} className="user-menu__btn user-menu__btn--primary" role="menuitem" onClick={onNavigate}>로그인</Link>
         <Link to="/signup" className="user-menu__btn" role="menuitem" onClick={onNavigate}>회원가입</Link>
         <Link to="/info/service/support" className="user-menu__item user-menu__item--logout" role="menuitem" onClick={onNavigate}>

@@ -95,6 +95,9 @@ export const ProductGallery = ({ images, alt, children }: { images: string[]; al
                         </li>
                     ))}
                 </ul> : <p className="pd-gallery__empty">등록된 상세 이미지가 없어요.</p>}
+                {images.length > 1 && <span className="pd-gallery__position" aria-label={`사진 ${index + 1} / ${images.length}`}>
+                    {String(index + 1).padStart(2, "0")} / {String(images.length).padStart(2, "0")}
+                </span>}
                 {children}
             </div>
         </div>

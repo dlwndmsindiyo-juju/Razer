@@ -73,8 +73,7 @@ export const ProductDetailContent = ({ product, title, images }: { product: Prod
                 <p>
                     {title}
                     {product.summary ? ` — ${product.summary}.` : ""}
-                    <br />
-                    {highlights.slice(0, 2).map((f) => `${f.label} ${f.value}`).join(" · ")}
+                    <span className="text-line">{highlights.slice(0, 2).map((f) => `${f.label} ${f.value}`).join(" · ")}</span>
                 </p>
             </section>
 
@@ -104,7 +103,7 @@ export const ProductDetailContent = ({ product, title, images }: { product: Prod
 
             {/* 보증 */}
             <section className="pd-content__warranty">
-                <span className="pd-content__warranty-badge">{detailCopy.warrantyBadge}</span>
+                <span className="pd-content__warranty-badge"><span className="pd-content__desktop-label">{detailCopy.warrantyBadge}</span><span className="pd-content__mobile-label">2Y</span></span>
                 <div>
                     <strong>{detailCopy.warrantyTitle}</strong>
                     <p>{detailCopy.warrantyText}</p>
@@ -114,7 +113,7 @@ export const ProductDetailContent = ({ product, title, images }: { product: Prod
             {/* TECH SPECS */}
             {features.length > 0 && (
                 <section className="pd-content__specs">
-                    <h3>TECH SPECS</h3>
+                    <h3><span className="pd-content__desktop-label">TECH SPECS</span><span className="pd-content__mobile-label">제품 사양</span></h3>
                     <div className="pd-content__spec-row">
                         <h4>At a glance</h4>
                         <ul>
@@ -130,7 +129,7 @@ export const ProductDetailContent = ({ product, title, images }: { product: Prod
                             ))}
                         </ul>
                     </div>
-                    <div className="pd-content__spec-row">
+                    <div className="pd-content__spec-row pd-content__spec-row--technical">
                         <h4>Tech Specs</h4>
                         <ul className="pd-content__spec-list">
                             {features.map((f) => (

@@ -15,6 +15,7 @@ export function OrderComplete() {
             {orderNumber ? <>
                 <p>주문하신 상품의 주문 번호는 <strong>{orderNumber}</strong>입니다.</p>
                 <small>테스트 주문이며 실제 결제는 진행되지 않았습니다.</small>
+                <Link to={typeof state?.orderId === "number" ? `/mypage?tab=orders&order=${state.orderId}` : "/mypage?tab=orders"}>주문 내역 보기</Link>
             </> : <Link className="btn btn--primary" to="/cart">장바구니로 돌아가기</Link>}
         </section>
         <section className="design-stack design-order-confirmation__recommendations">
