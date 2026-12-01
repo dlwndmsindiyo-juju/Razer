@@ -6,9 +6,14 @@ import { SearchOverlay } from "./SearchOverlay";
 import { UserMenu } from "./UserMenu";
 import { MobileMenu } from "./MobileMenu";
 import { promoBarShortText, promoBarText } from "../../data/navData";
+import { useCartStore } from "../../store/useCartStore";
+import { useAuthStore } from "../../store/useAuthStore";
 
 export const Header = () => {
     const { pathname, key } = useLocation();
+    const signedIn = useAuthStore((state) => Boolean(state.user));
+    const cartCount = useCartStore((state) => state.items.reduce((total, item) => total + item.count, 0));
+    const hasCartCount = signedIn && cartCount > 0;
     const [overlay, setOverlay] = useState<{ location: string; id: string }>();
     const openId = overlay?.location === key ? overlay.id : undefined;
     const openGroup = gnbMenus.find(({ slug }) => slug === openId);
@@ -82,8 +87,10 @@ export const Header = () => {
                         >
                             <img src="/icons/search.svg" alt="" />
                         </button>
-                        <Link to="/cart" className="header__icon" aria-label="장바구니">
+                        <Link to="/cart" className="header__icon header__icon--cart"
+                            aria-label={hasCartCount ? `장바구니 ${cartCount}개` : "장바구니"}>
                             <img src="/icons/cart.svg" alt="" />
+                            {hasCartCount && <span className="header__cart-count" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>}
                         </Link>
                         <UserMenu />
                     </div>

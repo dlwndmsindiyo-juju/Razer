@@ -19,10 +19,12 @@ export interface DetailGift {
     price: string;
     desc: string;
     image?: string;
+    kind?: "credit";
 }
 
 export const detailGifts: DetailGift[] = [
     {
+        kind: "credit",
         title: "46,000원 반환 크레딧",
         price: "46,000원",
         desc: "교환 세부 정보는 주문이 완료된 후 이메일로 전송됩니다.",

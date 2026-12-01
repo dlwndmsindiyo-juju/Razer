@@ -680,8 +680,7 @@ const AddressPayment = ({ user }: { user: AppUser }) => {
                         </p>
                         <p className="mypage__sub">
                             {publicAddress(address.address)}
-                            <span className="account__address-note">
-                                <br />
+                            <span className="account__address-note text-line">
                                 상세 주소는 주문 시 다시 확인할 수 있습니다.
                             </span>
                         </p>

@@ -15,15 +15,18 @@ const priceDiff = (price?: number | null, base?: number | null) => {
 };
 
 // 색상 / 디자인(동그라미) · 모델 등(버튼) 옵션 선택 → 같은 모델의 다른 상품 페이지로 이동
-export const ProductOptions = ({ product }: { product: Product }) => {
-    const navigate = useNavigate();
-    const groups = getOptionGroups(product).map((group) =>
+export const getVisibleProductOptions = (product: Product) =>
+    getOptionGroups(product).map((group) =>
         group.label === layoutLabel && group.values.some((value) => standardLayouts.includes(value))
             ? { ...group, values: [...new Set([...group.values, ...standardLayouts])] }
             : group,
     ).filter(
         (group) => !hiddenOptionLabels.includes(group.label) && group.values.length > 1,
     );
+
+export const ProductOptions = ({ product }: { product: Product }) => {
+    const navigate = useNavigate();
+    const groups = getVisibleProductOptions(product);
     const selected = Object.fromEntries((product.selectedOptions ?? []).map((o) => [o.label, o.value]));
 
     return (

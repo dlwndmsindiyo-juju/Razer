@@ -88,6 +88,7 @@ const orderDetailPath = (id: number) => `/mypage?tab=orders&order=${id}`;
 // 상태별 버튼: 배송 중 → 배송 조회 팝업 · 배송 완료 → 반품 신청 팝업 · 취소/반품 → 주문 상세
 const OrderAction = ({ order }: { order: Order }) => {
     const open = useContext(ModalContext);
+    if (order.test) return null;
     const label = orderActionLabel(order.status);
     if (isCancelStatus(order.status)) {
         return (
@@ -113,7 +114,7 @@ const OrderCard = ({ order }: { order: Order }) => {
         <div className="order-card">
             <header className="order-card__head">
                 <strong className="order-card__date">{formatOrderDate(order.date)}</strong>
-                <span className="order-card__number">주문번호 {formatOrderNumber(order.id)}</span>
+                <span className="order-card__number">주문번호 {formatOrderNumber(order.id, order.test)}</span>
                 <Link to={orderDetailPath(order.id)} className="order-card__detail">
                     주문 상세
                     <span className="mypage__chevron">
@@ -262,7 +263,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
             <p className="mypage__meta">
                 <span className="mypage__meta-date">{formatOrderDate(order.date)}</span>
                 <span className="mypage__meta-sep"> · </span>
-                <span>주문번호 {formatOrderNumber(order.id)}</span>
+                <span>주문번호 {formatOrderNumber(order.id, order.test)}</span>
             </p>
 
             <div className="mypage__panels">
@@ -287,7 +288,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                     </ul>
                 </Panel>
 
-                <Panel title="배송 정보">
+                {!order.test && <Panel title="배송 정보">
                     <p className={`mypage__status-line ${isCancelStatus(order.status) ? "is-cancel" : ""}`}>{statusLine}</p>
                     <p className="mypage__sub">
                         {done ? (
@@ -295,8 +296,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                         ) : (
                             <>
                                 배송 예정일 · {order.expectedAt ? formatOrderDate(order.expectedAt) : "확인 중"}
-                                <br />
-                                택배사 · {order.trackingNumber ? `송장번호 ${order.trackingNumber}` : "송장번호 업데이트 대기"}
+                                <span className="text-line">택배사 · {order.trackingNumber ? `송장번호 ${order.trackingNumber}` : "송장번호 업데이트 대기"}</span>
                             </>
                         )}
                     </p>
@@ -305,18 +305,17 @@ const OrderDetail = ({ order }: { order: Order }) => {
                             배송 조회
                         </button>
                     )}
-                </Panel>
+                </Panel>}
 
                 <Panel title="결제·수령 정보">
                     <p className="mypage__pay">
-                        결제금액 {order.price.toLocaleString("ko-KR")}원 · {formatPayment(order.payment)}
+                        {order.test ? "테스트 주문 금액" : "결제금액"} {order.price.toLocaleString("ko-KR")}원 · {formatPayment(order.payment)}
                     </p>
                     <p className="mypage__sub">
-                        {receiver ? (
+                        {order.test ? "테스트 주문입니다." : receiver ? (
                             <>
                                 {receiver.name} · {maskPhone(receiver.phone)}
-                                <br />
-                                {maskAddress(receiver.address)}
+                                <span className="text-line">{maskAddress(receiver.address)}</span>
                             </>
                         ) : (
                             "수령 정보 확인 중"
@@ -326,7 +325,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
             </div>
 
             <div className="mypage__actions">
-                {!isCancelStatus(order.status) && (
+                {!order.test && !isCancelStatus(order.status) && (
                     <Link to={supportPath} className="mypage__line-btn">
                         취소 가능 여부 문의
                     </Link>
