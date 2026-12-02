@@ -77,7 +77,7 @@ export const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => vo
                             <ul className="mobile-menu__links">
                                 {column.links.map((link) => (
                                     <li key={link.to}>
-                                        <Link to={link.to} onClick={onClose} className={pathname === link.to.split("?")[0] ? "is-current" : undefined}>
+                                        <Link to={link.to} state={{ breadcrumbRoot: menu.slug }} onClick={onClose} className={pathname === link.to.split("?")[0] ? "is-current" : undefined}>
                                             <img src={link.icon} alt="" />
                                             <span>{link.label}</span>
                                             <img src="/icons/ui/chevron-right.svg" alt="" className="mobile-menu__arrow" />

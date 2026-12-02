@@ -101,7 +101,7 @@ export const Login = () => {
                     />
 
                     <div className="auth__links">
-                        <Link to="/signup" state={location.state}>Razer ID 만들기</Link>
+                        <Link to="/signup" state={location.state}>회원가입</Link>
                         <span aria-hidden="true">|</span>
                         <Link to="/password-reset" state={{ email }}>비밀번호 찾기</Link>
                     </div>
@@ -130,7 +130,7 @@ export const Login = () => {
                                 state={{ ...(location.state as object | null), email: noAccountEmail }}
                                 className="auth-modal__btn auth-modal__btn--primary"
                             >
-                                Razer ID 만들기
+                                회원가입
                             </Link>
                         </>
                     }

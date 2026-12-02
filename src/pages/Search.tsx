@@ -13,6 +13,7 @@ import {
     type SortId,
 } from "../data/searchData";
 import { HomeProductList } from "../components/home/HomeProductList";
+import { ProductCategoryLinks } from "../components/product/ProductCategoryLinks";
 import { FilterPanel } from "../components/search/FilterPanel";
 import { SortDropdown } from "../components/search/SortDropdown";
 import { Breadcrumb } from "../components/common/Breadcrumb";
@@ -27,9 +28,14 @@ export const CatalogPage = () => {
     return <Search key={catalogSlug} title={scope.title} products={scope.products} />;
 };
 
-export const Search = ({ title, products = productData }: { title?: string; products?: Product[] }) => {
+export const Search = ({ title, products = productData, catalogOverview = false }: {
+    title?: string;
+    products?: Product[];
+    catalogOverview?: boolean;
+}) => {
     const [searchParams, setSearchParams] = useSearchParams();
     const keyword = searchParams.get("q") ?? "";
+    const pageTitle = title ?? (keyword ? null : "전체");
     const changeKeyword = (value: string) => {
         setPage(1);
         setSearchParams(value ? { q: value } : {}, { replace: true });
@@ -58,6 +64,7 @@ export const Search = ({ title, products = productData }: { title?: string; prod
 
     const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
     const currentPage = Math.min(page, pageCount);
+    const visibleProducts = results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE);
     // 번호는 5개씩 (지금 페이지가 가운데 · 처음 · 끝에서는 붙여서)
     const firstNumber = Math.max(1, Math.min(currentPage - 2, pageCount - 4));
     const pageNumbers = Array.from({ length: Math.min(5, pageCount) }, (_, i) => firstNumber + i);
@@ -94,7 +101,7 @@ export const Search = ({ title, products = productData }: { title?: string; prod
 
     return (
         <div className="search-page">
-            {title && <h1 className="search-page__title">{title}</h1>}
+            {pageTitle && <h1 className={catalogOverview ? "search-page__title search-page__title--compact" : "search-page__title"}>{pageTitle}</h1>}
             {/* 검색창 */}
             <form className="search-page__bar" role="search" onSubmit={(e) => e.preventDefault()}>
                 <input
@@ -123,6 +130,8 @@ export const Search = ({ title, products = productData }: { title?: string; prod
 
             {/* 검색 결과 */}
             <section className="home-section search-page__results" ref={resultsRef}>
+                {(title || !keyword) && <ProductCategoryLinks allSelected={catalogOverview || !title} />}
+                {catalogOverview && <h2 className="search-page__catalog-title">전체 상품</h2>}
                 <div className="search-page__toolbar">
                     <button ref={filterButton} type="button" className="search-page__filter-btn" aria-haspopup="dialog" aria-expanded={isFilterOpen} onClick={() => setIsFilterOpen(true)}>
                         <img src="/icons/filter.svg" alt="" />
@@ -133,7 +142,7 @@ export const Search = ({ title, products = productData }: { title?: string; prod
                 </div>
 
                 {results.length > 0 ? (
-                    <HomeProductList products={results.slice((currentPage - 1) * PAGE_SIZE, currentPage * PAGE_SIZE).map(toCardProduct)} />
+                    <HomeProductList products={visibleProducts.map(toCardProduct)} />
                 ) : (
                     <p className="home-section__empty">조건에 맞는 상품이 없어요.</p>
                 )}
@@ -160,7 +169,7 @@ export const Search = ({ title, products = productData }: { title?: string; prod
             )}
 
             {/* 추천상품 */}
-            {!title && <section className="home-section search-page__recommend">
+            {!title && keyword && <section className="home-section search-page__recommend">
                 <div className="home-section__header">
                     <h2 className="home-section__title">추천상품</h2>
                 </div>

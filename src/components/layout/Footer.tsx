@@ -31,7 +31,7 @@ export const Footer = () => {
                                         <ul className="footer__submenu">
                                             {group.pages.map((page) => (
                                                 <li key={page.slug}>
-                                                    <Link to={getFooterPath(group.slug, page.slug)}>{page.label}</Link>
+                                                    <Link to={getFooterPath(group.slug, page.slug)} state={{ breadcrumbRoot: group.slug }}>{page.label}</Link>
                                                 </li>
                                             ))}
                                         </ul>
@@ -49,7 +49,7 @@ export const Footer = () => {
                     <ul className="footer__links">
                         {footerCompany.pages.map((page) => (
                             <li key={page.slug}>
-                                <Link to={getFooterPath(footerCompany.slug, page.slug)}>{page.label}</Link>
+                                <Link to={getFooterPath(footerCompany.slug, page.slug)} state={{ breadcrumbRoot: footerCompany.slug }}>{page.label}</Link>
                             </li>
                         ))}
                     </ul>

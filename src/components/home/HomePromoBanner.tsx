@@ -1,29 +1,36 @@
-import { homeImages } from "../../data/homeData";
+import { useEffect, useRef, useState } from "react";
+import type { Swiper as SwiperInstance } from "swiper";
+import { Swiper, SwiperSlide } from "swiper/react";
+import "swiper/css";
 
-// 풀폭 홍보배너 (1920 x 476)
-// 영상 → 이미지 → 텍스트 순으로 표시
-export const HomePromoBanner = () => {
-    const { promoVideo, promoBanner } = homeImages;
+const banners = [
+    { title: "EVA 컬렉션", src: "/videos/EVA-banner.mp4" },
+    { title: "마우스", src: "/videos/mouse-banner.mp4" },
+];
 
-    return (
-        <section
-            className="home-promo"
-            aria-label="홍보배너"
-            style={!promoVideo && promoBanner ? { backgroundImage: `url(${promoBanner})` } : undefined}
-        >
-            {promoVideo ? (
-                <video
-                    className="home-promo__video"
-                    src={promoVideo}
-                    poster={promoBanner}
-                    autoPlay
-                    muted
-                    loop
-                    playsInline
-                />
-            ) : (
-                !promoBanner && <span className="home-promo__no-image">Promotion Banner</span>
-            )}
-        </section>
-    );
-};
+export function HomePromoBanner() {
+    const swiper = useRef<SwiperInstance>(null);
+    const videos = useRef<(HTMLVideoElement | null)[]>([]);
+    const [active, setActive] = useState(0);
+
+    useEffect(() => {
+        videos.current.forEach((video, index) => {
+            if (index === active) void video?.play().catch(() => {});
+            else video?.pause();
+        });
+    }, [active]);
+
+    return <section className="home-promo" aria-label="프로모션 배너">
+        <Swiper className="home-promo__slides" grabCursor onSwiper={(instance) => { swiper.current = instance; }}
+            onSlideChange={({ activeIndex }) => setActive(activeIndex)}>
+            {banners.map(({ title, src }, index) => <SwiperSlide key={src} aria-hidden={active !== index}>
+                <video className="home-promo__video" ref={(element) => { videos.current[index] = element; }}
+                    aria-label={`${title} 프로모션 영상`} src={src} muted loop playsInline preload="metadata" />
+            </SwiperSlide>)}
+        </Swiper>
+        <div className="home-promo__pagination" role="group" aria-label="프로모션 배너 선택">
+            {banners.map(({ title, src }, index) => <button key={src} type="button" aria-label={`${title} 배너 보기`}
+                aria-pressed={active === index} onClick={() => swiper.current?.slideTo(index)} />)}
+        </div>
+    </section>;
+}
