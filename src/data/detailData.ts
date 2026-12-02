@@ -22,15 +22,6 @@ export interface DetailGift {
     kind?: "credit";
 }
 
-export const detailGifts: DetailGift[] = [
-    {
-        kind: "credit",
-        title: "46,000원 반환 크레딧",
-        price: "46,000원",
-        desc: "교환 세부 정보는 주문이 완료된 후 이메일로 전송됩니다.",
-    },
-];
-
 // 이미지 위 버튼 (키보드만)
 export const keyboardActions = {
     soundLabel: "타건음 들어보기",

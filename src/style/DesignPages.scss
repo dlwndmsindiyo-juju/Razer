@@ -2181,12 +2181,22 @@ a.design-support:hover {
         font-weight: 700;
     }
 
+    &__signup-description {
+        @include v.body-16-r;
+        margin-top: 0.75rem;
+        text-align: center;
+
+        @media (max-width: 699px) {
+            @include v.body-14-r;
+        }
+    }
+
     &__coupons {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 1.5rem;
-        max-width: 69.5rem;
-        margin: 4.75rem auto;
+        max-width: 35rem;
+        margin: 3rem auto;
 
         img {
             display: block;
@@ -2201,9 +2211,14 @@ a.design-support:hover {
         gap: 1.25rem;
         width: min(100%, 25.375rem);
         min-height: 6rem;
-        padding: 2rem clamp(0rem, calc((100% - 13.375rem) / 2), 6rem);
+        padding: 1.625rem clamp(0rem, calc((100% - 15.375rem) / 2), 5rem);
 
-        img { width: 1rem; filter: brightness(0); }
+        img {
+            flex: none;
+            width: 1.375em;
+            height: 1.375em;
+            filter: brightness(0);
+        }
     }
 
     &__table-scroll {
@@ -4688,9 +4703,11 @@ a.design-support:hover {
 
 .product-card__name,
 .design-recommendation__copy h3,
+.collection-product h3,
 .mypage__best-name {
     display: block;
     min-width: 0;
+    max-inline-size: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;

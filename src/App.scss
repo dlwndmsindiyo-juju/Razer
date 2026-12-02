@@ -9,6 +9,67 @@ main {
     background-color: $body-bg;
 }
 
+.mypage__grade {
+    @include label-12-sb;
+    display: inline-flex;
+    align-items: center;
+    vertical-align: middle;
+    gap: 0.375rem;
+    padding: 0.375rem 0.625rem;
+    border-radius: $radius-pill;
+    background: $neutral-color-700;
+    color: $neutral-color-white;
+
+    img { width: 1rem; height: 1rem; }
+}
+
+.mypage-coupons {
+    display: grid;
+    gap: 1rem;
+}
+
+.member-coupon {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.25rem;
+    padding: 1rem;
+    border-radius: $radius-sm;
+    background: $neutral-color-700;
+
+    img { width: min(100%, 12.8125rem); height: auto; }
+    h2 { @include heading-20-sb; }
+    p { margin-top: 0.25rem; }
+}
+
+.pay-section .member-coupon + .member-coupon {
+    margin-top: 0.75rem;
+}
+
+.membership-notice {
+    position: fixed;
+    z-index: 400;
+    inset-inline-start: 50%;
+    bottom: 1.5rem;
+    width: min(calc(100% - 2rem), 38rem);
+    transform: translateX(-50%);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1rem 2.75rem 1rem 1rem;
+    border: 0.0625rem solid $neutral-color-500;
+    border-radius: $radius-sm;
+    background: $neutral-color-panel;
+
+    &__close {
+        position: absolute;
+        inset: 1rem 1rem auto auto;
+        width: 1rem;
+        height: 1rem;
+    }
+}
+
 .text-line {
     display: block;
 }

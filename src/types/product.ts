@@ -91,6 +91,8 @@ export interface Order {
     date: string;
     items: CartItem[];
     price: number;
+    welcomeCouponDiscount?: number;
+    firstOrderShippingDiscount?: number;
     status: string; // "배송 중" · "배송 완료" · "취소" · "반품"
     // ↓ 주문 상세에 보이는 값 (없으면 "확인 중" 으로 표시)
     deliveredAt?: string; // 배송 완료일

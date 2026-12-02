@@ -4,6 +4,7 @@ export const mypageTabs = [
     { key: "home", label: "마이페이지" },
     { key: "orders", label: "주문 내역" },
     { key: "warranty", label: "등록 제품·보증" },
+    { key: "coupons", label: "쿠폰함" },
     { key: "account", label: "계정 관리" },
 ] as const;
 export type MypageTab = (typeof mypageTabs)[number]["key"];

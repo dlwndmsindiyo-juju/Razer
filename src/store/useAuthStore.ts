@@ -17,13 +17,29 @@ import {
     deleteUser,
 } from "firebase/auth";
 import { auth, db, googleProvider, twitchProvider } from "../firebase/firebase";
-import { deleteDoc, doc, getDoc, setDoc } from "firebase/firestore";
+import { deleteDoc, doc, getDoc, runTransaction, setDoc } from "firebase/firestore";
 // 로그인하면 계정의 찜·주문 조회, 로그아웃하면 목록 초기화
 import { useProductStore } from "./useProductStore";
 import { useCartStore } from "./useCartStore";
 
 // 회원가입 중인 정보 (initAuth가 기본 프로필로 덮어쓰지 않도록 공유)
 let pendingSignup: Partial<AppUser> | null = null;
+
+function ensureMemberProfile(profile: AppUser, updateExisting = false) {
+    const ref = doc(db, "users", profile.uid);
+    return runTransaction(db, async (transaction) => {
+        const snapshot = await transaction.get(ref);
+        if (!snapshot.exists()) {
+            const newProfile: AppUser = { ...profile, membershipGrade: "welcome", welcomeCouponIssuedAt: new Date().toISOString() };
+            transaction.set(ref, newProfile);
+            return { profile: newProfile, issued: true };
+        }
+        const saved = snapshot.data() as AppUser;
+        if (!updateExisting) return { profile: saved, issued: false };
+        transaction.set(ref, profile, { merge: true });
+        return { profile: { ...saved, ...profile }, issued: false };
+    });
+}
 
 // 가입되지 않은 이메일인지
 export const isNoAccountError = (error: unknown) =>
@@ -107,6 +123,8 @@ const runLogin = async (login: () => Promise<unknown>): Promise<boolean> => {
 export const useAuthStore = create<AuthState>((set, get) => ({
     user: null,
     authReady: false,
+    welcomeCouponNoticeUid: null,
+    dismissWelcomeCouponNotice: () => set({ welcomeCouponNoticeUid: null }),
 
     // 앱 시작 시 한 번 등록. 모든 로그인 방식의 프로필 처리를 여기서 담당
     initAuth: () =>
@@ -118,7 +136,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             }
             try {
                 if (!firebaseUser) {
-                    set({ user: null });
+                    set({ user: null, welcomeCouponNoticeUid: null });
                     useProductStore.getState().clearUserData();
                     return;
                 }
@@ -127,9 +145,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 const snapshot = await getDoc(userRef);
 
                 // 기존 프로필을 사용하고, 처음 로그인한 사용자만 문서 생성
-                const profile: AppUser = snapshot.exists()
-                    ? (snapshot.data() as AppUser)
-                    : {
+                const { profile, issued } = snapshot.exists()
+                    ? { profile: snapshot.data() as AppUser, issued: false }
+                    : await ensureMemberProfile({
                         uid: firebaseUser.uid,
                         email: firebaseUser.email,
                         name: firebaseUser.displayName,
@@ -138,18 +156,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                         profile: "",
                         // 방금 이메일로 가입한 계정이면 가입 정보 사용
                         ...(pendingSignup?.email === firebaseUser.email ? pendingSignup : {}),
-                    };
-
-                if (auth.currentUser?.uid !== firebaseUser.uid) return;
-
-                if (!snapshot.exists()) {
-                    await setDoc(userRef, profile, { merge: true });
-                }
+                    });
 
                 if (auth.currentUser?.uid !== firebaseUser.uid) return;
 
                 useCartStore.getState().setAccount(firebaseUser.uid);
-                set({ user: profile });
+                set({ user: profile, ...(issued ? { welcomeCouponNoticeUid: firebaseUser.uid } : {}) });
                 // 기존 회원·간편로그인 회원도 로그인할 때 가입 이메일 목록에 등록
                 registerEmail(firebaseUser.email);
                 await useProductStore.getState().loadUserData(firebaseUser.uid);
@@ -179,9 +191,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             };
 
             // initAuth가 먼저 만든 기본 문서가 있어도 가입 정보로 덮어씀
-            await setDoc(doc(db, "users", firebaseUser.uid), profile, { merge: true });
+            const { profile: savedProfile, issued } = await ensureMemberProfile(profile, true);
             await registerEmail(firebaseUser.email);
-            set({ user: profile });
+            if (auth.currentUser?.uid === firebaseUser.uid) {
+                set({ user: savedProfile, ...(issued ? { welcomeCouponNoticeUid: firebaseUser.uid } : {}) });
+            }
         } finally {
             pendingSignup = null;
         }

@@ -3,7 +3,7 @@ import { withoutPersonImages } from "../../data/personImages";
 import { canUseProductDetailImage } from "../../data/productDetailImages";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import { getBadgeLabel, getProductById, getSeriesTitle, isInCollection, productData } from "../../data/productData";
-import { detailGifts, keyboardActions } from "../../data/detailData";
+import { keyboardActions } from "../../data/detailData";
 import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview";
 import { getKeyboardSoundSrc } from "../../data/keyboardSound";
 import { getCustomConfig, getCustomPath } from "../../data/customData";
@@ -16,7 +16,6 @@ import { ImageOrText } from "../../components/common/ImageOrText";
 import { ProductGallery } from "../../components/product/detail/ProductGallery";
 import { ProductOptions } from "../../components/product/detail/ProductOptions";
 import { ProductPurchaseDialog } from "../../components/product/detail/ProductPurchaseDialog";
-import { GiftList } from "../../components/product/detail/RecommendedProducts";
 import { ProductRail } from "../info/PageLayout";
 import { ProductDetailContent } from "../../components/product/detail/ProductDetailContent";
 
@@ -213,7 +212,6 @@ const ProductDetails = ({ product }: { product: Product }) => {
                     <ProductOptions product={product} />
 
                     <div className="product-detail__bottom">
-                        <GiftList gifts={detailGifts} />
                         <div className="product-detail__purchase-panel">
                             <div className="product-detail__buy">
                                 <div className="pd-qty" aria-label="수량">

@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect } from "react";
-import { Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
+import { couponBoxPath } from "./data/membershipData";
 import { Header } from "./components/layout/Header";
 import { Footer } from "./components/layout/Footer";
 import { TopButton } from "./components/common/TopButton";
@@ -48,6 +49,8 @@ function MemberCheckout() {
 function App() {
   useDragScroll(); // 가로 목록 마우스 드래그
   const initAuth = useAuthStore((state) => state.initAuth);
+  const showCouponNotice = useAuthStore((state) => Boolean(state.user && state.user.uid === state.welcomeCouponNoticeUid));
+  const dismissCouponNotice = useAuthStore((state) => state.dismissWelcomeCouponNotice);
 
   useEffect(() => {
     // 첫 방문과 새로고침 시 Firebase 로그인 상태 확인
@@ -119,6 +122,13 @@ function App() {
       </main>
 
       <Footer />
+      {showCouponNotice && <aside className="membership-notice" aria-label="쿠폰 발급 안내">
+        <p role="status">적립금 쿠폰이 발급되었습니다. 쿠폰함을 확인해주세요.</p>
+        <Link to={couponBoxPath} className="btn btn--primary" onClick={dismissCouponNotice}>쿠폰함 바로가기</Link>
+        <button type="button" className="membership-notice__close" aria-label="안내 닫기" onClick={dismissCouponNotice}>
+          <img src="/icons/ui/close.svg" alt="" />
+        </button>
+      </aside>}
       <div className="floating-actions">
         <ShoppingAssistant />
         <TopButton />

@@ -4,6 +4,7 @@ import { collabs, getCollabPath } from "../../data/collabData";
 import { buyingGuideImages, exclusiveImages, membershipImages } from "../../data/pageImages";
 import { getProductsByCollection, productData } from "../../data/productData";
 import { popularKeywords } from "../../data/searchData";
+import { firstOrderShippingCoupon, welcomeCoupon } from "../../data/membershipData";
 import type { ProductCategory } from "../../types/product";
 import { CatalogCard, PageHeading, PageHero, ProductRail } from "./PageLayout";
 import { Search } from "../Search";
@@ -109,7 +110,7 @@ const membershipTiers = [
     { name: "WELCOME", color: "welcome", criteria: "가입 즉시", discount: "", limit: "" },
     { name: "SILVER", color: "silver", mark: "S", criteria: "200,000원 미만", discount: "5% 할인쿠폰 2장", limit: "10,000원" },
     { name: "GOLD", color: "gold", mark: "G", criteria: "600,000원 미만", discount: "10% 할인쿠폰 2장", limit: "20,000원" },
-    { name: "VIP", color: "vip", mark: "V", criteria: "1,000,000원 이상", discount: "15% 할인쿠폰 2장", limit: "50,000원" },
+    { name: "VIP", color: "vip", mark: "V", criteria: "1,000,000원 미만", discount: "15% 할인쿠폰 2장", limit: "50,000원" },
 ];
 
 const membershipNotices = [
@@ -145,9 +146,13 @@ export function MembershipPage() {
             <section className="membership-tiers__section">
                 <span className="membership-tiers__label">BENEFIT 1</span>
                 <h2>회원가입 혜택</h2>
+                <p className="membership-tiers__signup-description">
+                    <span className="text-line">회원가입 시 적립금 5,000원과 무료배송 쿠폰이 발급됩니다.</span>
+                    <span className="text-line">회원가입 후 쿠폰함을 확인해보세요.</span>
+                </p>
                 <ul className="membership-tiers__coupons">
-                    <li><img src={membershipImages.signupCredit} alt="적립금 5,000원 할인" width={544} height={243} /></li>
-                    <li><img src={membershipImages.firstOrderShipping} alt="첫 구매 시 무료배송" width={544} height={243} /></li>
+                    <li><img src={welcomeCoupon.image} alt="웰컴 쿠폰 5,000원" width={205} height={122} /></li>
+                    <li><img src={firstOrderShippingCoupon.image} alt="첫 구매 무료배송 쿠폰" width={205} height={122} /></li>
                 </ul>
                 <Link className="btn btn--primary membership-tiers__signup" to="/signup">
                     회원가입 하러가기 <img src="/icons/ui/chevron-right.svg" alt="" />

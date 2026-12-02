@@ -25,6 +25,12 @@ export const useProductStore = create<ProductState>((set) => ({
             const data = snapshot.data();
             const existing: Order[] = data?.orderList ?? data?.OrderList ?? [];
             if (existing.some(({ id }) => id === order.id)) return existing;
+            if (order.welcomeCouponDiscount && (!data?.welcomeCouponIssuedAt || existing.some(({ welcomeCouponDiscount }) => welcomeCouponDiscount))) {
+                throw new Error("welcome-coupon-unavailable");
+            }
+            if (order.firstOrderShippingDiscount && (!data?.welcomeCouponIssuedAt || existing.length > 0)) {
+                throw new Error("shipping-coupon-unavailable");
+            }
             const next = [order, ...existing];
             transaction.set(userRef, { orderList: next }, { merge: true });
             return next;

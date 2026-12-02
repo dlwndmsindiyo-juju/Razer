@@ -1,4 +1,5 @@
 import type { RegisteredProduct } from "./product";
+import type { MembershipGrade } from "../data/membershipData";
 // 사용자와 관련된 타입
 export interface AppUser {
     uid: string;
@@ -7,6 +8,8 @@ export interface AppUser {
     email: string | null;
     phone: string | null;
     profile: string;
+    membershipGrade?: MembershipGrade;
+    welcomeCouponIssuedAt?: string;
     birth?: string; // 생년월일 (YYYY/MM/DD)
     location?: string; // 위치(국가)
     // ↓ 마이페이지 · 계정 관리 (Firestore users/{uid} 문서에 같이 저장)
@@ -63,6 +66,8 @@ export interface SignupForm {
 export interface AuthState {
     user: AppUser | null;
     authReady: boolean;
+    welcomeCouponNoticeUid: string | null;
+    dismissWelcomeCouponNotice: () => void;
     initAuth: () => () => void;
     // 이메일 회원가입·로그인 (실패 시 에러를 던짐 → 화면에서 문구 표시)
     onMember: (form: SignupForm) => Promise<void>;
