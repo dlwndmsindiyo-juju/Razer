@@ -2748,6 +2748,41 @@ $phone: 699px;
             &__box strong {
                 font-size: calc(1.125rem * var(--menu-scale));
             }
+
+            &__sheet {
+                inset-inline: 0;
+                width: min(calc(100% - 3rem), 42rem);
+                min-height: min(31rem, calc(100% - 4rem));
+                margin-inline: auto;
+                padding: 1rem 1rem 1.75rem;
+
+                .user-menu__head strong,
+                .user-menu__btn,
+                .user-menu__who strong {
+                    @include v.heading-20-sb;
+                }
+
+                .user-menu__welcome {
+                    @include v.heading-32-sb;
+                }
+
+                .user-menu__desc,
+                .user-menu__item,
+                .user-menu__profile-link {
+                    @include v.body-16-r;
+                    font-size: 1.125rem;
+                    line-height: 1.5;
+                }
+
+                .user-menu__btn {
+                    height: 4rem;
+                    margin-top: 0.75rem;
+                }
+
+                .user-menu__item {
+                    min-height: 3.75rem;
+                }
+            }
         }
 
         body .header {
