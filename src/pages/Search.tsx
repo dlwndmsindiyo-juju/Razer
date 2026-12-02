@@ -101,7 +101,7 @@ export const Search = ({ title, products = productData, catalogOverview = false 
 
     return (
         <div className="search-page">
-            {pageTitle && <h1 className={catalogOverview ? "search-page__title search-page__title--compact" : "search-page__title"}>{pageTitle}</h1>}
+            {pageTitle && <h1 className="search-page__title">{pageTitle}</h1>}
             {/* 검색창 */}
             <form className="search-page__bar" role="search" onSubmit={(e) => e.preventDefault()}>
                 <input
@@ -131,7 +131,6 @@ export const Search = ({ title, products = productData, catalogOverview = false 
             {/* 검색 결과 */}
             <section className="home-section search-page__results" ref={resultsRef}>
                 {(title || !keyword) && <ProductCategoryLinks allSelected={catalogOverview || !title} />}
-                {catalogOverview && <h2 className="search-page__catalog-title">전체 상품</h2>}
                 <div className="search-page__toolbar">
                     <button ref={filterButton} type="button" className="search-page__filter-btn" aria-haspopup="dialog" aria-expanded={isFilterOpen} onClick={() => setIsFilterOpen(true)}>
                         <img src="/icons/filter.svg" alt="" />

@@ -2066,15 +2066,6 @@ main {
     font-size: clamp(2rem, 5vw, 3.25rem);
 }
 
-.search-page__title.search-page__title--compact {
-    @include heading-24-b;
-}
-
-.search-page__catalog-title {
-    @include heading-20-sb;
-    margin-bottom: 1rem;
-}
-
 .search-page__count {
     align-self: center;
     margin-left: auto;
