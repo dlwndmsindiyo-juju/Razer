@@ -3,7 +3,7 @@ import { Link, matchPath, useLocation } from "react-router-dom";
 import { getProductById, getProductsByCategory } from "../../data/productData";
 import { useAuthStore } from "../../store/useAuthStore";
 import type { Product } from "../../types/product";
-import "./ShoppingAssistant.scss";
+import "../../style/ShoppingAssistant.scss";
 
 const supportPath = "/info/service/support";
 const faqPath = "/info/service/faq";

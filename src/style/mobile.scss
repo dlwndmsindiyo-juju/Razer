@@ -6,49 +6,58 @@ $tablet: 1399px;
 $phone: 699px;
 
 @mixin product-customize {
-    .product-customize-unavailable {
-        display: grid;
-        justify-items: center;
-        align-content: start;
-        min-height: 100svh;
-        padding: clamp(5rem, 26svh, 13.75rem) 1rem 3rem;
-        background: v.$body-bg;
-        color: v.$neutral-color-white;
-        text-align: center;
 
-        p {
-            @include v.body-16-r;
-            font-weight: v.$font-weight-bold;
+    // 커스터마이징 · 모바일 미지원 안내 (PC 전용) · 헤더 푸터는 그대로
+    @media (max-width: $phone) {
+        body:has(main > .product-customize-unavailable) {
+            min-width: 0;
         }
 
-        p+p {
-            margin-top: .75rem;
+        .product-customize-unavailable {
+            display: grid;
+            justify-items: center;
+            align-content: center;
+            min-height: calc(100svh - 12rem);
+            padding: 3rem 1rem 5rem;
+            color: v.$neutral-color-white;
+            text-align: center;
+
+            p {
+                @include v.body-16-sb;
+            }
+
+            p+p {
+                margin-top: 0.75rem;
+            }
+
+            strong {
+                font-weight: inherit;
+                color: v.$main-primary-color;
+            }
         }
 
-        strong {
-            color: v.$main-primary-color;
+        .product-customize-unavailable__art {
+            width: 8.125rem;
+            height: 8.125rem;
+            margin-bottom: 1.5rem;
+            object-fit: contain;
         }
-    }
 
-    .product-customize-unavailable__art {
-        position: relative;
-        overflow: hidden;
-        width: 7.625rem;
-        height: 7.5rem;
-        margin-bottom: 1.25rem;
-
-        img {
-            position: absolute;
-            inset: -86.61% auto auto -129.74%;
-            width: 345.15%;
-            height: 213.57%;
-            max-width: none;
+        // 홈으로 돌아가기 (160 x 48 · 초록)
+        .product-customize-unavailable__home.btn {
+            @include v.body-16-sb;
+            min-width: 10rem;
+            height: 3rem;
+            margin-top: 2.5rem;
+            padding: 0 1.5rem;
+            border-radius: v.$radius-pill;
         }
     }
 
     // ---------- 마우스 · 마우스 패드 커스터마이징 (custom-studio) ----------
     // 틀은 키보드 커스텀(.keyboard-customize)과 같음 · 사진 자리만 조정
     @media (max-width: $phone) {
+
         // 화면 너비에 맞춤 (PC 최소 1400 해제)
         body:has(main > .custom-studio) {
             min-width: 0;
@@ -63,6 +72,7 @@ $phone: 699px;
     // 모바일: 제품 필터 창은 키보드처럼 사진 위에 겹쳐 뜸 → 사진은 가운데 그대로
     @media (max-width: $phone) {
         .keyboard-customize.custom-studio {
+
             .custom-studio__stage,
             .custom-studio__stage.is-panel-open {
                 min-height: 20rem;
@@ -141,6 +151,364 @@ $phone: 699px;
 }
 
 @mixin design-pages-responsive {
+
+    // ---------- DesignPages.scss · App.scss 에 있던 태블릿 · 모바일 규칙 (2026-12 정리) ----------
+    @media (max-width: $phone) {
+        .product-explore {
+            &__categories {
+                grid-template-columns: repeat(4, minmax(0, 1fr));
+                gap: 1rem 0.5rem;
+            }
+
+            &__image {
+                width: min(100%, 3.75rem);
+            }
+
+            &__categories a {
+                @include v.body-14-m;
+            }
+
+        }
+    }
+
+    @media (max-width: $phone) {
+        .design-careers {
+            .design-hero img {
+                height: clamp(22rem, 100vw, 32rem);
+                object-position: 60% center;
+            }
+
+            &__intro,
+            &__network,
+            &__office-photos {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            .design-company__cards {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+        }
+    }
+
+    @media (max-width: $phone) {
+        .design-openings {
+            &__content {
+                grid-template-columns: minmax(0, 1fr);
+            }
+
+            &__filters {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            &__search {
+                grid-column: 1 / -1;
+            }
+
+            &__reset {
+                justify-self: start;
+            }
+
+        }
+    }
+
+    @media (max-width: 399px) {
+        .design-openings {
+            &__list li {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0.5rem;
+
+                span {
+                    justify-self: start;
+                }
+            }
+
+        }
+    }
+
+    @media (max-width: $phone) {
+        body:has(.pay-page) {
+            min-width: 0;
+        }
+
+        html:has(.pay-page) {
+            scrollbar-width: none;
+        }
+
+        main:has(> .pay-page)>.breadcrumb {
+            width: calc(100% - 2rem);
+            padding-block: 0.75rem;
+            font-size: 0.625rem;
+        }
+
+        .pay-page {
+            width: calc(100% - 2rem);
+            padding-block: 1.875rem 2.25rem;
+
+            &__title {
+                font-size: 1.5rem;
+                line-height: 1.25;
+            }
+
+            &__help {
+                display: none;
+            }
+
+            .pay {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 1.25rem;
+                margin-top: 1.625rem;
+            }
+
+            .pay__side {
+                position: static;
+                gap: 1.25rem;
+            }
+
+            .pay-panel {
+                padding: 1.25rem;
+                border-radius: v.$radius-sm;
+                background: v.$neutral-color-700;
+            }
+
+            .pay-panel__title,
+            .pay-panel__subtitle {
+                font-size: 0.9375rem;
+                line-height: 1.4;
+            }
+
+            .pay-panel__subtitle {
+                margin-block: 1.625rem 0.75rem;
+            }
+
+            .pay-panel__desc {
+                margin-top: 0.25rem;
+                font-size: 0.6875rem;
+            }
+
+            .pay-section+.pay-section {
+                margin-top: 1.25rem;
+                padding-top: 1.25rem;
+                border-color: #333;
+            }
+
+            .pay-edit {
+                min-width: 2.25rem;
+                height: 1.5rem;
+                padding-inline: 0.5rem;
+            }
+
+            .pay-edit--mobile-only {
+                display: inline-block;
+            }
+
+            .pay-items {
+                margin-top: 0.75rem;
+                gap: 1rem;
+            }
+
+            .pay-item {
+                grid-template-columns: minmax(0, 37.5%) minmax(0, 1fr);
+                gap: 0.5rem;
+            }
+
+            .pay-item__image {
+                height: 100%;
+                min-height: 8.25rem;
+                aspect-ratio: auto;
+                border-radius: v.$radius-sm;
+                background: #333;
+            }
+
+            .pay-item h3 {
+                margin: 0;
+                font-size: 0.75rem;
+                line-height: 1.35;
+                overflow-wrap: anywhere;
+            }
+
+            .pay-item__summary,
+            .pay-item__spec {
+                margin-top: 0.375rem;
+                font-size: 0.625rem;
+            }
+
+            .pay-item__price {
+                margin-top: 0.375rem;
+                font-size: 1rem;
+            }
+
+            .pay-item__price small {
+                font-size: 0.6875rem;
+            }
+
+            .pay-item__label {
+                display: none;
+            }
+
+            .pay-empty-btn {
+                min-height: 9.5rem;
+                margin-top: 0.75rem;
+                gap: 1rem;
+                padding: 1rem 0.5rem;
+                border-style: solid;
+                border-radius: v.$radius-sm;
+                font-size: 0.9375rem;
+            }
+
+            .pay-empty-btn img {
+                width: 1.125rem;
+                height: 1.125rem;
+            }
+
+            .pay-empty-btn small {
+                font-size: 0.8125rem;
+            }
+
+            .pay-info__empty {
+                margin-top: 0.75rem;
+                font-size: 0.8125rem;
+                line-height: 1.65;
+            }
+
+            .pay-rows {
+                margin-top: 0.75rem;
+            }
+
+            .pay-rows li {
+                grid-template-columns: 4.5rem minmax(0, 1fr);
+            }
+
+            .pay-rows :is(span, b) {
+                font-size: 0.8125rem;
+                overflow-wrap: anywhere;
+            }
+
+            .pay-dropdown .dropdown__button,
+            .pay-input {
+                height: 2.375rem;
+                padding-inline: 0.75rem;
+                font-size: 0.75rem;
+            }
+
+            .pay-dropdown--filled .dropdown__button {
+                height: 2.625rem;
+                padding-inline: 1.25rem;
+                background-color: v.$neutral-color-500;
+            }
+
+            .pay-dropdown .dropdown__arrow {
+                width: 0.875rem;
+                height: 0.875rem;
+            }
+
+            .pay-gifts {
+                margin-top: 1rem;
+            }
+
+            .pay-gifts li {
+                gap: 0.75rem;
+            }
+
+            .pay-gifts__image {
+                width: 4.5625rem;
+                aspect-ratio: 73 / 68;
+                border-radius: v.$radius-sm;
+                background: #333;
+            }
+
+            .pay-gifts strong {
+                margin-top: 0;
+                font-size: 1rem;
+            }
+
+            .pay-gifts p {
+                font-size: 0.75rem;
+                line-height: 1.35;
+            }
+
+            .pay-total {
+                gap: 1.25rem;
+                margin-top: 0.875rem;
+                padding-bottom: 1.25rem;
+                border-color: #333;
+            }
+
+            .pay-total span {
+                font-size: 0.6875rem;
+            }
+
+            .pay-total b,
+            .pay-total__sum strong {
+                font-size: 1rem;
+            }
+
+            .pay-total__sum span {
+                font-size: 0.9375rem;
+            }
+
+            .pay-methods {
+                gap: 0.875rem;
+                margin-top: 0.875rem;
+            }
+
+            .pay-radio,
+            .pay-check {
+                gap: 1.25rem;
+                font-size: 0.8125rem;
+                color: v.$neutral-color-100;
+            }
+
+            .pay-cardform {
+                gap: 0.6875rem;
+                margin-top: 1.625rem;
+            }
+
+            .pay-cardform__row {
+                grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr);
+                gap: 0.6875rem;
+            }
+
+            .pay-cardform__row--half {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
+
+            .pay-note {
+                font-size: 0.6875rem;
+            }
+
+            .pay-check--receipt {
+                margin-top: 1.25rem;
+                padding-top: 1.25rem;
+                color: v.$neutral-color-white;
+                border-color: #333;
+            }
+
+            .pay-agree {
+                padding-inline: 1.25rem;
+            }
+
+            .pay-error {
+                padding-inline: 1.25rem;
+                font-size: 0.75rem;
+                color: v.$auth-error-color;
+            }
+
+            .pay-submit {
+                height: 2.875rem;
+                margin-top: 0;
+                font-size: 0.875rem;
+            }
+        }
+    }
+
+    @media (max-width: $phone) {
+        .pd-purchase-dialog {
+            margin: auto auto max(0.75rem, env(safe-area-inset-bottom));
+
+        }
+    }
+
     @media (max-width: $phone) {
         .design-buying {
             padding-bottom: 3rem;
@@ -292,113 +660,6 @@ $phone: 699px;
             }
         }
 
-        .design-membership {
-            >.design-container {
-                width: calc(100% - 2rem);
-            }
-
-            .design-heading {
-                padding: 1.25rem 0 0.5625rem;
-            }
-
-            .design-heading h1 {
-                font-size: 1.5rem;
-            }
-
-            .design-member-benefits .design-support {
-                min-height: 3.875rem;
-                padding: 0.75rem 1rem;
-            }
-
-            .design-member-benefits img {
-                width: 1.5625rem;
-                height: 1.5625rem;
-            }
-
-            .design-member-benefits h2 {
-                font-size: 0.875rem;
-                margin: 0;
-            }
-
-            &__signup {
-                margin: 1.25rem 0 3rem;
-            }
-
-            &__coupon {
-                flex-direction: column;
-                text-align: center;
-                padding: 0.9375rem;
-                gap: 0.625rem;
-            }
-
-            &__coupon>span {
-                width: 3.6875rem;
-            }
-
-            &__coupon img {
-                width: 1.5625rem;
-            }
-
-            &__coupon h2 {
-                font-size: 1rem;
-            }
-
-            &__coupon p,
-            &__signup>p,
-            &__signup li {
-                font-size: 0.75rem;
-            }
-
-            &__signup ul {
-                margin: 0.625rem 0 1.25rem;
-            }
-
-            &__signup li {
-                margin-bottom: 0.375rem;
-            }
-
-            &__signup>.btn,
-            &__reward .btn {
-                min-height: 3rem;
-            }
-
-            &__rewards,
-            &__earning {
-                grid-template-columns: 1fr;
-                gap: 1rem;
-            }
-
-            &__reward {
-                min-height: 0;
-                padding: 1rem;
-            }
-
-            &__reward h2 {
-                font-size: 1rem;
-            }
-
-            &__reward p {
-                font-size: 0.8125rem;
-            }
-
-            &__rewards+.design-heading {
-                padding: 1.875rem 0;
-            }
-
-            &__earning img {
-                width: 6.5625rem;
-                margin-bottom: 0.75rem;
-            }
-
-            &__earning h3 {
-                font-size: 1rem;
-                margin-bottom: 0.375rem;
-            }
-
-            &__earning p {
-                font-size: 0.75rem;
-            }
-        }
     }
 
     @media (max-width: $phone) {
@@ -560,33 +821,6 @@ $phone: 699px;
             font-size: .875rem;
         }
 
-        .design-member-benefits {
-            grid-template-columns: 1fr;
-            gap: .5rem;
-
-            .design-support {
-                grid-template-columns: 2rem 1fr;
-                min-height: 0;
-                text-align: left;
-                justify-items: start;
-                gap: .25rem .75rem;
-            }
-
-            img {
-                grid-row: span 2;
-                max-width: 100%;
-                margin: auto;
-            }
-
-            h2 {
-                font-size: 1rem;
-            }
-
-            p {
-                font-size: .8125rem;
-            }
-        }
-
         .design-support-page {
             .design-grid {
                 gap: .75rem;
@@ -620,54 +854,115 @@ $phone: 699px;
             }
         }
 
+        // FAQ · 모바일 시안 (서비스 / FAQ · 모바일 PDF)
         .design-faq-page {
+            padding-bottom: 5rem;
+
             .design-heading {
-                padding-bottom: 2rem;
+                padding-block: 1.5625rem 2.125rem;
+
+                h1 {
+                    @include v.heading-24-b;
+                }
+
+                p {
+                    @include v.heading-20-sb;
+                    margin-top: 0.25rem;
+                }
             }
 
+            .design-search,
+            .design-faq {
+                width: calc(100% - 2rem);
+            }
+
+            // 검색 (높이 40 · 돋보기 16 · 안내 문구 12)
             .design-search {
-                margin-bottom: 1.875rem;
+                @include v.caption-12-r;
+                height: 2.5rem;
+                margin-bottom: 1.75rem;
+                padding: 0 0.75rem 0 2.125rem;
+                background-position: 0.625rem center;
+                background-size: 1rem;
             }
 
             .design-faq {
-                padding-bottom: 0;
+                padding: 0;
             }
 
-            .design-tabs button {
-                min-height: 2.625rem;
-                padding-inline: 1rem;
+            // 탭 (14 · 알약 42 · 옆으로 넘김 · 화면 오른쪽 끝까지)
+            .design-tabs {
+                flex-wrap: nowrap;
+                justify-content: flex-start;
+                gap: 0.25rem;
+                margin-right: -1rem;
+                padding: 0 1.25rem;
+                overflow-x: auto;
+                scrollbar-width: none;
+
+                &::-webkit-scrollbar {
+                    display: none;
+                }
+
+                button {
+                    @include v.body-14-r;
+                    flex: none;
+                    min-height: 2.625rem;
+                    padding: 0.5rem 1.125rem;
+                    white-space: nowrap;
+                }
             }
 
+            // 질문 (번호 14 · 질문 12 · 줄 높이 62 · 구분선 없음)
             .design-questions {
-                margin: 0 1.125rem;
-            }
+                margin: 1.1875rem 1.25rem 0 1.4375rem;
 
-            .design-questions button {
-                min-height: 3.875rem;
-                gap: 0.625rem;
-                font-size: 0.75rem;
-            }
+                button {
+                    @include v.caption-12-r;
+                    min-height: 3.875rem;
+                    gap: 0.5rem;
+                    padding-block: 0.5rem;
+                    border-bottom: 0;
+                }
 
-            .design-questions button span:last-child {
-                font-size: 1rem;
+                button>span:first-child {
+                    @include v.body-14-r;
+                }
+
+                strong {
+                    font-weight: inherit;
+                    overflow-wrap: anywhere;
+                }
+
+                .design-toggle-icon {
+                    min-width: 0.875rem;
+                }
+
+                .plus-toggle {
+                    width: 0.875rem;
+                    height: 0.875rem;
+                }
             }
 
             .design-faq__answer {
+                @include v.caption-12-r;
+                margin: 0;
                 padding: 0.875rem;
-                margin: 0;
-                font-size: 0.75rem;
             }
 
+            // 페이지 번호 (26 x 25 · 간격 4 · 12 굵게)
             .design-faq__pages {
-                background: v.$body-bg;
+                gap: 0.25rem;
                 margin: 0;
-                padding-top: 1.25rem;
-            }
+                padding-top: 1.375rem;
+                background: v.$body-bg;
 
-            .design-faq__pages button {
-                width: 1.5rem;
-                height: 1.5rem;
-                font-size: 0.625rem;
+                button {
+                    @include v.label-12-sb;
+                    width: 1.625rem;
+                    height: 1.5625rem;
+                    border-color: v.$neutral-color-white;
+                }
             }
         }
 
@@ -2357,40 +2652,84 @@ $phone: 699px;
 
     }
 
-    @media ($phone < width <= $tablet) {
+    @media ($phone < width <=$tablet) {
         .mobile-menu {
             --menu-scale: calc(#{$tablet + 1px} / 100vw);
 
-            &__panel { grid-template-columns: calc(6.5rem * var(--menu-scale)) minmax(0, 1fr); }
-            &__rail { padding-block: calc(1.125rem * var(--menu-scale)); }
-            &__logo img { width: calc(3rem * var(--menu-scale)); height: calc(3rem * var(--menu-scale)); }
-            &__tabs { gap: calc(0.5rem * var(--menu-scale)); margin-top: calc(1rem * var(--menu-scale)); }
+            &__panel {
+                grid-template-columns: calc(6.5rem * var(--menu-scale)) minmax(0, 1fr);
+            }
+
+            &__rail {
+                padding-block: calc(1.125rem * var(--menu-scale));
+            }
+
+            &__logo img {
+                width: calc(3rem * var(--menu-scale));
+                height: calc(3rem * var(--menu-scale));
+            }
+
+            &__tabs {
+                gap: calc(0.5rem * var(--menu-scale));
+                margin-top: calc(1rem * var(--menu-scale));
+            }
 
             &__tab {
                 width: calc(5rem * var(--menu-scale));
                 padding-block: calc(0.625rem * var(--menu-scale));
                 font-size: calc(1rem * var(--menu-scale));
 
-                >img { width: calc(1.875rem * var(--menu-scale)); height: calc(1.875rem * var(--menu-scale)); }
-                .user-avatar { width: calc(2.5rem * var(--menu-scale)); height: calc(2.5rem * var(--menu-scale)); }
+                >img {
+                    width: calc(1.875rem * var(--menu-scale));
+                    height: calc(1.875rem * var(--menu-scale));
+                }
+
+                .user-avatar {
+                    width: calc(2.5rem * var(--menu-scale));
+                    height: calc(2.5rem * var(--menu-scale));
+                }
             }
 
-            &__content { padding-inline: calc(1.5rem * var(--menu-scale)); }
-            &__head { height: calc(5rem * var(--menu-scale)); }
-            &__head strong { font-size: calc(1.75rem * var(--menu-scale)); }
-            &__close img { width: calc(1.75rem * var(--menu-scale)); height: calc(1.75rem * var(--menu-scale)); }
-            &__section-title, &__box p { font-size: calc(1rem * var(--menu-scale)); }
+            &__content {
+                padding-inline: calc(1.5rem * var(--menu-scale));
+            }
+
+            &__head {
+                height: calc(5rem * var(--menu-scale));
+            }
+
+            &__head strong {
+                font-size: calc(1.75rem * var(--menu-scale));
+            }
+
+            &__close img {
+                width: calc(1.75rem * var(--menu-scale));
+                height: calc(1.75rem * var(--menu-scale));
+            }
+
+            &__section-title,
+            &__box p {
+                font-size: calc(1rem * var(--menu-scale));
+            }
 
             &__links a {
                 min-height: calc(3.5rem * var(--menu-scale));
                 gap: calc(0.875rem * var(--menu-scale));
                 font-size: calc(1.125rem * var(--menu-scale));
 
-                img { width: calc(1.5rem * var(--menu-scale)); height: calc(1.5rem * var(--menu-scale)); }
+                img {
+                    width: calc(1.5rem * var(--menu-scale));
+                    height: calc(1.5rem * var(--menu-scale));
+                }
             }
 
-            &__box { padding: calc(1rem * var(--menu-scale)); }
-            &__box strong { font-size: calc(1.125rem * var(--menu-scale)); }
+            &__box {
+                padding: calc(1rem * var(--menu-scale));
+            }
+
+            &__box strong {
+                font-size: calc(1.125rem * var(--menu-scale));
+            }
         }
 
         body .header {
@@ -2418,6 +2757,7 @@ $phone: 699px;
     }
 
     @media (max-width: $phone) {
+
         // ---------- 푸터 (그룹은 + 를 누르면 스르륵 · 아래 링크 → 카피라이트) ----------
         body .footer {
             .footer__inner {
@@ -2532,7 +2872,7 @@ $phone: 699px;
 
         // 경로 표시: 좌우 1rem · 작은 글자 (히어로 아래 · 없으면 페이지 맨 위)
         .breadcrumb {
-            @include v.caption-12-r;
+            @include v.caption-10-r;
             width: calc(100% - 2rem);
             margin: 1rem auto 0.75rem;
             gap: 0.25rem;
@@ -3280,8 +3620,9 @@ $phone: 699px;
         }
     }
 
-    @media ($phone < width <= $tablet) {
+    @media ($phone < width <=$tablet) {
         body .header .search-overlay {
+
             .search-overlay__popular,
             .search-overlay__categories {
                 margin: 2rem 1.5rem 0;
@@ -3340,222 +3681,162 @@ $phone: 699px;
 // 버튼은 모두 카드 안 "멤버십 가입하기" 와 같은 크기 (높이 2.4375rem · 12 세미볼드)
 // =========================================================
 @mixin membership-phone {
+
+    // Razer 멤버십 · 모바일 시안 (Razer멤버십-모바일 PDF) · 태블릿은 PC 배치 그대로
     @media (max-width: $phone) {
-        .design-membership {
-            padding-bottom: 3rem;
+        .membership-tiers {
+            padding-bottom: 2.25rem;
 
+            // 히어로 (360 x 362 · 글은 왼쪽 아래)
             .design-hero img {
-                height: auto;
-                aspect-ratio: 360 / 131;
+                height: 22.625rem;
+                object-position: center;
             }
 
-            >.design-container {
-                width: calc(100% - 2rem);
+            .design-hero::before {
+                background: linear-gradient(0deg, rgb(0 0 0 / 78%), transparent 62%);
             }
 
-            .design-heading {
-                padding: 1.75rem 0 1rem;
+            .design-hero__content {
+                align-items: flex-end;
+                width: calc(100% - 3.75rem);
+                padding: 0 0 1.875rem;
+            }
+
+            &__intro {
+                >strong {
+                    @include v.label-12-sb;
+                }
 
                 h1 {
                     @include v.heading-24-b;
-                    font-size: 1.5rem;
-                    color: v.$main-primary-color;
-                }
-
-                h2 {
-                    @include v.heading-24-b;
-                    color: v.$neutral-color-white;
-                }
-            }
-
-            // 태블릿 드래그 슬라이드 → 모바일 시안은 세로로 쌓음
-            // (태블릿 슬라이드가 !important 라 같은 방식으로 덮음)
-            >.design-container .design-grid.design-grid {
-                grid-auto-flow: row !important;
-                grid-auto-columns: auto !important;
-                grid-template-columns: minmax(0, 1fr) !important;
-                overflow: visible;
-                scroll-snap-type: none;
-                cursor: auto;
-            }
-
-            // 공통 버튼 (카드 버튼 크기)
-            .btn {
-                @include v.label-12-sb;
-                min-height: 0;
-                height: 2.4375rem;
-                border-radius: v.$radius-sm;
-            }
-
-            // RAZER SILVER 란? : 아이콘 왼쪽 · 제목 + 설명 (세로로 쌓음)
-            .design-member-benefits {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr);
-                gap: 0.375rem;
-
-                .design-support {
-                    display: grid;
-                    grid-template-columns: 3rem minmax(0, 1fr);
-                    gap: 0.125rem 0.75rem;
-                    align-items: center;
-                    min-height: 0;
-                    padding: 1rem;
-                    border-radius: v.$radius-sm;
-                    background-color: v.$neutral-color-700;
-                    text-align: left;
-                }
-
-                img {
-                    grid-row: span 2;
-                    width: 2.25rem;
-                    height: 2.25rem;
-                    margin: 0 auto;
-                }
-
-                h2 {
-                    @include v.label-16-sb;
-                    margin: 0;
+                    margin-block: 0.125rem 0.25rem;
                 }
 
                 p {
                     @include v.caption-10-r;
-                    color: v.$neutral-color-100;
+                    line-height: 1.6;
                 }
             }
 
-            // RAZER ID 가입 혜택 카드 · 안내 목록 · 가입 버튼
-            &__signup {
-                margin: 1.25rem 0 2.25rem;
+            &__body {
+                width: calc(100% - 2rem);
+                padding-block: 0.625rem 0;
             }
 
-            &__coupon {
-                flex-direction: column;
-                gap: 0;
-                padding: 1rem 1rem 1.25rem;
-                border-radius: v.$radius-sm;
-                background-color: v.$neutral-color-700;
-                text-align: center;
-
-                >span {
-                    width: 3.6875rem;
-                }
-
-                img {
-                    width: 1.5rem;
-                }
-
-                p:first-child {
-                    @include v.label-12-sb;
-                    margin-top: 0.75rem;
-                    color: v.$neutral-color-100;
-                }
-
-                h2 {
-                    @include v.label-16-sb;
-                    margin: 0.5rem 0 1.25rem;
-                    color: v.$neutral-color-white;
-                }
-
-                p:last-child {
-                    @include v.caption-12-r;
-                }
+            // BENEFIT 라벨 (10 굵게) · 제목 20
+            &__label {
+                @include v.label-10-sb;
+                padding: 0.25rem 0.5rem;
             }
 
-            &__signup ul {
-                margin: 0.75rem 0 1.25rem;
+            &__section h2 {
+                @include v.heading-20-sb;
+                margin-top: 0.25rem;
             }
 
-            &__signup li {
-                @include v.body-14-r;
-                align-items: flex-start;
+            &__section+&__section {
+                margin-top: 4rem;
+            }
+
+            // 쿠폰 (폭 158 · 세로로 · 간격 12)
+            &__coupons {
+                grid-template-columns: minmax(0, 1fr);
                 gap: 0.75rem;
-                margin-bottom: 0.625rem;
+                max-width: 9.875rem;
+                margin-block: 1.5rem;
+            }
+
+            // 회원가입 하러가기 (200 x 48 · 16)
+            &__signup.btn {
+                @include v.body-16-sb;
+                justify-content: space-between;
+                gap: 0.5rem;
+                width: 12.5rem;
+                min-height: 3rem;
+                padding: 0.75rem 1.125rem 0.75rem 1.5rem;
 
                 img {
-                    width: 1.25rem;
-                    height: 1.25rem;
+                    width: 1rem;
                 }
             }
 
-            &__signup>.btn {
-                width: 100%;
-                min-height: 0;
+            // 등급표: 등급이 세로 줄 (머리 60 · 줄 80 · 머리 12 · 칸 10)
+            &__table-scroll {
+                margin-top: 1.5rem;
+
+                table {
+                    min-width: 0;
+                }
+
+                .membership-tiers__table-wide {
+                    display: none;
+                }
+
+                .membership-tiers__table-compact {
+                    display: table;
+                }
+
+                th,
+                td {
+                    @include v.caption-10-r;
+                    height: 5rem;
+                    padding: 0.25rem 0.125rem;
+                    overflow-wrap: anywhere;
+                    word-break: keep-all;
+                }
+
+                thead th,
+                thead td {
+                    @include v.caption-12-r;
+                    height: 3.75rem;
+                    color: v.$neutral-color-100;
+                    background-color: v.$neutral-color-700;
+                }
+
+                tbody th {
+                    @include v.label-12-m;
+                    color: v.$neutral-color-black;
+                }
+
+                td {
+                    color: v.$neutral-color-white;
+                    line-height: 1.6;
+                }
             }
 
-            &__signup>p {
-                @include v.caption-12-r;
-                margin-top: 0.5rem;
-                text-align: center;
-            }
-
-            // 카드 3개 (세로로)
-            &__rewards {
+            // 등급 동그라미 (16 · 이름 위)
+            &__mark {
+                @include v.label-10-sb;
                 display: grid;
-                grid-template-columns: minmax(0, 1fr);
-                gap: 0.625rem;
+                width: 1rem;
+                margin: 0 auto 0.375rem;
             }
 
-            &__reward {
-                min-height: 0;
-                padding: 1.125rem;
-                border-radius: v.$radius-sm;
-                background-color: v.$neutral-color-700;
-
-                >img {
-                    aspect-ratio: 292 / 218;
-                }
+            // 유의사항 (제목 14 · 아이콘 18 · 내용 10)
+            &__notices {
+                gap: 1.5rem;
+                margin-top: 4rem;
 
                 h2 {
-                    @include v.label-16-sb;
-                    margin: 1rem 0 0.5rem;
+                    @include v.label-14-sb;
+                    gap: 0.8125rem;
                 }
-
-                p {
-                    @include v.caption-12-r;
-                }
-
-                small {
-                    @include v.caption-10-r;
-                    margin-top: 1.5rem;
-                }
-
-                >div {
-                    gap: 0.875rem;
-                    padding-top: 1rem;
-                }
-
-                .btn {
-                    min-height: 0;
-                }
-            }
-
-            &__reward>&__reward-pages {
-                padding-top: 3rem;
-            }
-
-            &__rewards+.design-heading {
-                padding: 2.25rem 0 1.5rem;
-            }
-
-            // 적립 방법: 원형 이미지 · 제목 · 설명 (세로로)
-            &__earning {
-                display: grid;
-                grid-template-columns: minmax(0, 1fr);
-                gap: 2.25rem;
 
                 img {
-                    width: 5rem;
-                    margin-bottom: 1rem;
+                    width: 1.125rem;
+                    height: 1.125rem;
                 }
 
-                h3 {
-                    @include v.label-16-sb;
-                    font-size: 1rem;
-                    margin-bottom: 0.75rem;
+                ul {
+                    gap: 0.75rem;
+                    margin-top: 0.625rem;
                 }
 
-                p {
-                    @include v.body-14-r;
+                li {
+                    @include v.caption-10-r;
+                    line-height: 1.6;
+                    padding-inline-start: 1.0625rem;
                 }
             }
         }
@@ -5631,6 +5912,375 @@ $phone: 699px;
 
             .design-reset .auth__form>.btn {
                 margin-top: 2rem;
+            }
+        }
+    }
+}
+
+// 상품 상세 · 태블릿 (PC 배치 축소) · 모바일
+// App.scss 맨 아래 auth-phone 다음에서 @include mobile.product-detail-responsive
+@mixin product-detail-responsive {
+    @media (#{$phone} < width <=#{$tablet}) {
+        html {
+            font-size: calc(100vw / 87.5);
+        }
+
+        body {
+            min-width: 0;
+        }
+
+        .product-detail__title,
+        .pd-content__name {
+            font-size: 1.375rem;
+            line-height: 1.25;
+        }
+
+        .pd-content__feature-value,
+        .pd-content__band h3,
+        .pd-content__specs h3 {
+            font-size: 1.125rem;
+            line-height: 1.35;
+        }
+    }
+
+    @media (max-width: $phone) {
+
+        // 커스터마이징은 PC 전용 → 모바일 상세에서는 버튼 숨김
+        .pd-gallery__customize {
+            display: none;
+        }
+
+        body:has(.product-detail__top) {
+            min-width: 0;
+        }
+
+        main:has(> .product-detail__top, > .product-detail > .product-detail__top)>.breadcrumb {
+            display: none;
+        }
+
+        .product-detail:has(> .product-detail__top) {
+            display: flex;
+            flex-direction: column;
+            padding-top: 1.25rem;
+        }
+
+        .product-detail {
+            &__top {
+                grid-template-columns: minmax(0, 1fr);
+                width: calc(100% - 2rem);
+                padding-bottom: 1.125rem;
+                border-bottom: 0.0625rem solid v.$neutral-color-500;
+            }
+
+            &__mobile-path {
+                display: block;
+                margin-block: 0.625rem 0.75rem;
+
+                .breadcrumb {
+                    width: 100%;
+                    margin: 0;
+                    padding: 0;
+                    font-size: 0.6875rem;
+                }
+
+                .breadcrumb__sep:nth-last-child(2),
+                .breadcrumb__current[aria-current] {
+                    display: none;
+                }
+            }
+
+            .pd-option,
+            .pd-gift,
+            &__buy,
+            &__cart>span {
+                display: none;
+            }
+
+            &__head {
+                gap: 0.375rem 0.5rem;
+            }
+
+            &__title {
+                @include v.body-14-m;
+                width: 100%;
+                font-weight: 700;
+            }
+
+            &__badge {
+                height: 0.875rem;
+                padding-inline: 0.375rem;
+                font-size: 0.5625rem;
+            }
+
+            &__price {
+                margin-top: 0.625rem;
+                font-size: 0.9375rem;
+                gap: 0.375rem;
+            }
+
+            &__price del,
+            &__discount {
+                font-size: 0.6875rem;
+            }
+
+            &__bottom {
+                padding-top: 0;
+            }
+
+            &__bottom> :not(.product-detail__purchase-panel) {
+                display: none;
+            }
+
+            &__actions {
+                grid-template-columns: 1.75rem 1.75rem minmax(0, 1fr);
+                gap: 0.375rem;
+                margin-top: 0.875rem;
+
+                button {
+                    height: 2rem;
+                    font-size: 0.75rem;
+                }
+            }
+
+            &__actions &__wishlist,
+            &__cart {
+                display: grid;
+                place-items: center;
+                border: 0;
+
+                img {
+                    display: block;
+                    width: 1.125rem;
+                    height: 1.125rem;
+                }
+            }
+
+            &__content {
+                padding: 1.25rem 0 2rem;
+            }
+
+            &__recommend {
+                order: 1;
+                padding-inline: 1rem;
+            }
+
+            &__content-title,
+            &__recommend-title {
+                @include v.heading-20-sb;
+            }
+        }
+
+        .pd-gallery {
+            display: block;
+            min-width: 0;
+
+            &__list,
+            &__customize {
+                display: none;
+            }
+
+            &__main {
+                min-height: 0;
+                aspect-ratio: 328 / 282;
+                border-radius: 0;
+            }
+
+            &__wishlist,
+            &__position,
+            &__actions {
+                position: absolute;
+                color: v.$neutral-color-white;
+            }
+
+            &__wishlist {
+                display: grid;
+                place-items: center;
+                top: 0.25rem;
+                right: 0.25rem;
+                width: 2.25rem;
+                height: 2.25rem;
+
+                img {
+                    width: 1rem;
+                    height: 1rem;
+                }
+            }
+
+            &__position {
+                display: block;
+                right: 0.625rem;
+                bottom: 0.625rem;
+                padding: 0.125rem 0.375rem;
+                background: rgb(0 0 0 / 60%);
+                font-size: 0.6875rem;
+                pointer-events: none;
+            }
+
+            &__actions {
+                inset: auto auto 0.625rem 0.625rem;
+            }
+
+            &__sound {
+                gap: 0.375rem;
+                font-size: 0.6875rem;
+            }
+
+            &__sound img {
+                width: 0.875rem;
+                height: 0.875rem;
+            }
+        }
+
+        .pd-content {
+            width: calc(100% - 2rem);
+            margin-top: 0.875rem;
+
+            &__desktop-label,
+            &__band,
+            &__brand {
+                display: none;
+            }
+
+            &__mobile-label {
+                display: inline;
+            }
+
+            &__notice {
+                padding: 0.75rem;
+                font-size: 0.625rem;
+            }
+
+            &__hero {
+                padding-bottom: 0;
+            }
+
+            &__hero-text {
+                align-items: flex-start;
+                margin-top: 0;
+                padding: 0.75rem;
+                text-align: left;
+            }
+
+            &__name {
+                @include v.heading-20-sb;
+            }
+
+            &__summary {
+                font-size: 0.75rem;
+            }
+
+            &__chips {
+                grid-template-columns: minmax(0, 1fr);
+                gap: 0.5rem;
+                margin: 0;
+                padding: 0.75rem;
+                background: v.$neutral-color-300;
+            }
+
+            &__chips li {
+                flex-direction: row;
+                align-items: baseline;
+                border: 0;
+                padding: 0;
+            }
+
+            &__chips span,
+            &__chips strong {
+                font-size: 0.6875rem;
+            }
+
+            &__feature {
+                padding-top: 1.25rem;
+            }
+
+            &__feature-label {
+                font-size: 0.6875rem;
+            }
+
+            &__feature-value {
+                @include v.body-16-m;
+                margin: 0.375rem 0.75rem 0;
+            }
+
+            &__feature img {
+                margin-top: 1rem;
+            }
+
+            &__cards {
+                padding: 0;
+                gap: 0;
+            }
+
+            &__card {
+                flex: 1 1 0;
+                min-width: 0;
+                gap: 0.25rem;
+                padding-bottom: 0.5rem;
+            }
+
+            &__card-img {
+                border-radius: 0;
+            }
+
+            &__card p,
+            &__card &__feature-label {
+                font-size: 0.6875rem;
+                overflow-wrap: anywhere;
+            }
+
+            &__warranty {
+                flex-direction: column;
+                align-items: flex-start;
+                padding: 1.5rem;
+                gap: 0.625rem;
+            }
+
+            &__warranty-badge {
+                width: 3rem;
+                height: 3rem;
+                border-radius: v.$radius-md;
+            }
+
+            &__warranty strong,
+            &__warranty p {
+                letter-spacing: normal;
+                font-size: 0.8125rem;
+            }
+
+            &__specs {
+                padding: 1.25rem;
+            }
+
+            &__specs h3 {
+                text-align: center;
+                font-size: 0.875rem;
+            }
+
+            &__spec-row {
+                display: none;
+            }
+
+            &__spec-row--technical {
+                display: block;
+                margin-top: 0.75rem;
+            }
+
+            &__spec-row--technical h4,
+            &__spec-list li::before {
+                display: none;
+            }
+
+            &__spec-row &__spec-list li {
+                display: grid;
+                grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+                gap: 0.5rem;
+                padding: 0.375rem 0;
+                font-size: 0.6875rem;
+                overflow-wrap: anywhere;
+            }
+
+            &__spec-value {
+                color: v.$neutral-color-100;
             }
         }
     }

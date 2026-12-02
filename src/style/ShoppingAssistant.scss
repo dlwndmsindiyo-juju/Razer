@@ -1,4 +1,4 @@
-@use "../../variables" as v;
+@use "../variables" as v;
 
 $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
 
@@ -12,9 +12,9 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
     margin: 0;
     width: min(26rem, calc(100% - var(--floating-actions-right) - 0.75rem));
     max-width: none;
-    max-height: max(0px, calc(100dvh - var(--shopping-assistant-bottom) - 0.75rem));
+    max-height: max(0rem, calc(100dvh - var(--shopping-assistant-bottom) - 0.75rem));
     padding: 0;
-    border: 1px solid v.$neutral-color-500;
+    border: 0.0625rem solid v.$neutral-color-500;
     border-radius: 1.5rem;
     color: v.$neutral-color-white;
     background: v.$neutral-color-black;
@@ -27,8 +27,8 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
 
     button:focus-visible, a:focus-visible, select:focus-visible,
     input:focus-visible, textarea:focus-visible {
-        outline: 2px solid v.$main-primary-color;
-        outline-offset: 3px;
+        outline: 0.125rem solid v.$main-primary-color;
+        outline-offset: 0.1875rem;
     }
 
     &__launcher {
@@ -44,8 +44,8 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
         cursor: pointer;
 
         &:focus-visible {
-            outline: 2px solid v.$neutral-color-white;
-            outline-offset: 3px;
+            outline: 0.125rem solid v.$neutral-color-white;
+            outline-offset: 0.1875rem;
         }
     }
 
@@ -60,7 +60,7 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
             right: 0;
             bottom: calc(100% + 0.625rem);
             padding: 0.625rem 0.875rem;
-            border: 1px solid v.$neutral-color-500;
+            border: 0.0625rem solid v.$neutral-color-500;
             border-radius: 0.75rem;
             background: v.$neutral-color-black;
             color: v.$neutral-color-white;
@@ -75,8 +75,8 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
                 bottom: -0.25rem;
                 width: 0.5rem;
                 height: 0.5rem;
-                border-right: 1px solid v.$neutral-color-500;
-                border-bottom: 1px solid v.$neutral-color-500;
+                border-right: 0.0625rem solid v.$neutral-color-500;
+                border-bottom: 0.0625rem solid v.$neutral-color-500;
                 background: inherit;
                 transform: rotate(45deg);
                 content: "";
@@ -106,7 +106,7 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
         align-items: center;
         gap: 0.625rem;
         padding: 0.625rem 1rem;
-        border-bottom: 1px solid v.$neutral-color-500;
+        border-bottom: 0.0625rem solid v.$neutral-color-500;
         background: v.$neutral-color-black;
 
         img {
@@ -133,7 +133,7 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
         .shopping-assistant__end {
             width: auto;
             padding: 0 0.625rem;
-            border: 1px solid v.$neutral-color-500;
+            border: 0.0625rem solid v.$neutral-color-500;
             border-radius: 0.5rem;
             background: transparent;
             font-size: 0.8125rem;
@@ -167,7 +167,7 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
         align-items: center;
         gap: 0.5rem;
         padding: 0.625rem 0.75rem;
-        border: 1px solid v.$neutral-color-500;
+        border: 0.0625rem solid v.$neutral-color-500;
         border-radius: 0.75rem;
         color: v.$neutral-color-100;
         font-size: 0.875rem;
@@ -213,7 +213,7 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
         button {
             min-height: 2.75rem;
             padding: 0.375rem 0.75rem;
-            border: 1px solid v.$neutral-color-300;
+            border: 0.0625rem solid v.$neutral-color-300;
             border-radius: 1.5rem;
             background: v.$neutral-color-black;
             color: inherit;
@@ -229,8 +229,8 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
 
     &__status {
         position: absolute;
-        width: 1px;
-        height: 1px;
+        width: 0.0625rem;
+        height: 0.0625rem;
         overflow: hidden;
         clip-path: inset(50%);
     }
@@ -286,7 +286,7 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
         input:not([type="checkbox"]), textarea {
             width: 100%;
             padding: 0.5rem;
-            border: 1px solid v.$neutral-color-300;
+            border: 0.0625rem solid v.$neutral-color-300;
             border-radius: 0.375rem;
             background: v.$neutral-color-black;
             color: inherit;
@@ -327,7 +327,7 @@ $launcher-height: clamp(2.75rem, 6.5vw, 2.875rem);
             width: 100%;
             min-height: 2.75rem;
             padding: 0.375rem;
-            border: 1px solid v.$neutral-color-300;
+            border: 0.0625rem solid v.$neutral-color-300;
             border-radius: 0.375rem;
             background: v.$neutral-color-panel;
             color: inherit;

@@ -3,7 +3,7 @@ import { SafeImage } from "../../components/common/SafeImage";
 import { getProductById } from "../../data/productData";
 import type { AwardBadge, Feature } from "../../data/esportsCollectionData";
 import { useCartStore } from "../../store/useCartStore";
-import { useRequireMember } from "../../components/auth/useRequireMember";
+import { useRequireMember } from "../../types/useRequireMember";
 
 // e스포츠 컬렉션 페이지 (Esports Green · NiKo) 공용 조각
 

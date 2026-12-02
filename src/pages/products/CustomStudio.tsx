@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { getProductById } from "../../data/productData";
 import { choiceImage, customCartId, getCustomArtwork, getCustomPath, type CustomArtwork, type CustomChoice, type CustomConfig } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
-import { useRequireMember } from "../../components/auth/useRequireMember";
+import { useRequireMember } from "../../types/useRequireMember";
 import type { Product } from "../../types/product";
 
 // =========================================================

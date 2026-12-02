@@ -134,3 +134,8 @@ export const passwordResetImages = {
     check: img("password-reset/check.svg"),
     info: img("password-reset/info.svg"),
 };
+
+// ---------- 커스터마이징 · 모바일 미지원 안내 (스네키 130 x 130) ----------
+export const customizeImages = {
+    unavailable: img("customize/sneki-snek-plushie.webp"),
+};
