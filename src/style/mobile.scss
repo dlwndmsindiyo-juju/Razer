@@ -2129,6 +2129,24 @@ $phone: 699px;
 // App.scss 맨 아래에서 @include mobile.app-tablet-phone($reveal-duration, $reveal-ease)
 // =========================================================
 @mixin app-tablet-phone($reveal-duration, $reveal-ease) {
+    @media ($phone < width <= $tablet) {
+        #root > main {
+            padding-inline: clamp(1rem, 2vw, 2rem);
+        }
+
+        .home .home-slider__track {
+            grid-auto-columns: calc((100% - #{v.$grid-gutter} * 3) / 4);
+        }
+
+        .home .home-section__products {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        .home-pick .player-photo__gray {
+            filter: none;
+        }
+    }
+
     @media (max-width: $phone) {
         .search-page__toolbar {
             flex-wrap: wrap;
