@@ -4411,6 +4411,35 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
 }
 
 // 작은 옵션 버튼 (자판 유형 · 사이즈 · 스위치 등)
+.pd-option__switches {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 0.75rem;
+    margin-top: 0.75rem;
+
+    > li { display: flex; max-width: min(100%, 7.5rem); }
+}
+
+.pd-switch {
+    display: grid;
+    align-content: center;
+    justify-items: center;
+    gap: 0.25rem;
+    width: 100%;
+    padding: 0.125rem 0;
+    color: $neutral-color-white;
+    text-align: center;
+    word-break: keep-all;
+
+    img { width: 2.0625rem; height: 2.0625rem; object-fit: contain; }
+    strong { @include label-14-sb; }
+    span { @include caption-12-r; color: $neutral-color-100; }
+
+    &.is-active strong,
+    &:hover:not(:disabled) strong { color: $main-primary-color; }
+    &:disabled { opacity: 0.45; }
+}
+
 .pd-option__chips {
     display: flex;
     flex-wrap: wrap;

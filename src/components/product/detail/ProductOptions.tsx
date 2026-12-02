@@ -5,7 +5,15 @@ import type { Product } from "../../../types/product";
 
 const won = (price?: number | null) => (price == null ? "가격 미정" : `${price.toLocaleString("ko-KR")}원`);
 const layoutLabel = "키보드 레이아웃";
+const switchLabel = "키보드 스위치";
 const standardLayouts = ["미국 배치", "한국 레이아웃"];
+const switchCards: Record<string, { name: string; feel: string; image?: string }> = {
+    "Razer™ 그린 스위치 - 택타일, 클릭키": { name: "그린 스위치", feel: "뚜렷한 걸림과 클릭음", image: "green" },
+    "Razer™ 오렌지 스위치 - 택타일함 및 조용함": { name: "오렌지 스위치", feel: "뚜렷한 걸림과 조용한 타건음", image: "orange" },
+    "Razer™ 옐로우 스위치 - 부드럽고 조용함": { name: "옐로우 스위치", feel: "부드럽고 조용한 타건감", image: "yellow" },
+    "리니어 옵티컬 스위치 (빨간색)": { name: "리니어 옵티컬 스위치", feel: "걸림 없이 부드러운 타건감" },
+    "클릭 방식 옵티컬 스위치 (보라색)": { name: "클릭 방식 옵티컬 스위치", feel: "뚜렷한 클릭감과 클릭음" },
+};
 
 // 지금 상품과의 가격 차이 (+ 96,000 원 · - 10,000 원 · 같으면 표시 안 함)
 const priceDiff = (price?: number | null, base?: number | null) => {
@@ -33,8 +41,9 @@ export const ProductOptions = ({ product }: { product: Product }) => {
         <>
             {groups.map(({ label, values }) => {
                 const isSwatch = label.includes("색상");
+                const isSwitch = label === switchLabel;
                 const isLarge = largeOptionLabels.includes(label);
-                const listClass = isSwatch ? "pd-option__swatches" : isLarge ? "pd-option__buttons" : "pd-option__chips";
+                const listClass = isSwatch ? "pd-option__swatches" : isSwitch ? "pd-option__switches" : isLarge ? "pd-option__buttons" : "pd-option__chips";
                 return (
                     <section key={label} className="pd-option">
                         <h2 className="pd-option__title">{optionLabelNames[label] ?? label}</h2>
@@ -45,6 +54,7 @@ export const ProductOptions = ({ product }: { product: Product }) => {
                                 const variant = isActive ? product : findVariant(product, label, value, isLayout);
                                 const unavailable = isLayout && (!variant || variant.soldOut || variant.stockStatus === "outOfStock");
                                 const color = swatchColors[value];
+                                const switchCard = isSwitch ? switchCards[value] : undefined;
                                 const diff = priceDiff(variant?.price, product.price);
                                 const select = () => {
                                     if (variant && variant.id !== product.id) {
@@ -57,7 +67,7 @@ export const ProductOptions = ({ product }: { product: Product }) => {
                                     <li key={value}>
                                         <button
                                             type="button"
-                                            className={`${isSwatch ? "pd-swatch" : isLarge ? "pd-choice" : "pd-chip"} ${isActive ? "is-active" : ""}`}
+                                            className={`${isSwatch ? "pd-swatch" : isSwitch ? "pd-switch" : isLarge ? "pd-choice" : "pd-chip"} ${isActive ? "is-active" : ""}`}
                                             aria-pressed={isActive}
                                             aria-label={isSwatch ? `${value} · ${won(variant?.price)}` : undefined}
                                             title={isSwatch ? `${value} · ${won(variant?.price)}` : undefined}
@@ -72,6 +82,12 @@ export const ProductOptions = ({ product }: { product: Product }) => {
                                                     </span>
                                                     <span className="pd-swatch__name">{optionValueNames[value] ?? value}</span>
                                                     {diff && <span className="pd-swatch__price">{diff}</span>}
+                                                </>
+                                            ) : switchCard ? (
+                                                <>
+                                                    {switchCard.image && <img src={`/images/products/switches/${switchCard.image}.webp`} alt="" width={33} height={33} />}
+                                                    <strong>{switchCard.name}</strong>
+                                                    <span>{switchCard.feel}</span>
                                                 </>
                                             ) : (
                                                 <>{optionValueNames[value] ?? value}{unavailable && " · 품절"}</>
