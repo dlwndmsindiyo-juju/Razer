@@ -16,7 +16,7 @@ export function TechnologyPage() {
     return (
         <div className="design-page">
             <PageHeading title="제품 기술" />
-            <nav className="design-tech__nav" aria-label="제품 기술 카테고리">
+            <div role="navigation" className="design-tech__nav" aria-label="제품 기술 카테고리">
                 {technologyCategories.map(({ slug, label }, index) => (
                     <NavLink key={label} to={slug ? basePath + "/" + slug : basePath} end>
                         <span className="design-tech__icon">
@@ -27,7 +27,7 @@ export function TechnologyPage() {
                         <span className="design-tech__label">{label}</span>
                     </NavLink>
                 ))}
-            </nav>
+            </div>
             <PageHeading title={category.title} description={category.description} as="h2" />
             {category.panels.map(({ title, description, image }) => (
                 <section className="design-tech__panel" key={title || image}

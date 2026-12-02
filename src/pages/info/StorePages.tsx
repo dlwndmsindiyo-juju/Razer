@@ -134,7 +134,7 @@ const membershipNotices = [
 
 export function MembershipPage() {
     return <div className="design-page membership-tiers">
-        <PageHero src={membershipImages.hero} mobileSrc={membershipImages.heroCompact} mobileMedia="(max-width: 1399px)">
+        <PageHero src={membershipImages.hero} mobileSrc={membershipImages.heroCompact}>
             <div className="membership-tiers__intro">
                 <strong>Razer Membership</strong>
                 <h1>레이저 회원 혜택</h1>

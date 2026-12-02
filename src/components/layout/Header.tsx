@@ -20,14 +20,29 @@ export const Header = () => {
     const isSearchOpen = openId === "search";
     // 닫히는 동안에도 내용이 보이도록 마지막으로 연 메뉴를 기억
     const [menuGroup, setMenuGroup] = useState<GnbMenu>();
+    // 메뉴는 닫힌 상태로 먼저 그린 뒤 다음 프레임에 열어야 스르륵 내려옴
+    // (처음 열 때 · 제품 → 프로모션처럼 열린 채로 탭을 바꿀 때 모두)
+    const [menuOpen, setMenuOpen] = useState(false);
+    const isMenuOpen = Boolean(openGroup) && menuOpen;
     const closeOverlay = () => setOverlay(undefined);
     const [mobileOpen, setMobileOpen] = useState(false); // 태블릿 · 모바일 햄버거 메뉴
     const closeMobile = useCallback(() => setMobileOpen(false), []);
     const toggleOverlay = (id: string) => {
         const group = gnbMenus.find(({ slug }) => slug === id);
-        if (group) setMenuGroup(group);
+        if (group) {
+            setMenuGroup(group);
+            setMenuOpen(false);
+        }
         setOverlay(openId === id ? undefined : { location: key, id });
     };
+
+    useEffect(() => {
+        if (!openGroup || menuOpen) return;
+        let frame = requestAnimationFrame(() => {
+            frame = requestAnimationFrame(() => setMenuOpen(true));
+        });
+        return () => cancelAnimationFrame(frame);
+    }, [openGroup, menuOpen]);
 
     useEffect(() => {
         if (!openId) return;
@@ -54,7 +69,7 @@ export const Header = () => {
                         </Link>
                     </h1>
 
-                    <nav className="header__nav">
+                    <div role="navigation" className="header__nav">
                         {/* GNB 메뉴 = 푸터 그룹 타이틀 (footerData 공용) */}
                         <ul className="header__menu">
                             {footerGroups.map((group) => {
@@ -74,7 +89,7 @@ export const Header = () => {
                                 );
                             })}
                         </ul>
-                    </nav>
+                    </div>
 
                     <div className="header__utils">
                         <button
@@ -110,7 +125,7 @@ export const Header = () => {
             {/* GNB 서브 메뉴 (열고 닫을 때 아래로 스르륵) */}
             {menuGroup && (
                 <>
-                    <div id="gnb-submenu" className={"mega-menu" + (openGroup ? " is-open" : "")}
+                    <div key={menuGroup.slug} id="gnb-submenu" className={"mega-menu" + (isMenuOpen ? " is-open" : "")}
                         inert={!openGroup} aria-hidden={!openGroup}>
                         <div className="mega-menu__clip">
                             <div className={`mega-menu__inner mega-menu__inner--${menuGroup.slug}`}>

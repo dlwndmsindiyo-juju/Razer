@@ -462,7 +462,7 @@ export const MyPage = () => {
             </section>
 
             {/* 탭 */}
-            <nav className="mypage__tabs" aria-label="마이페이지 메뉴">
+            <div role="navigation" className="mypage__tabs" aria-label="마이페이지 메뉴">
                 <div className="mypage__container mypage__tabs-inner">
                     {mypageTabs.map((t) => (
                         <button
@@ -476,7 +476,7 @@ export const MyPage = () => {
                         </button>
                     ))}
                 </div>
-            </nav>
+            </div>
 
             <div className="mypage__container mypage__content">
                 {isWishlist && (

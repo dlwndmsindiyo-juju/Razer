@@ -3,7 +3,7 @@ import { useState, type MouseEvent } from "react";
 import type { HomeProduct } from "../../data/homeData";
 import { getProductById } from "../../data/productData";
 import { useProductStore } from "../../store/useProductStore";
-import { useRequireMember } from "../auth/useRequireMember";
+import { useRequireMember } from "../../types/useRequireMember";
 
 interface ProductCardProps {
     product: HomeProduct;

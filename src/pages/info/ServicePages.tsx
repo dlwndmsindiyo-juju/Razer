@@ -70,11 +70,11 @@ export function FaqPage() {
             placeholder="궁금하신 점이 있다면 검색 또는 도움말 카테고리를 선택하세요."
             value={query} onChange={(event) => { setQuery(event.target.value); setActive(undefined); setPage(1); }} />
         <section className="design-panel design-faq" ref={panel}>
-            <nav className="design-tabs" aria-label="고객 가이드">
+            <div role="navigation" className="design-tabs" aria-label="고객 가이드">
                 {tabs.map(([key, label]) => <button type="button" key={key} aria-pressed={tab === key}
                     className={key === "notices" ? "design-faq__notice-tab" : undefined}
                     onClick={() => { setParams({ topic: key }); setQuery(""); setActive(undefined); setPage(1); }}>{label}</button>)}
-            </nav>
+            </div>
             {results.length ? <ol className="design-questions">
                 {pageResults.map(({ id, question, answer }, index) => <li key={id} id={"faq-item-" + id} className={active === id ? "is-open" : ""}>
                     <button type="button" aria-expanded={active === id} aria-controls={"faq-answer-" + id}
@@ -87,11 +87,11 @@ export function FaqPage() {
                     </Collapse>
                 </li>)}
             </ol> : null}
-            {results.length > 0 && pageCount > 1 && <nav className="design-faq__pages" aria-label="FAQ 페이지">
+            {results.length > 0 && pageCount > 1 && <div role="navigation" className="design-faq__pages" aria-label="FAQ 페이지">
                 {Array.from({ length: pageCount }, (_, i) => i + 1).map((number) =>
                     <button type="button" key={number} aria-label={number + "페이지"}
                         aria-current={number === currentPage ? "page" : undefined} onClick={() => goPage(number)}>{number}</button>)}
-            </nav>}
+            </div>}
             {!results.length && <p className="design-policy" role="status">
                 {normalizedQuery ? "검색 결과가 없습니다." : "등록된 안내가 없습니다."}
             </p>}

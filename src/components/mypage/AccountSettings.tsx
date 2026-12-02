@@ -838,7 +838,7 @@ export const AccountSettings = ({ section, onSection }: { section: AccountSectio
 
     return (
         <div className="account">
-            <nav className="account__nav" aria-label="계정 관리 메뉴">
+            <div role="navigation" className="account__nav" aria-label="계정 관리 메뉴">
                 {/* 모바일: 지금 메뉴를 보여주는 버튼 → 누르면 메뉴 목록이 스르륵 (PC 에서는 숨김) */}
                 <button type="button" className="account__mobile-toggle" aria-expanded={menuOpen} aria-controls="account-menu"
                     onClick={() => setMenuOpen((v) => !v)}>
@@ -871,7 +871,7 @@ export const AccountSettings = ({ section, onSection }: { section: AccountSectio
                 <button type="button" className="mypage__line-btn account__logout" onClick={() => setLoggingOut(true)}>
                     로그아웃
                 </button>
-            </nav>
+            </div>
 
             <section className="account__content">
                 <h2 className="mypage__section-title">{current.label}</h2>

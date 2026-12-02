@@ -10,7 +10,7 @@ import { getCustomConfig, getCustomPath } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
 import { useProductStore } from "../../store/useProductStore";
 import { Breadcrumb } from "../../components/common/Breadcrumb";
-import { useRequireMember } from "../../components/auth/useRequireMember";
+import { useRequireMember } from "../../types/useRequireMember";
 import type { Product } from "../../types/product";
 import { ImageOrText } from "../../components/common/ImageOrText";
 import { ProductGallery } from "../../components/product/detail/ProductGallery";

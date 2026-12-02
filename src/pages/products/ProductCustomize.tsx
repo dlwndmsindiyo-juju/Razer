@@ -5,6 +5,8 @@ import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview
 import { keyboardActions } from "../../data/detailData";
 import { getCustomConfig } from "../../data/customData";
 import { CustomStudio } from "./CustomStudio";
+import { customizeImages } from "../../data/pageImages";
+import { useMediaQuery } from "../../types/useMediaQuery";
 import type { Product } from "../../types/product";
 import type { mountKeyboardScene, SwitchFeel, ViewAngle } from "./keyboardScene";
 import "../../style/ProductCustomize.scss";
@@ -280,8 +282,22 @@ function ProductViewer({ product }: { product: Product }) {
     );
 }
 
+// 모바일(699 이하) 안내: 커스터마이징은 PC 전용 · 헤더 푸터는 그대로 · 아래 홈으로 돌아가기
+function CustomizeUnavailable() {
+    return (
+        <section className="product-customize-unavailable" aria-label="커스터마이징 안내">
+            <img className="product-customize-unavailable__art" src={customizeImages.unavailable} alt="" width={130} height={130} />
+            <p>모바일에서는 <strong>지원하지 않는 기능</strong>입니다.</p>
+            <p><strong>PC버전</strong>을 이용해주세요.</p>
+            <Link to="/" className="btn btn--primary product-customize-unavailable__home">홈으로 돌아가기</Link>
+        </section>
+    );
+}
+
 export function ProductCustomize() {
     const { category, productId } = useParams();
+    const isPhone = useMediaQuery("(max-width: 699px)");
+    if (isPhone) return <CustomizeUnavailable />;
     const product = /^\d+$/.test(productId ?? "") ? getProductById(Number(productId)) : undefined;
     // 마우스 · 마우스 패드 커스텀 (Razer Customs · Orochi V2 · Gigantus V2)
     const custom = product && product.category === category ? getCustomConfig(product) : undefined;

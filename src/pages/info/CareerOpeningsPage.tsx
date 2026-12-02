@@ -149,11 +149,11 @@ export function CareerOpeningsPage() {
                         <span>{job.id}</span>
                     </li>)}
                 </ul> : <p className="design-company__empty">검색 조건에 맞는 채용 공고가 없습니다.</p>}
-                {pageCount > 1 && <nav className="design-openings__paging" aria-label="채용 공고 페이지">
+                {pageCount > 1 && <div role="navigation" className="design-openings__paging" aria-label="채용 공고 페이지">
                     <button type="button" disabled={page === 1} onClick={() => setPage(page - 1)}>이전</button>
                     <span aria-live="polite">{page} / {pageCount}</span>
                     <button type="button" disabled={page === pageCount} onClick={() => setPage(page + 1)}>다음</button>
-                </nav>}
+                </div>}
             </section>
             <aside className="design-openings__aside">
                 <h2>Razer 채용 소개</h2>
