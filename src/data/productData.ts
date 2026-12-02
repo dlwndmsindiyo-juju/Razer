@@ -16,7 +16,7 @@ export const categoryLabels: Record<ProductCategory, string> = {
     "contentCreation": "콘텐츠 제작"
 };
 export const collectionLabels: Record<ProductCollection, string> = {
-    exclusive: "독점",
+    exclusive: "Razer 굿즈",
     collab: "콜라보",
     new: "신제품",
 };
@@ -15473,10 +15473,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "미국 배치"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -15893,10 +15889,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "미국 배치"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -18438,10 +18430,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "미국 배치"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -23357,10 +23345,6 @@ export const productData: Product[] = [
             {
                 "label": "색상 / 디자인",
                 "value": "Minecraft Edition"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -24555,10 +24539,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "미국 배치"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -30580,10 +30560,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 스위치",
                 "value": "Razer™ 그린 스위치 - 택타일, 클릭키"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -30914,10 +30890,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "한국 레이아웃"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -31907,10 +31879,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "미국 배치"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -33603,10 +33571,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "미국 배치"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -34039,10 +34003,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "한국 레이아웃"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -36435,10 +36395,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "전통 중국어 레이아웃"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -36788,10 +36744,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "미국 배치"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -37139,10 +37091,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "미국 배치"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -37826,10 +37774,6 @@ export const productData: Product[] = [
             {
                 "label": "키보드 레이아웃",
                 "value": "미국 배치"
-            },
-            {
-                "label": "키보드 스위치",
-                "value": "Razer™ 그린 스위치 - 택타일"
             }
         ],
         "options": [
@@ -119410,7 +119354,8 @@ export const findVariant = (product: Product, label: string, value: string, exac
 
 // 배지 표기 (데이터 원문 → 화면 문구)
 const badgeLabels: Record<string, string> = {
-    "RAZER 독점": "독점",
+    "RAZER 독점": collectionLabels.exclusive,
+    "독점": collectionLabels.exclusive,
     "무료 선물": "사은품 증정",
 };
 export const getBadgeLabel = (badge?: string) => (badge ? (badgeLabels[badge] ?? badge) : undefined);

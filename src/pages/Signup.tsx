@@ -73,8 +73,11 @@ export const Signup = () => {
                     <Link to="/" className="auth__logo" aria-label="Razer 홈">
                         <img src="/icons/logo.svg" alt="Razer" />
                     </Link>
-                    <h1 className="auth__title">Razer ID 계정 만들기</h1>
-                    <p className="auth__desc">Razer ID는 모든 Razer 서비스에서 사용할 수 있는 통합 계정입니다.</p>
+                    <h1 className="auth__title">Razer 회원가입</h1>
+                    <p className="auth__desc">
+                        <span className="text-line">Razer가 처음이신가요?</span>
+                        <span className="text-line">회원가입 후 다양한 혜택을 누려보세요.</span>
+                    </p>
                 </div>
 
                 <SocialLogin redirectTo={redirectTo} />
@@ -148,13 +151,13 @@ export const Signup = () => {
                     <div className="auth__submit-wrap">
                         {formError && <p className="auth__form-error" role="alert">{formError}</p>}
                         <button type="submit" className="auth__submit" disabled={loading}>
-                            {loading ? "계정 만드는 중..." : "동의 및 생성"}
+                            {loading ? "계정 만드는 중..." : "동의 및 계정 생성"}
                         </button>
                     </div>
                 </form>
 
                 <div className="auth__switch">
-                    <p>이미 계정이 있으신가요?</p>
+                    <p>계정이 있으신가요?</p>
                     <Link to="/login" state={location.state}>로그인</Link>
                 </div>
             </div>

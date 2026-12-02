@@ -1,5 +1,6 @@
 import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link } from "react-router-dom";
+import { InlineToast } from "../../components/common/InlineToast";
 import { getProductById } from "../../data/productData";
 import { choiceImage, customCartId, getCustomArtwork, getCustomPath, type CustomArtwork, type CustomChoice, type CustomConfig } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
@@ -188,9 +189,16 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     const addToCart = () => {
         if (!requireMember()) return;
         const keys = isMouse ? [config.key, color?.key ?? "", mousePrint?.key ?? "none", shell?.key ?? "none"] : [config.key, size?.key ?? "", design?.key ?? ""];
+        const id = customCartId(keys);
+        const cart = useCartStore.getState();
+        if (cart.items.some((item) => item.id === id)) {
+            cart.removeItem(id);
+            setToast("장바구니 담기를 취소했습니다.");
+            return;
+        }
         addCustomItem({
             ...product,
-            id: customCartId(keys),
+            id,
             title: `${config.title} 커스텀`,
             price,
             image: choiceImage(previewChoice ?? { key: "", label: "", productId: product.id }) || product.image,
@@ -198,7 +206,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
             count: 1,
             link: getCustomPath(product),
         });
-        setToast("장바구니에 담았어요.");
+        setToast("장바구니에 제품을 담았습니다.");
     };
 
     const changeView = (index: number) => {
@@ -374,12 +382,8 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                 </div>
             </div>
 
-            {toast && (
-                <p className="pd-toast" role="status">
-                    <img className="pd-toast__icon" src="/icons/check.svg" alt="" />
-                    {toast} <Link to="/cart">장바구니 보기</Link>
-                </p>
-            )}
+            <InlineToast floating text={toast} onClose={() => setToast("")}
+                action={toast === "장바구니에 제품을 담았습니다." && <Link to="/cart">장바구니 보기</Link>} />
         </section>
     );
 }

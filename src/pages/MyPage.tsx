@@ -1,5 +1,5 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
-import { Link, Navigate, useSearchParams } from "react-router-dom";
+import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import { useProductStore } from "../store/useProductStore";
 import { useCartStore } from "../store/useCartStore";
@@ -7,6 +7,7 @@ import { getProductById } from "../data/productData";
 import { formatPrice } from "../data/searchData";
 import { bestProductIds } from "../data/homeData";
 import { supportPath } from "../data/collabData";
+import { firstOrderShippingCoupon, getFreeShippingBenefit, membershipGrades, welcomeCoupon } from "../data/membershipData";
 import {
     RECENT_ORDER_COUNT,
     formatPayment,
@@ -395,6 +396,7 @@ export const MyPage = () => {
     const { user, authReady, onUpdateProfile } = useAuthStore();
     const { hearts, orderList, registeredList } = useProductStore();
     const [searchParams, setSearchParams] = useSearchParams();
+    const { pathname, search, hash, key } = useLocation();
     const [modal, setModal] = useState<MypageModal>(null);
     const [toast, setToast] = useState(""); // 모바일 접수 안내 (지원 요청)
     const registerProduct = useRegisterProduct();
@@ -410,13 +412,26 @@ export const MyPage = () => {
         window.scrollTo(0, 0);
     }, [tab, orderParam, isWishlist, section]);
 
+    useEffect(() => {
+        if (!authReady || !user || tab !== "coupons" || hash !== "#coupon-box") return;
+        const couponBox = document.getElementById("coupon-box");
+        couponBox?.focus({ preventScroll: true });
+        couponBox?.scrollIntoView({ block: "start" });
+    }, [authReady, user?.uid, tab, hash, key]);
+
     // 로그인 확인 전에는 대기, 비로그인이면 로그인 페이지로
     if (!authReady) return null;
-    if (!user) return <Navigate to="/login" state={{ from: "/mypage" }} replace />;
+    if (!user) return <Navigate to="/login" state={{ from: pathname + search + hash }} replace />;
 
     // 계정의 실제 주문만 (최신 주문이 위로)
     const orders = [...orderList].sort((a, b) => b.date.localeCompare(a.date));
     const name = user.nickname || user.name || "Razer 회원";
+    const grade = membershipGrades[user.membershipGrade ?? "welcome"] ?? membershipGrades.welcome;
+    const usedWelcomeCoupon = orders.some(({ welcomeCouponDiscount }) => welcomeCouponDiscount);
+    const recurringFreeShipping = getFreeShippingBenefit(user, orders.length) === "membership";
+    const shippingCouponStatus = orders.some(({ firstOrderShippingDiscount }) => firstOrderShippingDiscount)
+        ? "사용 완료"
+        : orders.length === 0 ? "사용 가능 · 첫 주문 결제 시 자동 적용" : "첫 주문 완료 · 사용 기간 종료";
     const changeTab = (key: MypageTab) => setSearchParams(key === "home" ? {} : { tab: key });
     const detailOrder = tab === "orders" && orderParam ? orders.find((o) => String(o.id) === orderParam) : undefined;
     const closeModal = () => setModal(null);
@@ -453,7 +468,10 @@ export const MyPage = () => {
                     <span className="mypage__avatar">
                         {user.profile ? <img src={user.profile} alt="" /> : <img src="/icons/user.svg" alt="" className="mypage__avatar-default" />}
                     </span>
-                    <h1 className="mypage__name">{name}님</h1>
+                    <h1 className="mypage__name">{name}님 <span className="mypage__grade">
+                        {"badge" in grade && <img src={grade.badge} width={16} height={16} alt="" />}
+                        {grade.label}
+                    </span></h1>
                     <button type="button" className={`mypage__line-btn mypage__profile-btn${tab !== "home" || isWishlist ? " mypage__profile-btn--mobile" : ""}`}
                         onClick={() => setSearchParams({ tab: "account", section: "profile" })}>
                         프로필 설정
@@ -479,6 +497,33 @@ export const MyPage = () => {
             </div>
 
             <div className="mypage__container mypage__content">
+                {tab === "coupons" && <section className="mypage__section" id="coupon-box" tabIndex={-1} aria-label="쿠폰함">
+                    <SectionHead title="쿠폰함" />
+                    <div className="mypage-coupons">
+                        {user.welcomeCouponIssuedAt ? <div className="member-coupon">
+                            <img src={welcomeCoupon.image} alt="" width={205} height={122} />
+                            <div>
+                                <h2>{welcomeCoupon.name}</h2>
+                                <p>{welcomeCoupon.amount.toLocaleString("ko-KR")}원 할인</p>
+                                <p>{usedWelcomeCoupon ? "사용 완료" : "사용 가능 · 결제 시 적용"}</p>
+                            </div>
+                        </div> : <p className="mypage__sub">보유한 쿠폰이 없습니다.</p>}
+                        {recurringFreeShipping && <div className="member-coupon">
+                            <div><h2>회원 등급 무료배송</h2><p>매 주문에 자동 적용</p></div>
+                        </div>}
+                        {user.welcomeCouponIssuedAt && !recurringFreeShipping && <div className="member-coupon">
+                            <img src={firstOrderShippingCoupon.image} alt="" width={205} height={122} />
+                            <div>
+                                <h2>{firstOrderShippingCoupon.name}</h2>
+                                <p>{shippingCouponStatus}</p>
+                            </div>
+                        </div>}
+                        {"coupon" in grade && <div className="member-coupon">
+                            <img src={grade.coupon} alt="" width={205} height={122} />
+                            <div><h2>{grade.label} 등급 혜택</h2><p>등급 혜택 안내</p></div>
+                        </div>}
+                    </div>
+                </section>}
                 {isWishlist && (
                     <section className="mypage__section">
                         <Panel title="위시리스트" icon={<HeartIcon />}>

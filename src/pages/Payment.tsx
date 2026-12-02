@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCartStore } from "../store/useCartStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { useProductStore } from "../store/useProductStore";
 import { formatOrderNumber } from "../types/mypageData";
-import { detailGifts } from "../data/detailData";
+import { firstOrderShippingCoupon, getFreeShippingBenefit, welcomeCoupon } from "../data/membershipData";
 import { getProductById } from "../data/productData";
 import { subtotal } from "../data/checkoutData";
 import type { Address, PaymentCard } from "../types/auth";
@@ -17,7 +17,6 @@ import { AddressModal, Dropdown, OrderInfoModal, cardIssuers, type OrderBuyer } 
 
 const FREE_SHIPPING = 139900;
 const SHIPPING_FEE = 13200; // 기본 배송 (139,900원 미만)
-const GIFTS_VISIBLE = 3;
 
 const methods = [
     { id: "apple", label: "Apple Pay로 결제하기" },
@@ -32,6 +31,7 @@ const memoOptions = ["문 앞에 놓아주세요", "경비실에 맡겨주세요
 const DIRECT = "직접 입력";
 const NEW_CARD = "새 카드 입력";
 const ADD_ADDRESS = "+ 배송지 추가";
+const NO_COUPON = "쿠폰 사용 안 함";
 const addressLabel = (item: { name: string; address: string }) => `${item.name} · ${item.address}`;
 // 저장된 주소 "(03706) 도로명 주소, 상세 주소" → 시안처럼 도로명 / 상세 / (우편번호) 세 줄
 const addressLines = (address: string) => {
@@ -78,8 +78,7 @@ export function Payment() {
     const [orderOpen, setOrderOpen] = useState(false);
 
     // 배송지 (기본 배송지 · 없으면 "배송지 추가" → 받는 사람 · 연락처 · 주소 입력 팝업)
-    const [guestAddresses, setGuestAddresses] = useState<Address[]>([]); // 비로그인 주문용 (저장 안 함)
-    const addresses = [...(user?.addresses ?? []), ...guestAddresses];
+    const addresses = user?.addresses ?? [];
     const [addressId, setAddressId] = useState("");
     const [editAddress, setEditAddress] = useState(false);
     const [addressOpen, setAddressOpen] = useState(false);
@@ -93,7 +92,10 @@ export function Payment() {
     const [card, setCard] = useState({ issuer: cardIssuers[0], number: "", expiry: "", password: "", installment: installments[0] });
     const [receipt, setReceipt] = useState(false);
     const [agreed, setAgreed] = useState(false);
-    const [showAllGifts, setShowAllGifts] = useState(false);
+    const [selectedCoupon, setSelectedCoupon] = useState(NO_COUPON);
+    const [couponUnavailable, setCouponUnavailable] = useState(false);
+    const [shippingCouponUnavailable, setShippingCouponUnavailable] = useState(false);
+    const orders = useProductStore((store) => store.orderList);
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
     const submitting = useRef(false);
@@ -120,15 +122,12 @@ export function Payment() {
         setOrderOpen(false);
     };
 
-    // 배송지 추가 저장: 로그인이면 계정에 저장 (기본 배송지 처리) · 아니면 이번 주문에만
+    // 배송지 추가 저장: 계정에 저장하고 기본 배송지를 반영
     const saveAddress = async (next: Address) => {
-        if (user) {
-            const base = user.addresses ?? [];
-            const isDefault = !!next.isDefault || base.length === 0;
-            await onUpdateProfile({ addresses: [...base.map((item) => (isDefault ? { ...item, isDefault: false } : item)), { ...next, isDefault }] });
-        } else {
-            setGuestAddresses((prev) => [...prev, next]);
-        }
+        if (!user) return;
+        const base = user.addresses ?? [];
+        const isDefault = !!next.isDefault || base.length === 0;
+        await onUpdateProfile({ addresses: [...base.map((item) => (isDefault ? { ...item, isDefault: false } : item)), { ...next, isDefault }] });
         setAddressId(next.id);
         setEditAddress(false);
         setAddressOpen(false);
@@ -136,9 +135,20 @@ export function Payment() {
     const enteringCard = method === "card" && !cards.find((item) => item.id === cardId);
 
     const price = subtotal(selected);
-    const shipping = price >= FREE_SHIPPING ? 0 : SHIPPING_FEE;
-    const total = price + shipping;
-    const gifts = useMemo(() => (selected.length ? detailGifts : []), [selected.length]);
+    const standardShipping = price >= FREE_SHIPPING ? 0 : SHIPPING_FEE;
+    const shippingBenefit = getFreeShippingBenefit(user, orders.length);
+    const recurringFreeShipping = shippingBenefit === "membership";
+    const canUseShippingCoupon = shippingBenefit === "first-order" && !shippingCouponUnavailable;
+    const shippingDiscount = canUseShippingCoupon ? standardShipping : 0;
+    const shipping = recurringFreeShipping ? 0 : standardShipping - shippingDiscount;
+    const canUseCoupon = Boolean(user?.welcomeCouponIssuedAt) && !couponUnavailable
+        && !orders.some(({ welcomeCouponDiscount }) => welcomeCouponDiscount);
+    const couponDiscount = canUseCoupon && selectedCoupon === welcomeCoupon.name ? Math.min(price, welcomeCoupon.amount) : 0;
+    const couponOptions = [
+        NO_COUPON,
+        ...(canUseCoupon ? [welcomeCoupon.name] : []),
+    ];
+    const total = price + shipping - couponDiscount;
 
     if (!selected.length) return <section className="design-page design-empty pay-page">
         <h1 className="pay-page__title">결제하기</h1>
@@ -193,12 +203,23 @@ export function Payment() {
                     ...(link ? { link } : {}),
                 })),
                 price: total,
+                ...(couponDiscount > 0 ? { welcomeCouponDiscount: couponDiscount } : {}),
+                ...(shippingDiscount > 0 ? { firstOrderShippingDiscount: shippingDiscount } : {}),
                 status: "테스트 주문 완료",
                 payment: { method, ...(last4 ? { last4 } : {}) },
             });
             navigate("/checkout/complete", { replace: true, state: { previewNumber: formatOrderNumber(id, true), orderId: id } });
-        } catch {
-            setError("주문을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+        } catch (error) {
+            if (error instanceof Error && error.message === "welcome-coupon-unavailable") {
+                setCouponUnavailable(true);
+                setSelectedCoupon(NO_COUPON);
+                setError("WELCOME 쿠폰이 이미 사용됐어요. 변경된 결제 금액을 확인해 주세요.");
+            } else if (error instanceof Error && error.message === "shipping-coupon-unavailable") {
+                setShippingCouponUnavailable(true);
+                setError("첫 주문 무료배송 혜택을 적용할 수 없어요. 변경된 결제 금액을 확인해 주세요.");
+            } else {
+                setError("주문을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+            }
         } finally {
             submitting.current = false;
             setSaving(false);
@@ -287,25 +308,19 @@ export function Payment() {
                         value={memoText} onChange={(event) => setMemoText(event.target.value)} />}
                 </section>
 
-                {/* 사은품 */}
-                {gifts.length > 0 && <section className="pay-section">
-                    <h2 className="pay-panel__title">사은품</h2>
-                    <p className="pay-panel__desc">이 제품 구매시 함께 제공되는 제품(들)</p>
-                    <ul className="pay-gifts">
-                        {(showAllGifts ? gifts : gifts.slice(0, GIFTS_VISIBLE)).map((gift) => <li key={gift.title}>
-                            <span className="pay-gifts__image" aria-hidden="true">
-                                {gift.image ? <img src={gift.image} alt="" /> : gift.kind !== "credit" && <span>사은품</span>}
-                            </span>
-                            <div>
-                                <strong>{gift.title}</strong>
-                                <p>{gift.desc}</p>
-                                {gift.kind !== "credit" && <b>{gift.price}</b>}
-                            </div>
-                        </li>)}
-                    </ul>
-                    {gifts.length > GIFTS_VISIBLE && <button type="button" className="pay-more" onClick={() => setShowAllGifts(!showAllGifts)}>
-                        {showAllGifts ? "접기" : "더보기"}
-                    </button>}
+                {(canUseCoupon || canUseShippingCoupon || recurringFreeShipping) && <section className="pay-section">
+                    <h2 className="pay-panel__title">쿠폰</h2>
+                    {canUseCoupon && <div className="pay-dropdown pay-dropdown--filled">
+                        <Dropdown label="사용할 쿠폰" options={couponOptions} disabled={saving}
+                            value={couponOptions.includes(selectedCoupon) ? selectedCoupon : NO_COUPON}
+                            onChange={setSelectedCoupon} />
+                    </div>}
+                    {canUseShippingCoupon && <p className="pay-coupon-note">
+                        {shippingDiscount > 0
+                            ? `${firstOrderShippingCoupon.name}이 자동 적용되었습니다.`
+                            : "첫 구매 무료배송 쿠폰은 배송비가 있는 첫 주문에 자동 적용됩니다. 이 주문은 기본 무료배송 대상입니다."}
+                    </p>}
+                    {recurringFreeShipping && <p className="pay-coupon-note">회원 등급 무료배송 혜택이 매 주문에 자동 적용됩니다.</p>}
                 </section>}
             </div>
 
@@ -315,9 +330,9 @@ export function Payment() {
                     <h2 className="pay-panel__title">최종 결제금액</h2>
                     <ul className="pay-total">
                         <li><span>상품 가격</span><b>{won(price)}</b></li>
-                        <li><span>쿠폰 할인</span><b>{won(0)}</b></li>
+                        <li><span>쿠폰 할인</span><b>{couponDiscount > 0 ? "−" : ""}{won(couponDiscount)}</b></li>
                         <li><span>포인트 사용</span><b>{won(0)}</b></li>
-                        <li><span>배송비</span><b>{shipping > 0 ? "+" : ""}{won(shipping)}</b></li>
+                        <li><span>{recurringFreeShipping ? "배송비 · 회원 등급 무료배송 적용" : shippingDiscount > 0 ? "배송비 · 첫 구매 무료배송 적용" : "배송비"}</span><b>{shipping > 0 ? "+" : ""}{won(shipping)}</b></li>
                     </ul>
                     <p className="pay-total__sum"><span>총 결제 금액</span><strong>{won(total)}</strong></p>
                 </section>
