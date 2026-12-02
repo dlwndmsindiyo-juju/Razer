@@ -3279,6 +3279,60 @@ $phone: 699px;
             }
         }
     }
+
+    @media ($phone < width <= $tablet) {
+        body .header .search-overlay {
+            .search-overlay__popular,
+            .search-overlay__categories {
+                margin: 2rem 1.5rem 0;
+            }
+
+            .search-overlay__popular a {
+                height: 3.5rem;
+                gap: 1.25rem;
+            }
+
+            .search-overlay__popular-title {
+                @include v.heading-24-sb;
+            }
+
+            .search-overlay__word {
+                @include v.heading-20-sb;
+            }
+
+            .search-overlay__rank,
+            .search-overlay__top {
+                @include v.label-14-sb;
+            }
+
+            .search-overlay__rank {
+                width: 1.5rem;
+            }
+
+            .search-overlay__arrow {
+                width: 1.5rem;
+                height: 1.5rem;
+            }
+
+            .search-overlay__categories {
+                padding-top: 2rem;
+
+                strong {
+                    @include v.heading-20-sb;
+                }
+
+                ul {
+                    gap: 0.75rem;
+                }
+
+                a {
+                    @include v.body-16-r;
+                    height: 3.25rem;
+                    padding-inline: 1.25rem;
+                }
+            }
+        }
+    }
 }
 
 // =========================================================

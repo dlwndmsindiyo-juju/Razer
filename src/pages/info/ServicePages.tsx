@@ -13,10 +13,12 @@ import { Collapse } from "../../components/common/Collapse";
 const servicePath = "/info/service/";
 // FAQ 탭 (시안 순서) · 배송 · 복원 안내는 "자주 묻는 질문"에 함께
 const tabs = [
+    ["notices", "공지사항"],
     ["questions", "자주 묻는 질문 FAQ"], ["terms", "이용약관"], ["contact", "1 : 1 문의"],
     ["privacy", "개인 정보 처리 방침"], ["returns", "교환 및 환불"],
 ] as const;
 const faqTopics = {
+    notices: [],
     questions: [...orderHelp, ...shippingHelp, ...warrantyHelp, ...silverHelp, ...restorifyHelp],
     terms: [...termsHelp, ...warrantyHelp.filter(({ id }) => id === "warranty-7")],
     contact: [],
@@ -70,6 +72,7 @@ export function FaqPage() {
         <section className="design-panel design-faq" ref={panel}>
             <nav className="design-tabs" aria-label="고객 가이드">
                 {tabs.map(([key, label]) => <button type="button" key={key} aria-pressed={tab === key}
+                    className={key === "notices" ? "design-faq__notice-tab" : undefined}
                     onClick={() => { setParams({ topic: key }); setQuery(""); setActive(undefined); setPage(1); }}>{label}</button>)}
             </nav>
             {results.length ? <ol className="design-questions">

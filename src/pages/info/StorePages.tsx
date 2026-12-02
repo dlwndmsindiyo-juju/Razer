@@ -134,7 +134,7 @@ const membershipNotices = [
 
 export function MembershipPage() {
     return <div className="design-page membership-tiers">
-        <PageHero src={membershipImages.hero}>
+        <PageHero src={membershipImages.hero} mobileSrc={membershipImages.heroCompact} mobileMedia="(max-width: 1399px)">
             <div className="membership-tiers__intro">
                 <strong>Razer Membership</strong>
                 <h1>레이저 회원 혜택</h1>
@@ -157,7 +157,7 @@ export function MembershipPage() {
                 <span className="membership-tiers__label">BENEFIT 2</span>
                 <h2 id="membership-tier-heading">등급별 혜택</h2>
                 <div className="membership-tiers__table-scroll" role="region" aria-labelledby="membership-tier-heading" tabIndex={0}>
-                    <table>
+                    <table className="membership-tiers__table-wide">
                         <thead><tr>
                             <td className="membership-tiers__corner" />
                             {membershipTiers.map(({ name, color, mark }) => <th key={name} scope="col" data-tier={color}>
@@ -171,6 +171,22 @@ export function MembershipPage() {
                                 {discount || "-"}{limit && <span className="text-line">(최대 {limit})</span>}
                             </td>)}</tr>
                         </tbody>
+                    </table>
+                    <table className="membership-tiers__table-compact">
+                        <thead><tr>
+                            <td className="membership-tiers__corner" />
+                            <th scope="col">기준</th><th scope="col">적립금</th><th scope="col">할인혜택</th>
+                        </tr></thead>
+                        <tbody>{membershipTiers.map(({ name, color, mark, criteria, discount, limit }) => <tr key={name}>
+                            <th scope="row" data-tier={color}>
+                                {mark && <span className="membership-tiers__mark" aria-hidden="true">{mark}</span>}
+                                {name}
+                            </th>
+                            <td>{criteria}</td>
+                            {color === "welcome" && <td>신규가입 5,000원</td>}
+                            {color === "silver" && <td rowSpan={membershipTiers.length - 1}>구매 금액의 1%<span className="text-line">추가 적립</span></td>}
+                            <td>{discount || "-"}{limit && <span className="text-line">(최대 {limit})</span>}</td>
+                        </tr>)}</tbody>
                     </table>
                 </div>
             </section>

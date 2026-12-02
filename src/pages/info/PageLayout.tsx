@@ -17,9 +17,14 @@ export function PageHeading({ title, description, as: Heading = "h1" }: {
     </header>;
 }
 
-export function PageHero({ src, mobileSrc, children }: { src: string; mobileSrc?: string; children?: ReactNode }) {
+export function PageHero({ src, mobileSrc, mobileMedia = "(max-width: 699px)", children }: {
+    src: string;
+    mobileSrc?: string;
+    mobileMedia?: string;
+    children?: ReactNode;
+}) {
     return <><div className="design-hero">
-        <picture>{mobileSrc && <source srcSet={mobileSrc} media="(max-width: 699px)" />}<img src={src} alt="" /></picture>
+        <picture>{mobileSrc && <source srcSet={mobileSrc} media={mobileMedia} />}<img src={src} alt="" /></picture>
         {children && <div className="design-hero__content design-container">{children}</div>}
     </div>
         {/* 경로 표시: 히어로 바로 아래 */}
