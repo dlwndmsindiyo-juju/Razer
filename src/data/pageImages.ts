@@ -35,6 +35,7 @@ export const exclusiveImages = {
 // ---------- 제품 > Razer 멤버십 ----------
 export const membershipImages = {
     hero: img("membership/tier-hero.png"),
+    heroCompact: img("membership/tier-hero-compact.webp"),
     signupCredit: img("membership/signup-credit.png"),
     firstOrderShipping: img("membership/first-order-shipping.png"),
     info: ui("info"),
