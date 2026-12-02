@@ -29,7 +29,7 @@ import { FaqPage, SupportPage, WarrantyPage } from "./pages/info/ServicePages";
 import { CareersPage, ContactPage, RazerCarePage, SustainabilityPage, ZVenturesPage } from "./pages/info/CompanyPages";
 import { CareerOpeningsPage } from "./pages/info/CareerOpeningsPage";
 import { careerOpeningsPath } from "./data/companyData";
-import { BuyingGuidePage, ExclusivesPage, MembershipPage } from "./pages/info/StorePages";
+import { BuyingGuidePage, ExclusivesPage, MembershipPage, ProductExplorePage } from "./pages/info/StorePages";
 import { TechnologyPage } from "./pages/info/TechnologyPage";
 import { Breadcrumb } from "./components/common/Breadcrumb";
 
@@ -93,8 +93,10 @@ function App() {
           {/* 프로모션 알아보기 (PDF 화면) · 콜라보 상세 (콜라보 카드에서 이동) */}
           <Route path="/info/promotion/promotions" element={<PromotionPage />} />
           <Route path="/info/product/how-to-buy" element={<BuyingGuidePage />} />
+          <Route path="/info/product/explore" element={<ProductExplorePage />} />
           <Route path="/info/product/razer-exclusives" element={<ExclusivesPage />} />
-          <Route path="/info/product/membership" element={<MembershipPage />} />
+          <Route path="/info/product/membership" element={<Navigate to="/info/service/membership" replace />} />
+          <Route path="/info/service/membership" element={<MembershipPage />} />
           <Route path="/info/promotion/technology/:technology?" element={<TechnologyPage />} />
           <Route path="/info/promotion/esports" element={<EsportsPage />} />
           <Route path="/info/promotion/esports/niko" element={<NikoPage />} />

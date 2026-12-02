@@ -129,7 +129,7 @@ export const Header = () => {
                                             <ul className="mega-menu__grid">
                                                 {productMenu.categories.map((category) => (
                                                     <li key={category.slug}>
-                                                        <Link to={getCategoryPath(category.slug)} className="mega-menu__tile" onClick={closeOverlay}>
+                                                        <Link to={getCategoryPath(category.slug)} state={{ breadcrumbRoot: menuGroup.slug }} className="mega-menu__tile" onClick={closeOverlay}>
                                                             <span className="mega-menu__thumb">
                                                                 {category.image ? <img src={category.image} alt="" /> : <span className="mega-menu__no-image">{category.label}</span>}
                                                             </span>
@@ -148,7 +148,7 @@ export const Header = () => {
                                             <ul className="mega-menu__links">
                                                 {productMore.links.map((link) => (
                                                     <li key={link.to}>
-                                                        <Link to={link.to} onClick={closeOverlay}>
+                                                        <Link to={link.to} state={{ breadcrumbRoot: menuGroup.slug }} onClick={closeOverlay}>
                                                             {link.label}
                                                             <img src="/icons/ui/chevron-right.svg" alt="" />
                                                         </Link>
@@ -167,7 +167,7 @@ export const Header = () => {
                                                 <ul className="mega-menu__links mega-menu__links--tall">
                                                     {column.links.map((link) => (
                                                         <li key={link.to}>
-                                                            <Link to={link.to} onClick={closeOverlay}>
+                                                            <Link to={link.to} state={{ breadcrumbRoot: menuGroup.slug }} onClick={closeOverlay}>
                                                                 {link.label}
                                                                 <img src="/icons/ui/chevron-right.svg" alt="" />
                                                             </Link>

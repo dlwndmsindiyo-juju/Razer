@@ -19,7 +19,7 @@ const award2026 = "*출처: ProSettings.net, \"최고의 프로 게이밍 장비
 export const greenHero = {
     image: green("collection.webp"), // 영상 첫 화면 · 영상을 못 불러오면 이 이미지
     video: "/videos/esports/green-hero.mp4",
-    exclusive: "RAZER 독점",
+    exclusive: "Razer 굿즈",
     eyebrow: "RAZER ESPORTS GREEN 컬렉션",
     title: "그린이 바로 새로운 트렌드다",
     body: "Razer는 시작부터 Team Razer 선수들과 긴밀히 협력하여 최고 수준의 경기용 장비에 대한 기준을 지속적으로 높여왔습니다. 이들은 Razer의 e스포츠 라인을 디자인하는 데 중요한 역할을 합니다. Esports Green 컬렉션은 단순한 색상이 아니라 20년 넘게 세계 최고의 선수들과 함께 일해 온 Razer의 대담한 선언입니다.",

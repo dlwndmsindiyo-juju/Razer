@@ -18,9 +18,9 @@ export const footerGroups: FooterGroup[] = [
         slug: "product",
         title: "제품",
         pages: [
+            { slug: "explore", label: "Razer 더 알아보기" },
+            { slug: "razer-exclusives", label: "Razer 굿즈" },
             { slug: "how-to-buy", label: "구매 방법" },
-            { slug: "razer-exclusives", label: "Razer 독점" },
-            { slug: "membership", label: "Razer 멤버십" },
         ],
     },
     {
@@ -36,6 +36,7 @@ export const footerGroups: FooterGroup[] = [
         slug: "service",
         title: "서비스",
         pages: [
+            { slug: "membership", label: "Razer 멤버십" },
             { slug: "faq", label: "FAQ" },
             { slug: "registration-warranty", label: "등록 및 보증" },
             { slug: "support", label: "지원" },

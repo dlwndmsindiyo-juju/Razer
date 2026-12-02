@@ -18,7 +18,7 @@ export const buyingGuideImages = {
     partner: img("buying-guide/partner.webp"),
 };
 
-// ---------- 제품 > Razer 독점 ----------
+// ---------- 제품 > Razer 굿즈 ----------
 export const exclusiveImages = {
     hero: img("exclusive/hero-desktop.webp"),
     heroMobile: img("exclusive/hero-mobile.webp"),
@@ -34,22 +34,10 @@ export const exclusiveImages = {
 
 // ---------- 제품 > Razer 멤버십 ----------
 export const membershipImages = {
-    hero: img("membership/hero.webp"),
-    benefitEarn: img("membership/benefit-earn.svg"),
-    benefitRedeem: img("membership/benefit-redeem.svg"),
-    benefitEvents: img("membership/benefit-events.svg"),
-    promoCoupon: img("membership/promo-coupon.svg"),
-    promoEmail: img("membership/promo-email.svg"),
-    cart: ui("cart"),
+    hero: img("membership/tier-hero.png"),
+    signupCredit: img("membership/signup-credit.png"),
+    firstOrderShipping: img("membership/first-order-shipping.png"),
     info: ui("info"),
-    cyberWeekend: img("membership/cyber-weekend.webp"),
-    rewardsEcosystem: img("membership/rewards-ecosystem.webp"),
-    rewardsRedemption: img("membership/rewards-redemption.webp"),
-    rewardFirst: img("membership/reward-first.svg"),
-    rewardSecond: img("membership/reward-second.svg"),
-    earnCortex: img("membership/earn-cortex.webp"),
-    earnInsider: img("membership/earn-insider.webp"),
-    earnPartners: img("membership/earn-partners.webp"),
 };
 
 // ---------- 프로모션 > 제품 기술 (패널 이미지는 technologyData 에) ----------

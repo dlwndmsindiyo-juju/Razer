@@ -46,11 +46,11 @@ const getRecommended = (product: Product) => {
     return mixed.slice(0, 10);
 };
 
-// 제목 옆 배지 (Razer 독점 · 커스터마이징 · 사은품 증정 · 신규 · 품절) · 실제 데이터에 있는 것만
+// 제목 옆 배지 (Razer 굿즈 · 커스터마이징 · 사은품 증정 · 신규 · 품절) · 실제 데이터에 있는 것만
 const getBadges = (product: Product) => {
     const labels: string[] = [];
     const badge = getBadgeLabel(product.badge);
-    if (badge === "독점" || isInCollection(product, "exclusive")) labels.push("Razer 독점");
+    if (badge === "독점" || isInCollection(product, "exclusive")) labels.push("Razer 굿즈");
     if (product.category === "keyboards") labels.push("커스터마이징");
     if (badge && badge !== "독점") labels.push(badge);
     if (isSoldOut(product)) labels.push("품절");
@@ -59,7 +59,7 @@ const getBadges = (product: Product) => {
 
 const badgeStyles: Record<string, string> = {
     신규: "new",
-    "Razer 독점": "exclusive",
+    "Razer 굿즈": "exclusive",
     "사은품 증정": "gift",
     커스터마이징: "custom",
 };
@@ -196,7 +196,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
                         <h1 className="product-detail__title">{product.title}</h1>
                         {badges.map((badge) => (
                             <span key={badge} className="product-detail__badge" data-variant={badgeStyles[badge]}>
-                                {badge === "신규" ? "NEW" : badge === "Razer 독점" ? "독점" : badge}
+                                {badge === "신규" ? "NEW" : badge}
                             </span>
                         ))}
                     </div>

@@ -32,20 +32,15 @@ export const categories: HomeCategory[] = [
 
 // 홈의 진열 순서는 상품 ID로 관리합니다.
 export const bestProductIds = [1024, 1049, 1059, 1052, 1050, 1005];
-// 히어로 · 배너 이미지 (없으면 텍스트 표시)
-// promoVideo 가 있으면 홍보배너는 영상으로 재생됩니다.
-// heroVideo · promoVideo 가 있으면 영상으로 재생됩니다.
+// 히어로 이미지와 영상
 // 히어로 "커스터마이징 시작" → 이 키보드의 커스텀 페이지 (Razer Reclusa Mini 65% - KR)
 export const heroCustomizeProductId = 1003;
 
 export const homeImages: {
     hero?: string;
     heroVideo?: string;
-    promoBanner?: string;
-    promoVideo?: string;
 } = {
     heroVideo: "/videos/hero-video.mp4",
-    promoVideo: "/videos/EVA-banner.mp4",
 };
 
 // ---------- 프로게이머 PICK ----------

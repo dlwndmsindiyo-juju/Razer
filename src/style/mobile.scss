@@ -1641,7 +1641,7 @@ $phone: 699px;
 
         // ---------- 홍보 배너 (영상 그대로 · 높이만) ----------
         .home-promo {
-            height: 8.625rem;
+            --promo-height: 8.625rem;
             margin-top: 1.5rem;
         }
 
@@ -2024,7 +2024,7 @@ $phone: 699px;
 
         // 홍보 배너: 화면 너비 비율 그대로 (1400 에서 PC 높이)
         .home-promo {
-            height: clamp(12rem, 34vw, 29.75rem);
+            --promo-height: clamp(12rem, 34vw, 29.75rem);
         }
 
         // 셋업: 이미지 | 오른쪽 컬렉션 (오른쪽 칸 너비만 줄임)
@@ -2070,8 +2070,8 @@ $phone: 699px;
         }
     }
 
-    // 모바일 (699 이하): 햄버거 헤더 · 모바일 메뉴 · 푸터 펼침 (메인 홈은 style/mobile.scss home-phone)
-    @media (max-width: $phone) {
+    // 태블릿과 모바일은 같은 헤더 및 메뉴를 사용한다.
+    @media (max-width: $tablet) {
 
         // ---------- 헤더 (햄버거 · 로고 가운데 · 검색 · 장바구니) ----------
         body .header {
@@ -2108,31 +2108,6 @@ $phone: 699px;
             .header__icon {
                 width: 1.25rem;
                 height: 1.25rem;
-            }
-
-            // 프로모션 바: 한 줄 · 글자가 옆으로 흘러감
-            .header__promo {
-                justify-content: flex-start;
-                height: 2.25rem;
-                min-height: 0;
-                padding: 0;
-                overflow: hidden;
-            }
-
-            .header__promo-track {
-                display: flex;
-                width: max-content;
-                animation: promo-flow 18s linear infinite;
-            }
-
-            .header__promo-text {
-                @include v.caption-12-r;
-                padding-right: 3rem;
-                white-space: nowrap;
-            }
-
-            .header__promo-copy {
-                display: block;
             }
 
             .search-overlay__inner {
@@ -2380,6 +2355,69 @@ $phone: 699px;
             }
         }
 
+    }
+
+    @media ($phone < width <= $tablet) {
+        .mobile-menu {
+            --menu-scale: calc(#{$tablet + 1px} / 100vw);
+
+            &__panel { grid-template-columns: calc(6.5rem * var(--menu-scale)) minmax(0, 1fr); }
+            &__rail { padding-block: calc(1.125rem * var(--menu-scale)); }
+            &__logo img { width: calc(3rem * var(--menu-scale)); height: calc(3rem * var(--menu-scale)); }
+            &__tabs { gap: calc(0.5rem * var(--menu-scale)); margin-top: calc(1rem * var(--menu-scale)); }
+
+            &__tab {
+                width: calc(5rem * var(--menu-scale));
+                padding-block: calc(0.625rem * var(--menu-scale));
+                font-size: calc(1rem * var(--menu-scale));
+
+                >img { width: calc(1.875rem * var(--menu-scale)); height: calc(1.875rem * var(--menu-scale)); }
+                .user-avatar { width: calc(2.5rem * var(--menu-scale)); height: calc(2.5rem * var(--menu-scale)); }
+            }
+
+            &__content { padding-inline: calc(1.5rem * var(--menu-scale)); }
+            &__head { height: calc(5rem * var(--menu-scale)); }
+            &__head strong { font-size: calc(1.75rem * var(--menu-scale)); }
+            &__close img { width: calc(1.75rem * var(--menu-scale)); height: calc(1.75rem * var(--menu-scale)); }
+            &__section-title, &__box p { font-size: calc(1rem * var(--menu-scale)); }
+
+            &__links a {
+                min-height: calc(3.5rem * var(--menu-scale));
+                gap: calc(0.875rem * var(--menu-scale));
+                font-size: calc(1.125rem * var(--menu-scale));
+
+                img { width: calc(1.5rem * var(--menu-scale)); height: calc(1.5rem * var(--menu-scale)); }
+            }
+
+            &__box { padding: calc(1rem * var(--menu-scale)); }
+            &__box strong { font-size: calc(1.125rem * var(--menu-scale)); }
+        }
+
+        body .header {
+            // 태블릿의 루트 글자 크기 축소를 헤더에서만 보정한다.
+            --header-scale: calc(#{$tablet + 1px} / 100vw);
+
+            .header__gnb {
+                height: 6.4rem;
+                height: calc(4.6875rem * var(--header-scale));
+            }
+
+            .header__burger,
+            .header__icon {
+                width: 2.25rem;
+                height: 2.25rem;
+                width: calc(1.625rem * var(--header-scale));
+                height: calc(1.625rem * var(--header-scale));
+            }
+
+            .header__logo img {
+                height: 3rem;
+                height: calc(2.25rem * var(--header-scale));
+            }
+        }
+    }
+
+    @media (max-width: $phone) {
         // ---------- 푸터 (그룹은 + 를 누르면 스르륵 · 아래 링크 → 카피라이트) ----------
         body .footer {
             .footer__inner {
@@ -3087,7 +3125,7 @@ $phone: 699px;
 // App.scss 맨 아래에서 @include mobile.nav-phone
 // =========================================================
 @mixin nav-phone {
-    @media (max-width: $phone) {
+    @media (max-width: $tablet) {
         body .header .search-overlay {
             position: fixed;
             inset: 0;

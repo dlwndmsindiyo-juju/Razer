@@ -69,15 +69,14 @@ export const productMore = {
     note: "당신의 플레이에 맞는 기어를 찾아보세요.",
     links: [
         { label: "구매 방법", to: "/info/product/how-to-buy", icon: ui("store") },
-        { label: "Razer 독점", to: "/info/product/razer-exclusives", icon: ui("tag") },
-        { label: "Razer 멤버십", to: "/info/product/membership", icon: ui("account") },
+        { label: "Razer 굿즈", to: "/info/product/razer-exclusives", icon: ui("tag") },
         { label: "신제품", to: "/products/new", icon: ui("review") },
         { label: "컨트롤러", to: "/products/controllers", icon: ui("controller") }, // 시안 "레트로" 는 상품 데이터가 없어 컨트롤러로
         { label: "콘텐츠 제작", to: "/products/content-creation", icon: ui("microphone") },
     ] as MenuLink[],
 };
 
-// 모바일 제품 메뉴: 카테고리 (아이콘) → 구분선 → 구매 방법 · Razer 독점 · Razer 멤버십
+// 모바일 제품 메뉴: 카테고리 → 구분선 → 구매 방법 · Razer 굿즈
 const categoryIcons: Record<string, string> = {
     keyboards: ui("keyboard"), mice: ui("mouse"), mousepads: ui("3d-model"), audio: ui("headset"), collab: ui("tag"), goods: ui("controller"),
 };
@@ -92,7 +91,7 @@ export const gnbMenus: GnbMenu[] = [
                 title: "카테고리별",
                 links: productMenu.categories.map((c) => ({ label: c.label, to: getCategoryPath(c.slug), icon: categoryIcons[c.slug] ?? ui("tag") })),
             },
-            { title: "", links: productMore.links.slice(0, 3) },
+            { title: "", links: productMore.links.slice(0, 2) },
         ],
     },
     {
@@ -111,8 +110,7 @@ export const gnbMenus: GnbMenu[] = [
             {
                 title: "Razer 컬렉션",
                 links: [
-                    { label: "Razer 독점", to: "/info/product/razer-exclusives", icon: ui("tag") },
-                    { label: "Razer 멤버십", to: "/info/product/membership", icon: ui("account") },
+                    { label: "Razer 굿즈", to: "/info/product/razer-exclusives", icon: ui("tag") },
                     { label: "콜라보", to: "/products/collab", icon: ui("controller") },
                 ],
             },
@@ -130,6 +128,7 @@ export const gnbMenus: GnbMenu[] = [
             {
                 title: "고객 지원",
                 links: [
+                    { label: "Razer 멤버십", to: "/info/service/membership", icon: ui("account") },
                     { label: "FAQ", to: "/info/service/faq", icon: ui("help") },
                     { label: "등록 및 보증", to: "/info/service/registration-warranty", icon: ui("warranty") },
                     { label: "지원", to: "/info/service/support", icon: ui("info") },

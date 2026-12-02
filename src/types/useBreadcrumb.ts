@@ -135,16 +135,19 @@ let lastVisit: Visit | undefined;
 
 const MAX_DEPTH = 5;
 
-const resolveTrail = (key: string, pathname: string, search: string): Crumb[] => {
+const resolveTrail = (key: string, pathname: string, search: string, entryGroup?: string): Crumb[] => {
     const saved = visits.get(key);
     if (saved && saved.path === pathname + search) return saved.trail;
 
     const base = getBreadcrumb(pathname, search);
     const leaf = leafOf(pathname);
     const prev = lastVisit;
+    const entry = entryGroup ? group(entryGroup) : undefined;
     let trail = base;
 
-    if (leaf && base.length && prev && prev.trail.length && prev.pathname !== pathname) {
+    if (entry && base.length > 1) {
+        trail = [{ label: entry.title }, ...base.slice(1)];
+    } else if (leaf && base.length && prev && prev.trail.length && prev.pathname !== pathname) {
         const current = base[base.length - 1];
         const prevLeaf = leafOf(prev.pathname);
         // 커스터마이징: 그 상품 상세에서 왔을 때만 상세 경로 뒤에
@@ -156,10 +159,11 @@ const resolveTrail = (key: string, pathname: string, search: string): Crumb[] =>
             // 같은 종류 상세끼리 이동 (추천 상품 → 다른 상품): 마지막만 바꿈
             const differentProductCategory = leaf === "product" && prevLeaf === "product"
                 && prev.pathname.split("/")[2] !== pathname.split("/")[2];
-            const from = differentProductCategory ? base.slice(0, -1) : prevLeaf === leaf
+            const from = differentProductCategory ? [prev.trail[0], ...base.slice(1, -1)] : prevLeaf === leaf
                 ? prev.trail.slice(0, -1)
                 : [...prev.trail.slice(0, -1), { ...prev.trail[prev.trail.length - 1], to: prev.path }];
-            trail = [...from, current].slice(-MAX_DEPTH);
+            const next = [...from, current];
+            trail = next.length > MAX_DEPTH ? [next[0], ...next.slice(1 - MAX_DEPTH)] : next;
         }
     }
 
@@ -170,6 +174,7 @@ const resolveTrail = (key: string, pathname: string, search: string): Crumb[] =>
 };
 
 export const useBreadcrumb = () => {
-    const { pathname, search, key } = useLocation();
-    return resolveTrail(key ?? pathname + search, pathname, search);
+    const { pathname, search, key, state } = useLocation();
+    const entryGroup = typeof state?.breadcrumbRoot === "string" ? state.breadcrumbRoot : undefined;
+    return resolveTrail(key ?? pathname + search, pathname, search, entryGroup);
 };

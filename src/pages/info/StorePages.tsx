@@ -1,11 +1,34 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { collabs, getCollabPath } from "../../data/collabData";
-import { membershipCopy as copy } from "../../data/editorialData";
 import { buyingGuideImages, exclusiveImages, membershipImages } from "../../data/pageImages";
-import { getProductsByCollection } from "../../data/productData";
+import { getProductsByCollection, productData } from "../../data/productData";
+import { popularKeywords } from "../../data/searchData";
 import type { ProductCategory } from "../../types/product";
 import { CatalogCard, PageHeading, PageHero, ProductRail } from "./PageLayout";
+import { Search } from "../Search";
+
+const exploreProducts = [...new Map(productData.map((product) => [product.id, product])).values()];
+const popularProductIds = new Set(popularKeywords.flatMap((keyword) => {
+    const product = exploreProducts.find(({ title, soldOut, price }) =>
+        !soldOut && price !== null && title.startsWith(`Razer ${keyword}`));
+    return product ? [product.id] : [];
+}));
+const otherExploreProducts = exploreProducts.filter(({ id }) => !popularProductIds.has(id));
+
+function orderExploreProducts() {
+    const popularCards = exploreProducts.filter(({ id }) => popularProductIds.has(id));
+    for (let index = popularCards.length - 1; index > 0; index--) {
+        const target = Math.floor(Math.random() * (index + 1));
+        [popularCards[index], popularCards[target]] = [popularCards[target], popularCards[index]];
+    }
+    return [...popularCards, ...otherExploreProducts];
+}
+
+export function ProductExplorePage() {
+    const [products] = useState(orderExploreProducts);
+    return <Search title="Razer 더 알아보기" products={products} catalogOverview />;
+}
 
 const programs = [
     ["파트너 및 제휴사", "Razer 제휴 프로그램은 내 웹사이트에 배너 또는 링크를 배치하여 팔로워에게 Razer.com에서의 쇼핑을 추천하고 커미션을 받을 수 있는 기회입니다.\n방문자가 구매를 완료하면 Razer 제품 판매 금액의 최대 10%를 커미션으로 획득할 수 있습니다.", buyingGuideImages.affiliate],
@@ -34,7 +57,7 @@ const carbonProducts = exclusiveProducts.filter(({ title }) => /^Razer (Viper V4
 const otherExclusiveProducts = exclusiveProducts.filter(({ title }) => /^Razer (Viper V4 Pro - Esports Green Edition|Raiju V3 Pro Signature Edition)$/i.test(title));
 const featuredGroups = [
     { title: "RAZER 카본 파이버 컬렉션", products: carbonProducts },
-    { title: "Razer 독점 템", products: otherExclusiveProducts },
+    { title: "Razer 굿즈", products: otherExclusiveProducts },
 ];
 const featuredCollabCards = [
     ["honkai", exclusiveImages.collabs.honkai, "RAZER | HONKAI : STAR RAIL | CTRL + ALT + WIN", "모든 전투가 하나의 게임에 불과한 은하계에서, 무적 모드로 플레이하는 게이머는 오직 단 한 명뿐입니다."],
@@ -50,7 +73,7 @@ export function ExclusivesPage() {
     return <div className="design-page design-exclusive">
         <PageHero src={exclusiveImages.hero} mobileSrc={exclusiveImages.heroMobile} />
         <div className="design-container">
-            <PageHeading title="Razer 독점" description="공식 온라인 스토어에서만 구매할 수 있는 고유한 제품을 알아보세요" />
+            <PageHeading title="Razer 굿즈" description="공식 온라인 스토어에서만 구매할 수 있는 고유한 제품을 알아보세요" />
             <div className="design-grid design-grid--two design-exclusive__featured">
                 {featuredGroups.map(({ title, products }) =>
                     <section key={title} className="design-stack">
@@ -82,69 +105,80 @@ export function ExclusivesPage() {
     </div>;
 }
 
-const benefits = [[10, 11, membershipImages.benefitEarn], [12, 13, membershipImages.benefitRedeem], [21, 22, membershipImages.benefitEvents]] as const;
-const earning = [
-    [copy.slice(33, 35).join(" "), copy.slice(39, 41).join(" "), membershipImages.earnCortex],
-    [copy.slice(35, 37).join(" "), copy.slice(41, 43).join(" "), membershipImages.earnInsider],
-    [copy.slice(37, 39).join(" "), copy.slice(43, 45).join(" "), membershipImages.earnPartners],
+const membershipTiers = [
+    { name: "WELCOME", color: "welcome", criteria: "가입 즉시", discount: "", limit: "" },
+    { name: "SILVER", color: "silver", mark: "S", criteria: "200,000원 미만", discount: "5% 할인쿠폰 2장", limit: "10,000원" },
+    { name: "GOLD", color: "gold", mark: "G", criteria: "600,000원 미만", discount: "10% 할인쿠폰 2장", limit: "20,000원" },
+    { name: "VIP", color: "vip", mark: "V", criteria: "1,000,000원 이상", discount: "15% 할인쿠폰 2장", limit: "50,000원" },
+];
+
+const membershipNotices = [
+    { title: "멤버십 유의사항", lines: [
+        "회원 등급은 직전 6개월간의 구매 실적을 반영하여 매월 1일 적용됩니다.",
+        "회원 등급은 구매 금액에서 적립금과 쿠폰 사용액을 제외한 실제 결제 금액을 기준으로 산정됩니다.",
+        "월별 특가 상품에 따라 쿠폰 또는 적립금 사용이 불가할 수 있습니다.",
+        "등급별 혜택은 당사 사정에 따라 변경될 수 있습니다.",
+        "비회원 및 네이버페이 구매 고객은 멤버십 혜택을 받을 수 없습니다.",
+        "쿠폰은 주문서당 1개만 적용 가능합니다.",
+        "생일 쿠폰은 생일 당일 발급되며 발급일 이후 15일간 사용 가능합니다.",
+        "첫 구매 감사쿠폰은 구매확정 이후 자동 발급됩니다.",
+        "쿠폰 종류별 사용 기준 금액과 최대 사용 가능 금액은 마이페이지의 쿠폰 메뉴에서 확인할 수 있습니다.",
+        "회원 등급은 6개월 단위로 유지되며, 해당 기간 내 구매한 제품이 없으면 등급이 변동될 수 있습니다.",
+    ] },
+    { title: "적립금 유의사항", lines: [
+        "적립금은 판매가 기준 최대 20%까지 사용 가능합니다.",
+        "적립금은 최소 1천원 이상부터 사용 가능합니다.",
+        "적립금으로 배송비를 결제할 수 없습니다.",
+    ] },
 ];
 
 export function MembershipPage() {
-    const [reward, setReward] = useState(0);
-    return <div className="design-page design-membership">
-        <PageHero src={membershipImages.hero} />
-        <div className="design-container">
-            <PageHeading title={copy[0]} />
-            <div className="design-grid design-grid--three design-member-benefits">
-                {benefits.map(([title, body, icon]) => <div className="design-panel design-support" key={icon}>
-                    <img src={icon} alt="" /><h2>{copy[title]}</h2><p>{copy[body]}</p>
-                </div>)}
+    return <div className="design-page membership-tiers">
+        <PageHero src={membershipImages.hero}>
+            <div className="membership-tiers__intro">
+                <strong>Razer Membership</strong>
+                <h1>레이저 회원 혜택</h1>
+                <p>회원가입 한 번으로 받을 수 있는<span className="text-line">레이저의 모든 회원 혜택을 지금 바로 만나보세요.</span></p>
             </div>
-            <section className="design-membership__signup">
-                <div className="design-panel design-membership__coupon">
-                    <span><img src={membershipImages.promoCoupon} alt="" /></span>
-                    <div><p>{copy[23]}</p><h2>{copy[24]}</h2><p>{copy[25]}</p></div>
-                </div>
-                <ul>{copy.slice(14, 17).map((line, index) => <li key={line}>
-                    <img src={[membershipImages.promoEmail, membershipImages.cart, membershipImages.info][index]} alt="" />
-                    {line}
-                </li>)}</ul>
-                <Link className="btn btn--primary" to="/signup">멤버십 가입하기</Link>
-                <p>{copy[26]}</p>
+        </PageHero>
+        <div className="membership-tiers__body">
+            <section className="membership-tiers__section">
+                <span className="membership-tiers__label">BENEFIT 1</span>
+                <h2>회원가입 혜택</h2>
+                <ul className="membership-tiers__coupons">
+                    <li><img src={membershipImages.signupCredit} alt="적립금 5,000원 할인" width={544} height={243} /></li>
+                    <li><img src={membershipImages.firstOrderShipping} alt="첫 구매 시 무료배송" width={544} height={243} /></li>
+                </ul>
+                <Link className="btn btn--primary membership-tiers__signup" to="/signup">
+                    회원가입 하러가기 <img src="/icons/ui/chevron-right.svg" alt="" />
+                </Link>
             </section>
-            <div className="design-grid design-grid--three design-membership__rewards">
-                <div className="design-panel design-membership__reward">
-                    <img src={membershipImages.cyberWeekend} alt="" loading="lazy" />
-                    <h2>{copy[2]}</h2><p>{copy.slice(4, 6).join(" ")}</p>
-                    <div><Link className="btn btn--primary" to="/signup">멤버십 가입하기</Link></div>
+            <section className="membership-tiers__section" aria-labelledby="membership-tier-heading">
+                <span className="membership-tiers__label">BENEFIT 2</span>
+                <h2 id="membership-tier-heading">등급별 혜택</h2>
+                <div className="membership-tiers__table-scroll" role="region" aria-labelledby="membership-tier-heading" tabIndex={0}>
+                    <table>
+                        <thead><tr>
+                            <td className="membership-tiers__corner" />
+                            {membershipTiers.map(({ name, color, mark }) => <th key={name} scope="col" data-tier={color}>
+                                {mark && <span className="membership-tiers__mark" aria-hidden="true">{mark}</span>}{name}
+                            </th>)}
+                        </tr></thead>
+                        <tbody>
+                            <tr><th scope="row">기준</th>{membershipTiers.map(({ name, criteria }) => <td key={name}>{criteria}</td>)}</tr>
+                            <tr><th scope="row">적립금</th><td>신규가입 5,000원</td><td colSpan={3}>구매 금액의 1%<span className="text-line">추가 적립</span></td></tr>
+                            <tr><th scope="row">할인혜택</th>{membershipTiers.map(({ name, discount, limit }) => <td key={name}>
+                                {discount || "-"}{limit && <span className="text-line">(최대 {limit})</span>}
+                            </td>)}</tr>
+                        </tbody>
+                    </table>
                 </div>
-                <div className="design-panel design-membership__reward">
-                    <img src={membershipImages.rewardsEcosystem} alt="" loading="lazy" />
-                    <h2>{copy[3]}</h2><p>{copy.slice(6, 8).join(" ")}</p>
-                    <small>{copy.slice(8, 10).join(" ")}</small>
-                    {/* Razer.com · RAZER GOLD (시안 · 결제 수단 안내는 구매 방법) */}
-                    <div>
-                        <Link className="btn btn--primary" to="/search">Razer.com</Link>
-                        <Link className="btn" to="/info/product/how-to-buy">RAZER GOLD</Link>
-                    </div>
-                </div>
-                <div className="design-panel design-membership__reward">
-                    <img src={membershipImages.rewardsRedemption} alt="" loading="lazy" />
-                    <h2>{copy[27 + reward]}</h2><p aria-live="polite">{copy[29 + reward]}</p>
-                    <div className="design-membership__reward-pages" aria-label="리워드 유형">
-                        <img src={reward === 0 ? membershipImages.rewardFirst : membershipImages.rewardSecond} alt="" />
-                        {[0, 1].map((index) => <button type="button" key={index} aria-label={copy[31 + index]}
-                            aria-pressed={reward === index} onClick={() => setReward(index)} />)}
-                    </div>
-                    <div><Link className="btn btn--primary" to="/info/product/razer-exclusives">리워드 살펴보기</Link></div>
-                </div>
-            </div>
-            <PageHeading title={copy[1]} as="h2" />
-            <div className="design-grid design-grid--three design-membership__earning">
-                {earning.map(([title, description, image]) => <div key={image}>
-                    <img src={image} alt="" loading="lazy" />
-                    <h3>{title}</h3><p>{description}</p>
-                </div>)}
+            </section>
+            <div className="membership-tiers__notices">
+                {membershipNotices.map(({ title, lines }) => <section key={title}>
+                    <h2><img src={membershipImages.info} alt="" />{title}</h2>
+                    <ul>{lines.map((line) => <li key={line}>{line}</li>)}</ul>
+                </section>)}
             </div>
         </div>
     </div>;
