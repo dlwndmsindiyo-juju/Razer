@@ -4111,6 +4111,10 @@ a.design-support:hover {
     border-radius: v.$radius-md;
     background-color: v.$neutral-color-canvas;
 
+    .pay-page & {
+        background-color: v.$neutral-color-700;
+    }
+
     &__head {
         display: flex;
         align-items: center;
@@ -4125,7 +4129,7 @@ a.design-support:hover {
 
     &__subtitle {
         @include v.heading-20-sb;
-        margin: 3rem 0 1.25rem;
+        margin-top: 3rem;
     }
 
     &__desc {
@@ -4140,6 +4144,19 @@ a.design-support:hover {
     margin-top: 2.75rem;
     padding-top: 2.875rem;
     border-top: 0.0625rem solid v.$neutral-color-500;
+}
+
+.pay-section > :is(.pay-panel__title, .pay-panel__subtitle) + :is(.pay-dropdown, .pay-coupon-note) {
+    margin-block-start: 1.25rem;
+}
+
+.pay-coupon-note {
+    @include v.body-14-r;
+    color: v.$neutral-color-100;
+}
+
+.pay-dropdown + .pay-coupon-note {
+    margin-block-start: 0.75rem;
 }
 
 // 수정 · 변경 · 완료 (회색 작은 버튼)

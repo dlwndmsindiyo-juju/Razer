@@ -1,9 +1,11 @@
 export const welcomeCoupon = {
+    name: "WELCOME 쿠폰",
     amount: 5000,
     image: "/images/membership/welcome.svg",
 };
 
 export const firstOrderShippingCoupon = {
+    name: "첫 주문 무료배송 쿠폰",
     image: "/images/membership/first-order-shipping.svg",
 };
 
@@ -15,4 +17,15 @@ export const membershipGrades = {
 } as const;
 
 export type MembershipGrade = keyof typeof membershipGrades;
-export const couponBoxPath = "/mypage?tab=coupons";
+
+export function getFreeShippingBenefit(
+    member: { membershipGrade?: MembershipGrade; welcomeCouponIssuedAt?: string } | null,
+    orderCount: number,
+) {
+    const grade = member?.membershipGrade;
+    if (grade === "silver" || grade === "gold" || grade === "vip") return "membership";
+    if (member?.welcomeCouponIssuedAt && orderCount === 0) return "first-order";
+    return null;
+}
+
+export const couponBoxPath = "/mypage?tab=coupons#coupon-box";

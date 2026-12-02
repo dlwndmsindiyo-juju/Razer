@@ -1,34 +1,51 @@
 
-import { useId, useState } from "react";
+import { useEffect, useId, useState } from "react";
 import { Link } from "react-router-dom";
 import { useCartStore } from "../store/useCartStore";
+import { useAuthStore } from "../store/useAuthStore";
+import { useProductStore } from "../store/useProductStore";
+import { getFreeShippingBenefit } from "../data/membershipData";
 import { money, subtotal } from "../data/checkoutData";
 import { PageHeading } from "./info/PageLayout";
 import { ConfirmModal } from "../components/mypage/MypageModals";
+import { InlineToast } from "../components/common/InlineToast";
 
 const FREE_SHIPPING = 139900;
 const SHIPPING_FEE = 13200;
 
 export function Cart() {
     const { items, removeItem, updateCount } = useCartStore();
+    const user = useAuthStore((state) => state.user);
+    const orderCount = useProductStore((state) => state.orderList.length);
     const [excluded, setExcluded] = useState<number[]>([]);
     const [showSummary, setShowSummary] = useState(true);
     const [removeId, setRemoveId] = useState<number | null>(null);
+    const [toast, setToast] = useState("");
     const pendingRemoval = items.find(({ id }) => id === removeId);
     const summaryId = useId();
     const selection = items.filter(({ id, price }) => price !== null && !excluded.includes(id));
     const available = items.filter(({ price }) => price !== null);
     const amount = subtotal(selection);
-    // 결제하기와 같은 계산: 할인 전 금액 · 할인 · 배송비 (139,900원 이상 무료)
+    // 주문 금액과 회원 혜택에 따라 결제 화면과 동일한 배송비 적용
     const original = selection.reduce((sum, item) => sum + Math.max(item.originalPrice ?? 0, item.price ?? 0) * item.count, 0);
     const discount = original - amount;
-    const shipping = !selection.length || amount >= FREE_SHIPPING ? 0 : SHIPPING_FEE;
+    const shippingBenefit = getFreeShippingBenefit(user, orderCount);
+    const shipping = !selection.length || shippingBenefit || amount >= FREE_SHIPPING ? 0 : SHIPPING_FEE;
     const total = amount + shipping;
     const count = selection.reduce((sum, item) => sum + item.count, 0);
+
+    useEffect(() => {
+        if (!toast) return;
+        const timer = window.setTimeout(() => setToast(""), 2500);
+        return () => window.clearTimeout(timer);
+    }, [toast]);
+
+    const removalToast = <InlineToast floating text={toast} onClose={() => setToast("")} />;
 
     if (!items.length) return <section className="design-page design-container design-empty">
         <PageHeading title="장바구니" description="장바구니에 담긴 상품이 없습니다." />
         <Link to="/search" className="btn btn--primary">제품 둘러보기</Link>
+        {removalToast}
     </section>;
 
     return <div className="design-page design-container design-checkout">
@@ -84,10 +101,15 @@ export function Cart() {
             </Link> : <button type="button" className="pay-submit design-cart__submit" disabled>주문할 상품을 선택해 주세요</button>}
         </aside>
         {pendingRemoval && <ConfirmModal title="상품을 삭제할까요?" text={pendingRemoval.title}
-            confirmLabel="삭제" danger onClose={() => setRemoveId(null)} onConfirm={() => {
+            confirmLabel="삭제" danger onClose={() => {
+                setRemoveId(null);
+                setToast("상품 삭제를 취소했습니다.");
+            }} onConfirm={() => {
                 removeItem(pendingRemoval.id);
                 setExcluded((previous) => previous.filter((id) => id !== pendingRemoval.id));
                 setRemoveId(null);
+                setToast("장바구니에서 제품을 삭제했습니다.");
             }} />}
+        {removalToast}
     </div>;
 }

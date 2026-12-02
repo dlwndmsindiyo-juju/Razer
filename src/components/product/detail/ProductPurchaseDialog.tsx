@@ -15,8 +15,10 @@ export function ProductPurchaseDialog({ product, quantity, onClose, onPurchase }
     const dialog = useRef<HTMLDialogElement>(null);
     const titleId = useId();
     const [selected, setSelected] = useState(product);
+    const [hasPickedOption, setHasPickedOption] = useState(false);
     const [count, setCount] = useState(quantity);
     const groups = getVisibleProductOptions(product);
+    const showSelection = groups.length === 0 || hasPickedOption;
     const options = selected.selectedOptions?.filter(({ label }) => !hiddenOptionLabels.includes(label)) ?? [];
     const available = selected.price != null && !selected.soldOut && selected.stockStatus !== "outOfStock";
     const total = selected.price == null ? "가격 미정" : money(selected.price * count);
@@ -56,12 +58,13 @@ export function ProductPurchaseDialog({ product, quantity, onClose, onPurchase }
                                     group.querySelector("summary")?.focus();
                                 }
                                 setSelected(variant);
+                                setHasPickedOption(true);
                             }}><span>{optionValueNames[value] ?? value}</span>{unavailable && <span>품절</span>}</button>
                         </li>;
                     })}
                 </ul>
             </details>)}
-            <div className="pd-purchase-dialog__selection">
+            {showSelection && <div className="pd-purchase-dialog__selection">
                 <strong>{selected.title}</strong>
                 {options.length > 0 && <span>{options.map(({ value }) => optionValueNames[value] ?? value).join(" · ")}</span>}
                 <div className="pd-purchase-dialog__amount">
@@ -72,9 +75,9 @@ export function ProductPurchaseDialog({ product, quantity, onClose, onPurchase }
                     </div>
                     <strong aria-live="polite">{total}</strong>
                 </div>
-            </div>
-            <div className="pd-purchase-dialog__amount"><span>총 주문 금액</span><strong>{total}</strong></div>
-            <button type="button" className="pd-purchase-dialog__submit" disabled={!available}
+            </div>}
+            <div className="pd-purchase-dialog__amount"><span>총 주문 금액</span><strong aria-live="polite">{showSelection ? total : "—"}</strong></div>
+            <button type="button" className="pd-purchase-dialog__submit" disabled={!showSelection || !available}
                 onClick={() => onPurchase(selected, count)}>구매하기</button>
         </div>
     </dialog>, document.body);

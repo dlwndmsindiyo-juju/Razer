@@ -16,7 +16,7 @@ export const categoryLabels: Record<ProductCategory, string> = {
     "contentCreation": "콘텐츠 제작"
 };
 export const collectionLabels: Record<ProductCollection, string> = {
-    exclusive: "독점",
+    exclusive: "Razer 굿즈",
     collab: "콜라보",
     new: "신제품",
 };
@@ -119410,7 +119410,8 @@ export const findVariant = (product: Product, label: string, value: string, exac
 
 // 배지 표기 (데이터 원문 → 화면 문구)
 const badgeLabels: Record<string, string> = {
-    "RAZER 독점": "독점",
+    "RAZER 독점": collectionLabels.exclusive,
+    "독점": collectionLabels.exclusive,
     "무료 선물": "사은품 증정",
 };
 export const getBadgeLabel = (badge?: string) => (badge ? (badgeLabels[badge] ?? badge) : undefined);

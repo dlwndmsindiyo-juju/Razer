@@ -2,6 +2,8 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { withoutPersonImages } from "../../data/personImages";
 import { canUseProductDetailImage } from "../../data/productDetailImages";
 import { Link, useNavigate, useParams } from "react-router-dom";
+import { InlineToast } from "../../components/common/InlineToast";
+import { Modal } from "../../components/common/Modal";
 import { getBadgeLabel, getProductById, getSeriesTitle, isInCollection, productData } from "../../data/productData";
 import { keyboardActions } from "../../data/detailData";
 import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview";
@@ -11,6 +13,7 @@ import { useCartStore } from "../../store/useCartStore";
 import { useProductStore } from "../../store/useProductStore";
 import { Breadcrumb } from "../../components/common/Breadcrumb";
 import { useRequireMember } from "../../types/useRequireMember";
+import { useMediaQuery } from "../../types/useMediaQuery";
 import type { Product } from "../../types/product";
 import { ImageOrText } from "../../components/common/ImageOrText";
 import { ProductGallery } from "../../components/product/detail/ProductGallery";
@@ -71,14 +74,16 @@ const getDiscount = (product: Product) =>
 
 const ProductDetails = ({ product }: { product: Product }) => {
     const navigate = useNavigate();
+    const isPhone = useMediaQuery("(max-width: 699px)");
     const requireMember = useRequireMember();
     const addItem = useCartStore((state) => state.addItem);
+    const inCart = useCartStore((state) => state.items.some(({ id }) => id === product.id));
     const liked = useProductStore((state) => state.hearts.some(({ id }) => id === product.id));
     const toggleHeart = useProductStore((state) => state.toggleHeart);
     const [savingHeart, setSavingHeart] = useState(false);
     const [count, setCount] = useState(1);
     const [purchaseOpen, setPurchaseOpen] = useState(false);
-    const [toast, setToast] = useState<{ text: string; cart?: boolean } | null>(null);
+    const [toast, setToast] = useState<{ text: string; cart?: boolean; info?: boolean } | null>(null);
     const soundRef = useRef<HTMLAudioElement | null>(null);
 
     const title = getSeriesTitle(product);
@@ -122,16 +127,32 @@ const ProductDetails = ({ product }: { product: Product }) => {
         return () => window.clearTimeout(timer);
     }, [toast]);
 
-    const addSelectionToCart = (variant: Product, quantity: number) => {
+    const toggleCart = () => {
         if (!requireMember()) return;
-        addItem(variant, quantity);
-        setPurchaseOpen(false);
-        setToast({ text: `${variant.title} ${quantity}개를 장바구니에 담았어요.`, cart: true });
+        const cart = useCartStore.getState();
+        if (cart.items.some(({ id }) => id === product.id)) {
+            cart.removeItem(product.id);
+            setToast({ text: "장바구니 담기를 취소했습니다." });
+        } else {
+            addItem(product, count);
+            setToast({ text: "장바구니에 제품을 담았습니다.", cart: true });
+        }
     };
 
     const buyNow = () => {
         if (!requireMember()) return;
         setPurchaseOpen(true);
+    };
+
+    const cancelPurchase = () => {
+        setPurchaseOpen(false);
+        setToast({ text: "구매를 취소했습니다." });
+    };
+
+    const checkout = (variant: Product, quantity: number) => {
+        if (!requireMember()) return;
+        setPurchaseOpen(false);
+        navigate("/checkout", { state: { directPurchase: { id: variant.id, quantity } } });
     };
 
     const playSound = () => {
@@ -140,7 +161,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
         const audio = new Audio(soundSrc);
         soundRef.current = audio;
         audio.play().catch(() => {
-            if (soundRef.current === audio) setToast({ text: "타건음을 재생하지 못했어요." });
+            if (soundRef.current === audio) setToast({ text: "타건음을 재생하지 못했어요.", info: true });
         });
     };
 
@@ -149,8 +170,9 @@ const ProductDetails = ({ product }: { product: Product }) => {
         setSavingHeart(true);
         try {
             await toggleHeart(product);
+            setToast({ text: liked ? "찜하기를 취소했습니다." : "제품을 찜했습니다." });
         } catch {
-            setToast({ text: "찜 상태를 저장하지 못했어요. 다시 시도해 주세요." });
+            setToast({ text: "찜 상태를 저장하지 못했어요. 다시 시도해 주세요.", info: true });
         } finally {
             setSavingHeart(false);
         }
@@ -231,7 +253,8 @@ const ProductDetails = ({ product }: { product: Product }) => {
 
                             <div className="product-detail__actions">
                                 {wishlistButton("product-detail__wishlist")}
-                                <button type="button" className="product-detail__cart" aria-label="장바구니에 추가" disabled={purchaseDisabled} onClick={() => addSelectionToCart(product, count)}>
+                                <button type="button" className="product-detail__cart" aria-label="장바구니에 추가" aria-pressed={inCart}
+                                    disabled={purchaseDisabled && !inCart} onClick={toggleCart}>
                                     <img src="/icons/cart-mobile.svg" alt="" />
                                 </button>
                                 <button type="button" className="product-detail__purchase" disabled={purchaseDisabled} onClick={buyNow}>
@@ -257,18 +280,17 @@ const ProductDetails = ({ product }: { product: Product }) => {
                 <ProductDetailContent product={product} title={title} images={images} />
             </section>
 
-            {purchaseOpen && <ProductPurchaseDialog key={product.id} product={product} quantity={count}
-                onClose={() => setPurchaseOpen(false)} onPurchase={(variant, quantity) => {
-                    navigate("/checkout", { state: { directPurchase: { id: variant.id, quantity } } });
-                }} />}
+            {purchaseOpen && (isPhone
+                ? <ProductPurchaseDialog key={product.id} product={product} quantity={count}
+                    onClose={cancelPurchase} onPurchase={checkout} />
+                : <Modal title="구매하시겠습니까?" size="sm" onClose={cancelPurchase}
+                    actions={<div className="pd-purchase-confirm">
+                        <button type="button" className="modal__btn" onClick={cancelPurchase}>제품 더 둘러보기</button>
+                        <button type="button" className="modal__btn modal__btn--primary" onClick={() => checkout(product, count)}>바로 구매하기</button>
+                    </div>} />)}
 
-            {toast && (
-                <div className="pd-toast" role="status">
-                    {toast.cart && <img className="pd-toast__icon" src="/icons/check.svg" alt="" />}
-                    {toast.text}
-                    {toast.cart && <Link to="/cart">장바구니 보기</Link>}
-                </div>
-            )}
+            {toast && <InlineToast floating text={toast.text} tone={toast.info ? "info" : "success"}
+                onClose={() => setToast(null)} action={toast.cart && <Link to="/cart">장바구니 보기</Link>} />}
         </div>
     );
 };

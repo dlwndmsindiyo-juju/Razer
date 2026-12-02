@@ -4,7 +4,7 @@ import { useCartStore } from "../store/useCartStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { useProductStore } from "../store/useProductStore";
 import { formatOrderNumber } from "../types/mypageData";
-import { firstOrderShippingCoupon, welcomeCoupon } from "../data/membershipData";
+import { firstOrderShippingCoupon, getFreeShippingBenefit, welcomeCoupon } from "../data/membershipData";
 import { getProductById } from "../data/productData";
 import { subtotal } from "../data/checkoutData";
 import type { Address, PaymentCard } from "../types/auth";
@@ -31,6 +31,7 @@ const memoOptions = ["문 앞에 놓아주세요", "경비실에 맡겨주세요
 const DIRECT = "직접 입력";
 const NEW_CARD = "새 카드 입력";
 const ADD_ADDRESS = "+ 배송지 추가";
+const NO_COUPON = "쿠폰 사용 안 함";
 const addressLabel = (item: { name: string; address: string }) => `${item.name} · ${item.address}`;
 // 저장된 주소 "(03706) 도로명 주소, 상세 주소" → 시안처럼 도로명 / 상세 / (우편번호) 세 줄
 const addressLines = (address: string) => {
@@ -91,7 +92,7 @@ export function Payment() {
     const [card, setCard] = useState({ issuer: cardIssuers[0], number: "", expiry: "", password: "", installment: installments[0] });
     const [receipt, setReceipt] = useState(false);
     const [agreed, setAgreed] = useState(false);
-    const [applyWelcomeCoupon, setApplyWelcomeCoupon] = useState(false);
+    const [selectedCoupon, setSelectedCoupon] = useState(NO_COUPON);
     const [couponUnavailable, setCouponUnavailable] = useState(false);
     const [shippingCouponUnavailable, setShippingCouponUnavailable] = useState(false);
     const orders = useProductStore((store) => store.orderList);
@@ -135,12 +136,18 @@ export function Payment() {
 
     const price = subtotal(selected);
     const standardShipping = price >= FREE_SHIPPING ? 0 : SHIPPING_FEE;
-    const canUseShippingCoupon = Boolean(user?.welcomeCouponIssuedAt) && !shippingCouponUnavailable && orders.length === 0;
+    const shippingBenefit = getFreeShippingBenefit(user, orders.length);
+    const recurringFreeShipping = shippingBenefit === "membership";
+    const canUseShippingCoupon = shippingBenefit === "first-order" && !shippingCouponUnavailable;
     const shippingDiscount = canUseShippingCoupon ? standardShipping : 0;
-    const shipping = standardShipping - shippingDiscount;
+    const shipping = recurringFreeShipping ? 0 : standardShipping - shippingDiscount;
     const canUseCoupon = Boolean(user?.welcomeCouponIssuedAt) && !couponUnavailable
         && !orders.some(({ welcomeCouponDiscount }) => welcomeCouponDiscount);
-    const couponDiscount = canUseCoupon && applyWelcomeCoupon ? Math.min(price, welcomeCoupon.amount) : 0;
+    const couponDiscount = canUseCoupon && selectedCoupon === welcomeCoupon.name ? Math.min(price, welcomeCoupon.amount) : 0;
+    const couponOptions = [
+        NO_COUPON,
+        ...(canUseCoupon ? [welcomeCoupon.name] : []),
+    ];
     const total = price + shipping - couponDiscount;
 
     if (!selected.length) return <section className="design-page design-empty pay-page">
@@ -205,8 +212,8 @@ export function Payment() {
         } catch (error) {
             if (error instanceof Error && error.message === "welcome-coupon-unavailable") {
                 setCouponUnavailable(true);
-                setApplyWelcomeCoupon(false);
-                setError("웰컴 쿠폰이 이미 사용됐어요. 변경된 결제 금액을 확인해 주세요.");
+                setSelectedCoupon(NO_COUPON);
+                setError("WELCOME 쿠폰이 이미 사용됐어요. 변경된 결제 금액을 확인해 주세요.");
             } else if (error instanceof Error && error.message === "shipping-coupon-unavailable") {
                 setShippingCouponUnavailable(true);
                 setError("첫 주문 무료배송 혜택을 적용할 수 없어요. 변경된 결제 금액을 확인해 주세요.");
@@ -301,17 +308,19 @@ export function Payment() {
                         value={memoText} onChange={(event) => setMemoText(event.target.value)} />}
                 </section>
 
-                {(canUseCoupon || canUseShippingCoupon) && <section className="pay-section">
+                {(canUseCoupon || canUseShippingCoupon || recurringFreeShipping) && <section className="pay-section">
                     <h2 className="pay-panel__title">쿠폰</h2>
-                    {canUseCoupon && <label className="member-coupon">
-                        <img src={welcomeCoupon.image} alt="" width={205} height={122} />
-                        <span><input type="checkbox" checked={applyWelcomeCoupon} disabled={saving}
-                            onChange={(event) => setApplyWelcomeCoupon(event.target.checked)} /> 웰컴 쿠폰 {won(welcomeCoupon.amount)} 할인 적용</span>
-                    </label>}
-                    {canUseShippingCoupon && <div className="member-coupon">
-                        <img src={firstOrderShippingCoupon.image} alt="" width={205} height={122} />
-                        <span>{shippingDiscount > 0 ? "첫 주문 무료배송 적용" : "이 주문은 기본 무료배송 대상입니다."}</span>
+                    {canUseCoupon && <div className="pay-dropdown pay-dropdown--filled">
+                        <Dropdown label="사용할 쿠폰" options={couponOptions} disabled={saving}
+                            value={couponOptions.includes(selectedCoupon) ? selectedCoupon : NO_COUPON}
+                            onChange={setSelectedCoupon} />
                     </div>}
+                    {canUseShippingCoupon && <p className="pay-coupon-note">
+                        {shippingDiscount > 0
+                            ? `${firstOrderShippingCoupon.name}이 자동 적용되었습니다.`
+                            : "첫 구매 무료배송 쿠폰은 배송비가 있는 첫 주문에 자동 적용됩니다. 이 주문은 기본 무료배송 대상입니다."}
+                    </p>}
+                    {recurringFreeShipping && <p className="pay-coupon-note">회원 등급 무료배송 혜택이 매 주문에 자동 적용됩니다.</p>}
                 </section>}
             </div>
 
@@ -323,7 +332,7 @@ export function Payment() {
                         <li><span>상품 가격</span><b>{won(price)}</b></li>
                         <li><span>쿠폰 할인</span><b>{couponDiscount > 0 ? "−" : ""}{won(couponDiscount)}</b></li>
                         <li><span>포인트 사용</span><b>{won(0)}</b></li>
-                        <li><span>배송비</span><b>{shipping > 0 ? "+" : ""}{won(shipping)}</b></li>
+                        <li><span>{recurringFreeShipping ? "배송비 · 회원 등급 무료배송 적용" : shippingDiscount > 0 ? "배송비 · 첫 구매 무료배송 적용" : "배송비"}</span><b>{shipping > 0 ? "+" : ""}{won(shipping)}</b></li>
                     </ul>
                     <p className="pay-total__sum"><span>총 결제 금액</span><strong>{won(total)}</strong></p>
                 </section>

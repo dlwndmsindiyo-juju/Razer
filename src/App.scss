@@ -26,6 +26,15 @@ main {
 .mypage-coupons {
     display: grid;
     gap: 1rem;
+    margin-block-start: 1.5rem;
+}
+
+#coupon-box {
+    scroll-margin-block-start: 8rem;
+
+    @media (700px <= width <= 1399px) {
+        scroll-margin-block-start: clamp(8rem, 14vw, 14rem);
+    }
 }
 
 .member-coupon {
@@ -40,34 +49,6 @@ main {
     img { width: min(100%, 12.8125rem); height: auto; }
     h2 { @include heading-20-sb; }
     p { margin-top: 0.25rem; }
-}
-
-.pay-section .member-coupon + .member-coupon {
-    margin-top: 0.75rem;
-}
-
-.membership-notice {
-    position: fixed;
-    z-index: 400;
-    inset-inline-start: 50%;
-    bottom: 1.5rem;
-    width: min(calc(100% - 2rem), 38rem);
-    transform: translateX(-50%);
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem;
-    padding: 1rem 2.75rem 1rem 1rem;
-    border: 0.0625rem solid $neutral-color-500;
-    border-radius: $radius-sm;
-    background: $neutral-color-panel;
-
-    &__close {
-        position: absolute;
-        inset: 1rem 1rem auto auto;
-        width: 1rem;
-        height: 1rem;
-    }
 }
 
 .text-line {
@@ -2360,7 +2341,7 @@ main {
         color: $neutral-color-white;
     }
 
-    // Razer ID 만들기 | 비밀번호 찾기
+    // 회원가입 | 비밀번호 찾기
     &__links {
         @include caption-12-r;
         display: flex;
@@ -2439,7 +2420,7 @@ main {
     // 회원가입 버튼 + 버튼 위 에러 문구
     &__submit-wrap {
         position: relative;
-        margin-top: 6.4375rem;
+        margin-top: 2.5rem;
 
         .auth__submit {
             margin-top: 0;
@@ -2458,7 +2439,7 @@ main {
 
     // 이미 계정이 있으신가요? 로그인
     &__switch {
-        margin-top: 0.75rem;
+        margin-top: 1.5rem;
         text-align: center;
 
         p {
@@ -2469,10 +2450,36 @@ main {
         a {
             @include body-16-r;
             display: inline-block;
-            margin-top: 0.25rem;
+            margin-top: 0.625rem;
             color: $main-primary-color;
         }
     }
+}
+
+.auth__card:not(.design-reset, .auth__card--status) {
+    .auth__title {
+        @include heading-32-sb;
+    }
+
+    .auth__form > .auth-field {
+        padding-bottom: 1rem;
+    }
+
+    .auth__form .auth-field__error {
+        position: static;
+        margin-top: 0.375rem;
+    }
+
+    @media (max-width: 699px) {
+        .auth__title {
+            @include heading-24-sb;
+        }
+    }
+}
+
+.auth__form > .auth__submit.auth__submit--login,
+.auth__card--signup .auth__submit-wrap > .auth__submit {
+    font-weight: $font-weight-bold;
 }
 
 // 입력칸 (에러 문구 자리를 미리 확보해 칸 간격 고정)
@@ -2586,6 +2593,17 @@ main {
 }
 
 // 간편 로그인 버튼 (기본은 모두 회색, 호버 시 초록)
+.auth__social-caption {
+    @include body-14-r;
+    margin-top: 1.25rem;
+    text-align: center;
+    color: $neutral-color-100;
+
+    + .auth-social {
+        margin-top: 0.875rem;
+    }
+}
+
 .auth-social {
     display: flex;
     justify-content: center;
@@ -4181,6 +4199,25 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
     }
 }
 
+.pd-purchase-confirm {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+    width: 100%;
+
+    .modal__btn {
+        font-weight: $font-weight-bold;
+        width: 100%;
+        min-width: 0;
+        padding-inline: 0.5rem;
+    }
+}
+
+.product-detail .product-detail__actions .product-detail__purchase,
+.pd-purchase-dialog .pd-purchase-dialog__submit {
+    font-weight: $font-weight-bold;
+}
+
 .pd-purchase-dialog {
     width: min(22.5rem, calc(100% - 2rem));
     max-height: calc(100dvh - 2rem);
@@ -4859,45 +4896,6 @@ $pd-green: $main-primary-color; // 구매하기 · 선택 테두리
 
     &__extra+&__extra {
         margin-top: 0;
-    }
-}
-
-// 장바구니 담기 · 안내 알림
-.pd-toast {
-    @include body-14-r;
-    position: fixed;
-    left: 50%;
-    bottom: 2.5rem;
-    z-index: 200;
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-    padding: 1rem 1.5rem;
-    border: 0.0625rem solid $neutral-color-500;
-    border-radius: $radius-sm;
-    background-color: $neutral-color-700;
-    transform: translateX(-50%);
-    animation: pd-toast-in 0.25s ease-out;
-
-    // 완료 체크 (public/icons/check.svg)
-    &__icon {
-        flex: none;
-        width: 1.25rem;
-        height: 1.25rem;
-        margin-right: -0.5rem;
-    }
-
-    a {
-        @include label-14-sb;
-        color: $pd-green;
-        white-space: nowrap;
-    }
-}
-
-@keyframes pd-toast-in {
-    from {
-        opacity: 0;
-        transform: translate(-50%, 0.75rem);
     }
 }
 
@@ -6308,21 +6306,80 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
     }
 }
 
-// 저장 · 변경 결과 안내 (PC: 초록 글씨 한 줄 · 닫기 X 숨김 / 모바일: style/mobile.scss account-phone)
 .inline-toast {
+    @include body-14-r;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: var(--toast-min-height, 3.5rem);
     margin-top: 1rem;
+    padding: 0.625rem 0.75rem;
+    border-radius: $radius-sm;
+    background-color: $neutral-color-canvas;
+    color: $neutral-color-white;
 
-    &__text {
-        @include body-14-r;
-        color: $main-primary-color;
+    &--floating {
+        position: fixed;
+        z-index: 400;
+        inset-inline: 0;
+        bottom: max(1.5rem, env(safe-area-inset-bottom));
+        width: min(calc(100% - 2rem), var(--toast-width, 34rem));
+        margin: 0 auto;
     }
 
-    &--info &__text {
+    @media (700px <= width <= 1399px) {
+        --toast-width: 29rem;
+        --toast-min-height: 3.25rem;
+    }
+
+    @media (max-width: 699px) {
+        --toast-width: 22rem;
+        --toast-min-height: 2.75rem;
+    }
+
+    &__icon {
+        flex: none;
+        width: 1rem;
+        height: 1rem;
+        background-color: currentColor;
+        color: $main-primary-color;
+        mask: url("/icons/ui/check.svg") center / contain no-repeat;
+    }
+
+    &--info &__icon {
         color: $neutral-color-100;
+        mask-image: url("/icons/ui/info.svg");
+    }
+
+    &__content {
+        display: flex;
+        flex: 1;
+        flex-wrap: wrap;
+        align-items: baseline;
+        gap: 0.25rem 0.75rem;
+        min-width: 0;
+        overflow-wrap: anywhere;
+    }
+
+    &__action a {
+        @include label-14-sb;
+        color: $main-primary-color;
+        white-space: nowrap;
+
+        &:hover, &:focus-visible {
+            text-decoration: underline;
+        }
     }
 
     &__close {
-        display: none;
+        display: grid;
+        place-items: center;
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        margin-inline-start: 0.25rem;
+
+        img { width: 1rem; height: 1rem; }
     }
 }
 

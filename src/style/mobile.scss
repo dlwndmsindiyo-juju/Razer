@@ -278,7 +278,11 @@ $phone: 699px;
             }
 
             .pay-panel__subtitle {
-                margin-block: 1.625rem 0.75rem;
+                margin-block-start: 1.625rem;
+            }
+
+            .pay-section > :is(.pay-panel__title, .pay-panel__subtitle) + :is(.pay-dropdown, .pay-coupon-note) {
+                margin-block-start: 0.75rem;
             }
 
             .pay-panel__desc {
@@ -1089,10 +1093,6 @@ $phone: 699px;
                 color: v.$neutral-color-100;
             }
 
-            .auth__submit-wrap {
-                margin-top: 2.5rem;
-            }
-
             .auth__submit-wrap .auth__submit {
                 margin-top: 0;
             }
@@ -1113,7 +1113,6 @@ $phone: 699px;
 
             .auth__switch a {
                 @include v.caption-12-r;
-                margin-top: 0.625rem;
             }
 
             .auth-modal__panel {
@@ -5081,51 +5080,6 @@ $phone: 699px;
             }
         }
 
-        // ---------- 저장 · 변경 안내 상자 (✓ 문구 · X) ----------
-        .inline-toast {
-            display: flex;
-            align-items: center;
-            gap: 0.5rem;
-            margin-top: 1.25rem;
-            padding: 1.3125rem 1rem;
-            border-radius: v.$radius-sm;
-            background-color: v.$neutral-color-canvas;
-
-            &--success::before {
-                content: "";
-                flex-shrink: 0;
-                width: 1.25rem;
-                height: 1.25rem;
-                background-color: v.$main-primary-color;
-                mask: url("/icons/ui/check.svg") center / contain no-repeat;
-            }
-
-            &__text {
-                @include v.label-16-sb;
-                flex: 1;
-                min-width: 0;
-                color: v.$neutral-color-white;
-                word-break: keep-all;
-            }
-
-            &--info &__text {
-                @include v.body-14-r;
-                color: v.$neutral-color-50;
-            }
-
-            &__close {
-                display: inline-flex;
-                flex-shrink: 0;
-                width: 1.5rem;
-                height: 1.5rem;
-
-                img {
-                    width: 100%;
-                    height: 100%;
-                }
-            }
-        }
-
         // ---------- 팝업 (닉네임 변경 · 반품 신청 등): 좌우 1rem · 버튼 두 개 꽉 차게 ----------
         .modal {
             &__panel {
@@ -5836,7 +5790,7 @@ $phone: 699px;
             }
 
             .auth__submit-wrap {
-                margin-top: 3rem;
+                margin-top: 2rem;
             }
 
             .auth__form-error {
@@ -5846,7 +5800,7 @@ $phone: 699px;
             }
 
             .auth__switch {
-                margin-top: 1rem;
+                margin-top: 1.5rem;
             }
 
             // ---------- 비밀번호 찾기 ----------

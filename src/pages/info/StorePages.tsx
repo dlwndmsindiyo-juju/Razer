@@ -1,5 +1,7 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
+import { AuthModal } from "../../components/auth/AuthModal";
+import { useAuthStore } from "../../store/useAuthStore";
 import { collabs, getCollabPath } from "../../data/collabData";
 import { buyingGuideImages, exclusiveImages, membershipImages } from "../../data/pageImages";
 import { getProductsByCollection, productData } from "../../data/productData";
@@ -134,6 +136,15 @@ const membershipNotices = [
 ];
 
 export function MembershipPage() {
+    const isMember = useAuthStore((state) => Boolean(state.user));
+    const [showMemberNotice, setShowMemberNotice] = useState(false);
+    const signupButton = useRef<HTMLButtonElement>(null);
+    const closeMemberNotice = useCallback(() => {
+        setShowMemberNotice(false);
+        signupButton.current?.focus();
+    }, []);
+    const signupLabel = <>회원가입 하러가기 <img src="/icons/ui/chevron-right.svg" alt="" /></>;
+
     return <div className="design-page membership-tiers">
         <PageHero src={membershipImages.hero} mobileSrc={membershipImages.heroCompact}>
             <div className="membership-tiers__intro">
@@ -151,16 +162,20 @@ export function MembershipPage() {
                     <span className="text-line">회원가입 후 쿠폰함을 확인해보세요.</span>
                 </p>
                 <ul className="membership-tiers__coupons">
-                    <li><img src={welcomeCoupon.image} alt="웰컴 쿠폰 5,000원" width={205} height={122} /></li>
-                    <li><img src={firstOrderShippingCoupon.image} alt="첫 구매 무료배송 쿠폰" width={205} height={122} /></li>
+                    <li><img src={welcomeCoupon.image} alt={welcomeCoupon.name + " 5,000원"} width={205} height={122} /></li>
+                    <li><img src={firstOrderShippingCoupon.image} alt={firstOrderShippingCoupon.name} width={205} height={122} /></li>
                 </ul>
-                <Link className="btn btn--primary membership-tiers__signup" to="/signup">
-                    회원가입 하러가기 <img src="/icons/ui/chevron-right.svg" alt="" />
-                </Link>
+                {isMember ? <button type="button" ref={signupButton} className="btn btn--primary membership-tiers__signup"
+                    aria-haspopup="dialog" onClick={() => setShowMemberNotice(true)}>{signupLabel}</button>
+                    : <Link className="btn btn--primary membership-tiers__signup" to="/signup">{signupLabel}</Link>}
             </section>
             <section className="membership-tiers__section" aria-labelledby="membership-tier-heading">
                 <span className="membership-tiers__label">BENEFIT 2</span>
                 <h2 id="membership-tier-heading">등급별 혜택</h2>
+                <p className="membership-tiers__signup-description">
+                    <span className="text-line">WELCOME 회원은 첫 주문에 무료배송이 자동 적용됩니다.</span>
+                    <span className="text-line">SILVER·GOLD·VIP 회원은 모든 주문에 무료배송이 자동 적용됩니다.</span>
+                </p>
                 <div className="membership-tiers__table-scroll" role="region" aria-labelledby="membership-tier-heading" tabIndex={0}>
                     <table className="membership-tiers__table-wide">
                         <thead><tr>
@@ -202,5 +217,9 @@ export function MembershipPage() {
                 </section>)}
             </div>
         </div>
+        {showMemberNotice && isMember && <AuthModal title="이미 회원입니다" onClose={closeMemberNotice}
+            actions={<button type="button" className="auth-modal__btn auth-modal__btn--primary" onClick={closeMemberNotice}>확인</button>}>
+            <p>이미 Razer 회원으로 로그인하셨어요.</p>
+        </AuthModal>}
     </div>;
 }

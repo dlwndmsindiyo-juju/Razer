@@ -71,7 +71,7 @@ export const Login = () => {
                     <Link to="/" className="auth__logo" aria-label="Razer 홈">
                         <img src="/icons/logo.svg" alt="Razer" />
                     </Link>
-                    <h1 className="auth__title">Razer ID로 로그인 하기</h1>
+                    <h1 className="auth__title">로그인</h1>
                 </div>
 
                 <form className="auth__form" onSubmit={handleSubmit} noValidate>
@@ -107,12 +107,13 @@ export const Login = () => {
                     </div>
 
 
-                    <button type="submit" className="auth__submit" disabled={loading}>
+                    <button type="submit" className="auth__submit auth__submit--login" disabled={loading}>
                         {loading ? "로그인 중..." : "로그인"}
                     </button>
                 </form>
 
                 <AuthDivider />
+                <p className="auth__social-caption">간편 로그인</p>
                 <SocialLogin redirectTo={redirectTo} />
             </div>
 
