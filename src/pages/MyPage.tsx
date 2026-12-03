@@ -312,6 +312,12 @@ const OrderDetail = ({ order }: { order: Order }) => {
                     <p className="mypage__pay">
                         {order.test ? "테스트 주문 금액" : "결제금액"} {order.price.toLocaleString("ko-KR")}원 · {formatPayment(order.payment)}
                     </p>
+                    {!!order.welcomeCouponDiscount && <p className="mypage__sub">
+                        {welcomeCoupon.name} 적용 · −{order.welcomeCouponDiscount.toLocaleString("ko-KR")}원
+                    </p>}
+                    {!!order.firstOrderShippingDiscount && <p className="mypage__sub">
+                        {firstOrderShippingCoupon.name} 적용 · −{order.firstOrderShippingDiscount.toLocaleString("ko-KR")}원
+                    </p>}
                     <p className="mypage__sub">
                         {order.test ? "테스트 주문입니다." : receiver ? (
                             <>

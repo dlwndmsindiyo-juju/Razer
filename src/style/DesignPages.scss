@@ -568,10 +568,6 @@ a.design-support:hover {
 }
 
 .design-faq-page {
-    @media (width > 1399px) {
-        .design-tabs .design-faq__notice-tab[aria-pressed="false"] { display: none; }
-    }
-
     .design-faq {
         padding: 0 0 3.75rem;
         border-radius: v.$radius-sm;

@@ -2130,7 +2130,17 @@ $phone: 699px;
 @mixin app-tablet-phone($reveal-duration, $reveal-ease) {
     @media ($phone < width <= $tablet) {
         #root > main {
-            padding-inline: clamp(1rem, 2vw, 2rem);
+            --tablet-content-gutter: clamp(1rem, 2vw, 2rem);
+            padding-inline: var(--tablet-content-gutter);
+
+            :is(.home, .design-hero, .design-about__hero, .design-openings__hero, .collection-hero, .promotion__hero) {
+                width: calc(100% + 2 * var(--tablet-content-gutter));
+                margin-inline: calc(-1 * var(--tablet-content-gutter));
+            }
+
+            .home > :is(.home-section, .home-category, .home-features) {
+                width: calc(100% - 2.5rem - 2 * var(--tablet-content-gutter));
+            }
         }
 
         .home .home-slider__track {

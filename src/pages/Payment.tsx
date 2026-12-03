@@ -6,7 +6,7 @@ import { useProductStore } from "../store/useProductStore";
 import { formatOrderNumber } from "../types/mypageData";
 import { firstOrderShippingCoupon, getFreeShippingBenefit, welcomeCoupon } from "../data/membershipData";
 import { getProductById } from "../data/productData";
-import { subtotal } from "../data/checkoutData";
+import { getShippingAmounts, subtotal } from "../data/checkoutData";
 import type { Address, PaymentCard } from "../types/auth";
 import type { CartItem } from "../types/product";
 import { AddressModal, Dropdown, OrderInfoModal, cardIssuers, type OrderBuyer } from "../components/mypage/MypageModals";
@@ -15,8 +15,6 @@ import { AddressModal, Dropdown, OrderInfoModal, cardIssuers, type OrderBuyer } 
 // 카드가 등록되어 있지 않으면 팝업 없이 이 페이지에서 바로 입력 → 결제할 때 계정에 등록
 // 카드는 전체 번호 · CVC · 비밀번호를 저장하지 않음 (끝 4자리 · 카드사 · 유효기간 · 할부 · 브랜드만)
 
-const FREE_SHIPPING = 139900;
-const SHIPPING_FEE = 13200; // 기본 배송 (139,900원 미만)
 
 const methods = [
     { id: "apple", label: "Apple Pay로 결제하기" },
@@ -135,12 +133,11 @@ export function Payment() {
     const enteringCard = method === "card" && !cards.find((item) => item.id === cardId);
 
     const price = subtotal(selected);
-    const standardShipping = price >= FREE_SHIPPING ? 0 : SHIPPING_FEE;
     const shippingBenefit = getFreeShippingBenefit(user, orders.length);
     const recurringFreeShipping = shippingBenefit === "membership";
     const canUseShippingCoupon = shippingBenefit === "first-order" && !shippingCouponUnavailable;
-    const shippingDiscount = canUseShippingCoupon ? standardShipping : 0;
-    const shipping = recurringFreeShipping ? 0 : standardShipping - shippingDiscount;
+    const { standard: standardShipping, discount: shippingDiscount, charged: shipping } =
+        getShippingAmounts(price, recurringFreeShipping || canUseShippingCoupon);
     const canUseCoupon = Boolean(user?.welcomeCouponIssuedAt) && !couponUnavailable
         && !orders.some(({ welcomeCouponDiscount }) => welcomeCouponDiscount);
     const couponDiscount = canUseCoupon && selectedCoupon === welcomeCoupon.name ? Math.min(price, welcomeCoupon.amount) : 0;
@@ -204,7 +201,7 @@ export function Payment() {
                 })),
                 price: total,
                 ...(couponDiscount > 0 ? { welcomeCouponDiscount: couponDiscount } : {}),
-                ...(shippingDiscount > 0 ? { firstOrderShippingDiscount: shippingDiscount } : {}),
+                ...(canUseShippingCoupon && shippingDiscount > 0 ? { firstOrderShippingDiscount: shippingDiscount } : {}),
                 status: "테스트 주문 완료",
                 payment: { method, ...(last4 ? { last4 } : {}) },
             });
@@ -332,7 +329,11 @@ export function Payment() {
                         <li><span>상품 가격</span><b>{won(price)}</b></li>
                         <li><span>쿠폰 할인</span><b>{couponDiscount > 0 ? "−" : ""}{won(couponDiscount)}</b></li>
                         <li><span>포인트 사용</span><b>{won(0)}</b></li>
-                        <li><span>{recurringFreeShipping ? "배송비 · 회원 등급 무료배송 적용" : shippingDiscount > 0 ? "배송비 · 첫 구매 무료배송 적용" : "배송비"}</span><b>{shipping > 0 ? "+" : ""}{won(shipping)}</b></li>
+                        <li><span>배송비</span><b>{standardShipping > 0 ? "+" : ""}{won(standardShipping)}</b></li>
+                        {shippingDiscount > 0 && <li>
+                            <span>{recurringFreeShipping ? "회원 등급 무료배송" : "첫 구매 무료배송"}</span>
+                            <b>−{won(shippingDiscount)}</b>
+                        </li>}
                     </ul>
                     <p className="pay-total__sum"><span>총 결제 금액</span><strong>{won(total)}</strong></p>
                 </section>

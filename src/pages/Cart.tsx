@@ -5,13 +5,10 @@ import { useCartStore } from "../store/useCartStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { useProductStore } from "../store/useProductStore";
 import { getFreeShippingBenefit } from "../data/membershipData";
-import { money, subtotal } from "../data/checkoutData";
+import { getShippingAmounts, money, subtotal } from "../data/checkoutData";
 import { PageHeading } from "./info/PageLayout";
 import { ConfirmModal } from "../components/mypage/MypageModals";
 import { InlineToast } from "../components/common/InlineToast";
-
-const FREE_SHIPPING = 139900;
-const SHIPPING_FEE = 13200;
 
 export function Cart() {
     const { items, removeItem, updateCount } = useCartStore();
@@ -30,7 +27,9 @@ export function Cart() {
     const original = selection.reduce((sum, item) => sum + Math.max(item.originalPrice ?? 0, item.price ?? 0) * item.count, 0);
     const discount = original - amount;
     const shippingBenefit = getFreeShippingBenefit(user, orderCount);
-    const shipping = !selection.length || shippingBenefit || amount >= FREE_SHIPPING ? 0 : SHIPPING_FEE;
+    const { standard, discount: shippingDiscount, charged: shipping } = selection.length
+        ? getShippingAmounts(amount, Boolean(shippingBenefit))
+        : { standard: 0, discount: 0, charged: 0 };
     const total = amount + shipping;
     const count = selection.reduce((sum, item) => sum + item.count, 0);
 
@@ -88,7 +87,11 @@ export function Cart() {
                     <ul className="pay-total">
                         <li><span>상품 금액</span><b>{money(original)}</b></li>
                         {discount > 0 && <li><span>할인 금액</span><b>-{money(discount)}</b></li>}
-                        <li><span>배송비</span><b>{shipping ? "+" + money(shipping) : "무료배송"}</b></li>
+                        <li><span>배송비</span><b>{standard ? "+" + money(standard) : "0원"}</b></li>
+                        {shippingDiscount > 0 && <li>
+                            <span>{shippingBenefit === "membership" ? "회원 등급 무료배송" : "첫 구매 무료배송"}</span>
+                            <b>−{money(shippingDiscount)}</b>
+                        </li>}
                     </ul>
                     <p className="pay-total__sum"><span>총 주문 금액</span><strong>{money(total)}</strong></p>
                 </section>
