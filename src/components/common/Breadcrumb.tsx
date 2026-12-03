@@ -8,6 +8,7 @@ const heroPages = [
     /^\/search/,
     /^\/products\/[^/]+$/, // 상품 목록 (검색창 아래)
     /^\/info\/promotion\/promotions$/,
+    /^\/info\/promotion\/custom$/,
     /^\/promotion\/collab\//,
     /^\/info\/product\/(explore|razer-exclusives)$/,
     /^\/info\/service\/membership$/,

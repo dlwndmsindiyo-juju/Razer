@@ -303,6 +303,28 @@
 // 태블릿 · 모바일은 style/mobile.scss (product-customize)
 // =========================================================
 .keyboard-customize.custom-studio {
+    &.custom-studio--collection {
+        .keyboard-customize__heading h1 {
+            @include heading-24-b;
+            font-size: clamp(1.5rem, 3vw, 2.5rem);
+        }
+
+        .keyboard-customize__workspace {
+            background:
+                radial-gradient(ellipse at top left, rgb(111 255 0 / 23%), transparent 45%),
+                radial-gradient(ellipse at top right, rgb(111 255 0 / 20%), transparent 40%),
+                $body-bg;
+        }
+
+        .custom-studio__collection-banner {
+            display: block;
+            width: 100%;
+            height: clamp(2.5rem, 4.5vw, 4.25rem);
+            object-fit: scale-down;
+            background: $neutral-color-700;
+        }
+    }
+
 
     .custom-studio__texture-status {
         position: absolute;

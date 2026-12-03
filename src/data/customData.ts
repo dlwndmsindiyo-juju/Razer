@@ -7,6 +7,8 @@ import { getProductById } from "./productData";
 import type { Product } from "../types/product";
 import customCollections from "./customCollections.json";
 
+export { customCollections };
+
 export interface CustomArtwork {
     id: string;
     label: string;
@@ -30,12 +32,13 @@ function artworkLabel(collection: string, filename: string) {
     return variant ? `${collection} · ${variant}` : collection;
 }
 
-export async function getCustomArtwork(option: string): Promise<CustomArtwork[]> {
+export async function getCustomArtwork(option: string, collectionName?: string): Promise<CustomArtwork[]> {
     const { default: catalog } = await import("./customArtwork.json");
     const products: Record<string, string[]> = catalog.products;
     const artworks: Record<string, CustomArtwork> = catalog.artworks;
     const choices = new Map<string, CustomArtwork>();
     for (const collection of customCollections) {
+        if (collectionName && collection.name !== collectionName) continue;
         const options: Record<string, { editorId: string }> = collection.options;
         for (const id of products[options[option]?.editorId] ?? []) {
             if (choices.has(id)) continue;
@@ -139,6 +142,7 @@ export const customConfigs: CustomConfig[] = [
 export const getCustomConfig = (product: Product) => customConfigs.find((config) => config.productIds.includes(product.id));
 
 export const getCustomPath = (product: Product) => `/products/${product.category}/${product.id}/customize`;
+export const getPromotionCustomPath = (product: Product) => `/info/promotion/custom/editor/${product.category}/${product.id}`;
 
 // 선택지의 대표 이미지 · 갤러리 (상품이 없으면 빈 값)
 export const choiceImage = (choice: CustomChoice) => choice.image ?? getProductById(choice.productId)?.image ?? "";

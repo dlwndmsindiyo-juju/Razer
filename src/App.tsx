@@ -38,6 +38,11 @@ import { Breadcrumb } from "./components/common/Breadcrumb";
 
 const ProductCustomize = lazy(() => import("./pages/products/ProductCustomize")
   .then(({ ProductCustomize }) => ({ default: ProductCustomize })));
+const customizationEditor = (
+  <Suspense fallback={<p role="status">커스텀 페이지를 불러오는 중이에요.</p>}>
+    <ProductCustomize />
+  </Suspense>
+);
 
 function MemberCheckout() {
   const user = useAuthStore((state) => state.user);
@@ -92,12 +97,13 @@ function App() {
           />
           <Route
             path="/products/:category/:productId/customize"
-            element={<Suspense fallback={<p role="status">커스텀 페이지를 불러오는 중이에요.</p>}><ProductCustomize /></Suspense>}
+            element={customizationEditor}
           />
           {/* 푸터 내부 링크 페이지 */}
           {/* 프로모션 알아보기 (PDF 화면) · 콜라보 상세 (콜라보 카드에서 이동) */}
           <Route path="/info/promotion/promotions" element={<PromotionPage />} />
           <Route path="/info/promotion/custom" element={<CustomizationPage />} />
+          <Route path="/info/promotion/custom/editor/:category/:productId" element={customizationEditor} />
           <Route path="/info/product/how-to-buy" element={<BuyingGuidePage />} />
           <Route path="/info/product/explore" element={<ProductExplorePage />} />
           <Route path="/info/product/razer-exclusives" element={<ExclusivesPage />} />
