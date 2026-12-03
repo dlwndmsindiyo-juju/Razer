@@ -18,12 +18,12 @@ const tabs = [
     ["privacy", "개인 정보 처리 방침"], ["returns", "교환 및 환불"],
 ] as const;
 const faqTopics = {
-    notices: [],
     questions: [...orderHelp, ...shippingHelp, ...warrantyHelp, ...silverHelp, ...restorifyHelp],
     terms: [...termsHelp, ...warrantyHelp.filter(({ id }) => id === "warranty-7")],
     contact: [],
     privacy: [...privacyHelp, ...accountHelp],
     returns: returnsHelp,
+    notices: [...privacyHelp, ...termsHelp],
 };
 const FAQ_PAGE_SIZE = 10;
 const faqEntries = [...new Map(Object.values(faqTopics).flat().map((entry) => [entry.id, entry])).values()];
@@ -34,7 +34,7 @@ export function FaqPage() {
     const [active, setActive] = useState<string>();
     const tab = tabs.find(([key]) => key === params.get("topic"))?.[0] ?? "questions";
     const normalizedQuery = query.trim().toLowerCase();
-    const entries = normalizedQuery ? faqEntries : faqTopics[tab];
+    const entries = normalizedQuery && tab !== "notices" ? faqEntries : faqTopics[tab];
     const results = entries.filter(({ question, answer }) =>
         (question + " " + answer).toLowerCase().includes(normalizedQuery),
     );
@@ -72,7 +72,6 @@ export function FaqPage() {
         <section className="design-panel design-faq" ref={panel}>
             <div role="navigation" className="design-tabs" aria-label="고객 가이드">
                 {tabs.map(([key, label]) => <button type="button" key={key} aria-pressed={tab === key}
-                    className={key === "notices" ? "design-faq__notice-tab" : undefined}
                     onClick={() => { setParams({ topic: key }); setQuery(""); setActive(undefined); setPage(1); }}>{label}</button>)}
             </div>
             {results.length ? <ol className="design-questions">

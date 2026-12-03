@@ -863,7 +863,7 @@ $phone: 699px;
             padding-bottom: 5rem;
 
             .design-heading {
-                padding-block: 1.5625rem 2.125rem;
+                padding-block: 1.125rem 1.5rem;
 
                 h1 {
                     @include v.heading-24-b;
@@ -884,7 +884,7 @@ $phone: 699px;
             .design-search {
                 @include v.caption-12-r;
                 height: 2.5rem;
-                margin-bottom: 1.75rem;
+                margin-bottom: 1.25rem;
                 padding: 0 0.75rem 0 2.125rem;
                 background-position: 0.625rem center;
                 background-size: 1rem;
@@ -902,11 +902,6 @@ $phone: 699px;
                 margin-right: -1rem;
                 padding: 0 1.25rem;
                 overflow-x: auto;
-                scrollbar-width: none;
-
-                &::-webkit-scrollbar {
-                    display: none;
-                }
 
                 button {
                     @include v.body-14-r;
@@ -2130,7 +2125,17 @@ $phone: 699px;
 @mixin app-tablet-phone($reveal-duration, $reveal-ease) {
     @media ($phone < width <= $tablet) {
         #root > main {
-            padding-inline: clamp(1rem, 2vw, 2rem);
+            --tablet-content-gutter: clamp(1rem, 2vw, 2rem);
+            padding-inline: var(--tablet-content-gutter);
+
+            :is(.home, .design-hero, .design-about__hero, .design-openings__hero, .collection-hero, .promotion__hero) {
+                width: calc(100% + 2 * var(--tablet-content-gutter));
+                margin-inline: calc(-1 * var(--tablet-content-gutter));
+            }
+
+            .home > :is(.home-section, .home-category, .home-features) {
+                width: calc(100% - 2.5rem - 2 * var(--tablet-content-gutter));
+            }
         }
 
         .home .home-slider__track {
@@ -2147,6 +2152,60 @@ $phone: 699px;
     }
 
     @media (max-width: $phone) {
+        .product-card__heart {
+            display: grid;
+            place-items: center;
+
+            img { width: 1.125rem; height: 1.125rem; }
+        }
+
+        .header__burger > img,
+        body .header .header__icon > img,
+        .search-page__submit > img {
+            width: 85%;
+            height: 85%;
+        }
+
+        .search-page__filter-btn > img,
+        .search-page .sort-dropdown__button > img {
+            width: 0.875rem;
+            height: 0.875rem;
+        }
+
+        .search-page {
+            padding-top: 3rem;
+        }
+
+        .search-page__results {
+            margin-top: 2rem;
+        }
+
+        .search-page__filter-btn {
+            gap: 0.375rem;
+            padding-inline: 0.75rem;
+        }
+
+        .search-page__count {
+            @include v.caption-12-r;
+        }
+
+        .search-page .sort-dropdown__button {
+            min-width: 5.25rem;
+            gap: 0.5rem;
+            padding-inline: 0.75rem;
+        }
+
+        .search-page .sort-dropdown__list {
+            width: 100%;
+            padding-block: 0.25rem;
+
+            button {
+                padding: 0.5rem 0.625rem;
+                white-space: normal;
+                word-break: keep-all;
+            }
+        }
+
         .search-page__toolbar {
             flex-wrap: wrap;
         }
@@ -5932,7 +5991,12 @@ $phone: 699px;
             min-width: 0;
         }
 
-        .product-detail__title,
+        .product-detail__title {
+            @include v.heading-32-sb;
+            font-weight: v.$font-weight-bold;
+            line-height: 1.2;
+        }
+
         .pd-content__name {
             font-size: 1.375rem;
             line-height: 1.25;
@@ -5970,14 +6034,14 @@ $phone: 699px;
         .product-detail {
             &__top {
                 grid-template-columns: minmax(0, 1fr);
+                row-gap: 1.5rem;
                 width: calc(100% - 2rem);
                 padding-bottom: 1.125rem;
-                border-bottom: 0.0625rem solid v.$neutral-color-500;
             }
 
             &__mobile-path {
                 display: block;
-                margin-block: 0.625rem 0.75rem;
+                margin-bottom: 0.625rem;
 
                 .breadcrumb {
                     width: 100%;
@@ -6000,18 +6064,18 @@ $phone: 699px;
             }
 
             &__head {
-                gap: 0.375rem 0.5rem;
+                gap: 0.5rem 0.375rem;
             }
 
             &__title {
-                @include v.body-14-m;
-                width: 100%;
-                font-weight: 700;
+                @include v.heading-20-sb;
+                font-weight: v.$font-weight-bold;
+                line-height: 1.3;
             }
 
             &__badge {
-                height: 0.875rem;
-                padding-inline: 0.375rem;
+                min-height: 1.125rem;
+                padding-inline: 0.5rem;
                 font-size: 0.5625rem;
             }
 
@@ -6053,18 +6117,24 @@ $phone: 699px;
 
                 img {
                     display: block;
-                    width: 1.125rem;
-                    height: 1.125rem;
+                    width: 1rem;
+                    height: 1rem;
                 }
             }
 
             &__content {
-                padding: 1.25rem 0 2rem;
+                padding: 1.5rem 0 3.5rem;
             }
 
             &__recommend {
-                order: 1;
+                padding-block: 2.25rem 1.5rem;
                 padding-inline: 1rem;
+                border-top: 0;
+
+                .design-rail__track {
+                    grid-auto-columns: clamp(7.5rem, 36vw, 9rem);
+                    gap: 0.75rem;
+                }
             }
 
             &__content-title,
@@ -6074,12 +6144,25 @@ $phone: 699px;
         }
 
         .pd-gallery {
-            display: block;
+            --thumb-size: clamp(2.5rem, 14vw, 3.5rem);
+            --thumb-gap: 0.5rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.625rem;
             min-width: 0;
 
-            &__list,
             &__customize {
                 display: none;
+            }
+
+            &__list {
+                order: 1;
+                flex-direction: row;
+                height: auto;
+                min-height: 0;
+                padding: 0.125rem;
+                overflow-x: auto;
+                overflow-y: hidden;
             }
 
             &__main {

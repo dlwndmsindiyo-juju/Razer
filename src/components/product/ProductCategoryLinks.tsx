@@ -1,7 +1,7 @@
 import { Link, useParams } from "react-router-dom";
 import { getCatalogScope } from "../../data/searchData";
 
-const categories = ["mice", "keyboards", "mousepads", "audio", "controllers", "content-creation", "goods"].flatMap((slug) => {
+const categories = ["custom", "collab", "mice", "keyboards", "mousepads", "audio", "controllers", "content-creation", "goods"].flatMap((slug) => {
     const scope = getCatalogScope(slug);
     const image = scope?.products.find((product) => product.image)?.image;
     return scope?.products.length ? [{ slug, title: scope.title, image }] : [];

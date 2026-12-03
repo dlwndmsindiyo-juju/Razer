@@ -36,7 +36,6 @@ export const detailCopy = {
     bandTitle: "FEEL THE DIFFERENCE",
     warrantyTitle: "RAZER 정품 인증",
     warrantyText: "본 상품은 국내 정식 수입 제품으로 구매일로부터 2년간 무상 A/S 를 제공합니다.",
-    warrantyBadge: "2 YEAR",
 };
 
 // 소개에서 크게 보여줄 사양 (먼저 나온 것부터 · 없으면 표 순서대로)
