@@ -1,10 +1,11 @@
-import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
+import { createContext, Fragment, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, Navigate, useLocation, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import { useProductStore } from "../store/useProductStore";
 import { useCartStore } from "../store/useCartStore";
 import { getProductById } from "../data/productData";
 import { formatPrice } from "../data/searchData";
+import { formatSavedProductOptions } from "../data/detailData";
 import { bestProductIds } from "../data/homeData";
 import { supportPath } from "../data/collabData";
 import { firstOrderShippingCoupon, getFreeShippingBenefit, membershipGrades, welcomeCoupon } from "../data/membershipData";
@@ -33,6 +34,7 @@ import type { SupportRequest } from "../types/auth";
 import { ConfirmModal, RegisterModal, ReturnModal, SupportModal, TrackingModal, today } from "../components/mypage/MypageModals";
 import { registerProductNames, useRegisterProduct, type RegisterValues } from "../types/useRegisterProduct";
 import { InlineToast } from "../components/common/InlineToast";
+import { SortDropdown } from "../components/search/SortDropdown";
 
 // 마이페이지 팝업 (어디서 눌러도 MyPage 가 띄움)
 type MypageModal =
@@ -135,7 +137,7 @@ const OrderCard = ({ order }: { order: Order }) => {
                             {rest > 0 && ` 외 ${rest}개`}
                         </Link>
                         <p className="order-card__option">
-                            {[item.size, `수량 ${item.count}개`].filter(Boolean).join(" · ")}
+                            {[formatSavedProductOptions(item.size), `수량 ${item.count}개`].filter(Boolean).join(" · ")}
                         </p>
                         <strong className="order-card__price">{order.price.toLocaleString("ko-KR")}원</strong>
                     </div>
@@ -193,7 +195,9 @@ const OrderList = ({ orders, limit }: { orders: Order[]; limit?: number }) => {
 };
 
 // 상품 카드 목록 (이미지 · 이름 · 가격 · 장바구니에 담기)
-const ProductGrid = ({ products }: { products: Product[] }) => {
+const isSoldOut = (product: Product) => Boolean(product.soldOut) || product.stockStatus === "outOfStock";
+
+const ProductGrid = ({ products, selection }: { products: Product[]; selection?: { ids: number[]; toggle: (id: number) => void } }) => {
     const addItem = useCartStore((state) => state.addItem);
     const [added, setAdded] = useState<number | null>(null);
 
@@ -203,12 +207,16 @@ const ProductGrid = ({ products }: { products: Product[] }) => {
     };
 
     return (
-        <ul className="mypage__best">
+        <ul className={selection ? "mypage__wishlist-grid" : "mypage__best"}>
             {products.map((product) => {
                 const to = `/products/${product.category}/${product.id}`;
-                const canBuy = product.price !== null && !product.soldOut;
+                const canBuy = product.price !== null && !isSoldOut(product);
                 return (
                     <li key={product.id} className="mypage__best-item">
+                        {selection && (
+                            <input className="mypage__wishlist-select" type="checkbox" aria-label={`${product.title} 선택`}
+                                checked={selection.ids.includes(product.id)} onChange={() => selection.toggle(product.id)} />
+                        )}
                         <Link to={to} className="mypage__best-thumb" aria-label={`${product.title} 상세 보기`}>
                             <ImageOrText src={product.image} alt="" label="Image" />
                         </Link>
@@ -240,6 +248,81 @@ const Panel = ({ title, icon, children }: { title: ReactNode; icon?: ReactNode; 
     </section>
 );
 
+const wishlistSorts = [
+    { id: "newest", label: "최근 담은 순" },
+    { id: "oldest", label: "오래된 순" },
+] as const;
+
+function Wishlist({ products }: { products: Product[] }) {
+    const removeHearts = useProductStore((state) => state.removeHearts);
+    const [sort, setSort] = useState<(typeof wishlistSorts)[number]["id"]>("newest");
+    const [hideSoldOut, setHideSoldOut] = useState(false);
+    const [selectedIds, setSelectedIds] = useState<number[]>([]);
+    const [removing, setRemoving] = useState(false);
+    const [toast, setToast] = useState("");
+    const visible = products.map((product) => getProductById(product.id) ?? product)
+        .filter((product) => !hideSoldOut || !isSoldOut(product));
+    if (sort === "newest") visible.reverse();
+    const ids = visible.map(({ id }) => id);
+    const selected = ids.filter((id) => selectedIds.includes(id));
+    const selectedCount = selected.length;
+    const allSelected = ids.length > 0 && selectedCount === ids.length;
+
+    const removeSelected = async () => {
+        if (!selectedCount || removing) return;
+        setRemoving(true);
+        try {
+            await removeHearts(selected);
+            setSelectedIds((current) => current.filter((id) => !selected.includes(id)));
+            setToast("선택한 제품을 위시리스트에서 삭제했습니다.");
+        } catch {
+            setToast("선택한 제품을 삭제하지 못했습니다.");
+        } finally {
+            setRemoving(false);
+        }
+    };
+
+    return (
+        <section className="mypage__section">
+            <Panel title="위시리스트" icon={<HeartIcon />}>
+                <div className="mypage__wishlist-controls">
+                    <div className="mypage__wishlist-checks">
+                        <label>
+                            <input type="checkbox" checked={allSelected} disabled={!ids.length}
+                                ref={(input) => { if (input) input.indeterminate = selectedCount > 0 && !allSelected; }}
+                                onChange={() => setSelectedIds((current) => allSelected
+                                    ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])])} />
+                            전체선택
+                        </label>
+                        <label>
+                            <input type="checkbox" checked={hideSoldOut} onChange={(event) => setHideSoldOut(event.target.checked)} />
+                            품절 제외
+                        </label>
+                    </div>
+                    <SortDropdown value={sort} options={wishlistSorts} onChange={setSort} />
+                </div>
+                {visible.length > 0 ? <ProductGrid products={visible} selection={{
+                    ids: selectedIds,
+                    toggle: (id) => setSelectedIds((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]),
+                }} /> : (
+                    <>
+                        <p className="mypage__sub mypage__sub--lg">{products.length ? "구매 가능한 찜한 제품이 없습니다." : "아직 찜한 제품이 없습니다."}</p>
+                        {!products.length && <Link to="/search" className="mypage__primary-btn">제품 둘러보기</Link>}
+                    </>
+                )}
+                {products.length > 0 && (
+                    <div className="mypage__wishlist-actions">
+                        <button type="button" className="mypage__line-btn" disabled={!selectedCount || removing} onClick={removeSelected}>
+                            {removing ? "삭제 중…" : "선택 삭제"}
+                        </button>
+                    </div>
+                )}
+            </Panel>
+            <InlineToast floating text={toast} onClose={() => setToast("")} />
+        </section>
+    );
+}
+
 // 주문 상세 (/mypage?tab=orders&order=주문번호)
 const OrderDetail = ({ order }: { order: Order }) => {
     const open = useContext(ModalContext);
@@ -257,7 +340,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
             <div className="mypage__section-head">
                 <h2 className="mypage__section-title">주문 상세</h2>
                 <Link className="mypage__order-back" to="/mypage?tab=orders">
-                    <span className="mypage__chevron" aria-hidden="true"><ChevronIcon /></span>
+                    <span className="mypage__chevron"><img src="/icons/ui/chevron-left.svg" alt="" /></span>
                     주문 내역
                 </Link>
             </div>
@@ -279,7 +362,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                                     <Link to={`/products/${item.category}/${item.id}`} className="mypage__item-name">
                                         {item.title.split(" - ")[0]}
                                     </Link>
-                                    <p className="mypage__item-option">{[item.size, `수량 ${item.count}`].filter(Boolean).join(" · ")}</p>
+                                    <p className="mypage__item-option">{[formatSavedProductOptions(item.size), `수량 ${item.count}`].filter(Boolean).join(" · ")}</p>
                                     {typeof item.price === "number" && (
                                         <strong className="mypage__item-price">{(item.price * item.count).toLocaleString("ko-KR")}원</strong>
                                     )}
@@ -403,6 +486,7 @@ export const MyPage = () => {
     const { hearts, orderList, registeredList } = useProductStore();
     const [searchParams, setSearchParams] = useSearchParams();
     const { pathname, search, hash, key } = useLocation();
+    const tabsRef = useRef<HTMLDivElement>(null);
     const [modal, setModal] = useState<MypageModal>(null);
     const [toast, setToast] = useState(""); // 모바일 접수 안내 (지원 요청)
     const registerProduct = useRegisterProduct();
@@ -418,12 +502,27 @@ export const MyPage = () => {
         window.scrollTo(0, 0);
     }, [tab, orderParam, isWishlist, section]);
 
+    const userId = user?.uid;
+    const activeTab = isWishlist ? "wishlist" : tab;
     useEffect(() => {
-        if (!authReady || !user || tab !== "coupons" || hash !== "#coupon-box") return;
+        const tabs = tabsRef.current;
+        if (!authReady || !userId || !tabs || tabs.scrollWidth <= tabs.clientWidth) return;
+        const selected = tabs.querySelector<HTMLElement>('[aria-current="page"]');
+        if (!selected) return;
+
+        const bounds = tabs.getBoundingClientRect();
+        const selectedBounds = selected.getBoundingClientRect();
+        const left = tabs.scrollLeft + selectedBounds.left - bounds.left - (bounds.width - selectedBounds.width) / 2;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+        tabs.scrollTo({ left, behavior: reduceMotion ? "auto" : "smooth" });
+    }, [authReady, userId, activeTab]);
+
+    useEffect(() => {
+        if (!authReady || !userId || tab !== "coupons" || hash !== "#coupon-box") return;
         const couponBox = document.getElementById("coupon-box");
         couponBox?.focus({ preventScroll: true });
         couponBox?.scrollIntoView({ block: "start" });
-    }, [authReady, user?.uid, tab, hash, key]);
+    }, [authReady, userId, tab, hash, key]);
 
     // 로그인 확인 전에는 대기, 비로그인이면 로그인 페이지로
     if (!authReady) return null;
@@ -487,17 +586,22 @@ export const MyPage = () => {
 
             {/* 탭 */}
             <div role="navigation" className="mypage__tabs" aria-label="마이페이지 메뉴">
-                <div className="mypage__container mypage__tabs-inner">
+                <div className="mypage__container mypage__tabs-inner" ref={tabsRef}>
                     {mypageTabs.map((t) => (
-                        <button
-                            key={t.key}
-                            type="button"
-                            className={`mypage__tab ${tab === t.key ? "is-active" : ""}`}
-                            aria-current={tab === t.key ? "page" : undefined}
-                            onClick={() => changeTab(t.key)}
-                        >
-                            {t.label}
-                        </button>
+                        <Fragment key={t.key}>
+                            {t.key === "account" && (
+                                <Link to="/mypage?view=wishlist" className={`mypage__tab${isWishlist ? " is-active" : ""}`}
+                                    aria-current={isWishlist ? "page" : undefined}>위시리스트</Link>
+                            )}
+                            <button
+                                type="button"
+                                className={`mypage__tab ${!isWishlist && tab === t.key ? "is-active" : ""}`}
+                                aria-current={!isWishlist && tab === t.key ? "page" : undefined}
+                                onClick={() => changeTab(t.key)}
+                            >
+                                {t.label}
+                            </button>
+                        </Fragment>
                     ))}
                 </div>
             </div>
@@ -530,22 +634,7 @@ export const MyPage = () => {
                         </div>}
                     </div>
                 </section>}
-                {isWishlist && (
-                    <section className="mypage__section">
-                        <Panel title="위시리스트" icon={<HeartIcon />}>
-                            {hearts.length > 0 ? (
-                                <ProductGrid products={hearts} />
-                            ) : (
-                                <>
-                                    <p className="mypage__sub mypage__sub--lg">아직 찜한 제품이 없습니다.</p>
-                                    <Link to="/search" className="mypage__primary-btn">
-                                        제품 둘러보기
-                                    </Link>
-                                </>
-                            )}
-                        </Panel>
-                    </section>
-                )}
+                {isWishlist && <Wishlist key={user.uid} products={hearts} />}
 
                 {tab === "home" && !isWishlist && (
                     <>

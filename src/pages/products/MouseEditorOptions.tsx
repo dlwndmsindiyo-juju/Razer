@@ -1,20 +1,11 @@
 import type { CSSProperties } from "react";
-
-export const mouseFinishes = [
-    ["라임 민트", "#fff5a2", "#76e9d8"], ["하늘 분홍", "#b8e7ff", "#ffcce0"], ["분홍 보라", "#ffc1dd", "#aaa1c2"],
-    ["코랄", "#ff736b"], ["더스티 로즈", "#e46f70"], ["레드 오렌지", "#ff591c"],
-    ["스카이 블루", "#49d5f0"], ["시안", "#00d7f4"], ["오렌지", "#ff8d1c"],
-    ["민트", "#47ffc8"], ["라이트 그린", "#6df4ab"], ["앰버", "#ffc515"],
-    ["틸", "#55a996"], ["그린", "#68bb70"], ["옐로", "#ffea00"],
-] as const;
+import { mouseFinishes, type MouseSticker } from "../../data/customData";
 
 const stickerNames = [
     "검정 방사형", "초록 방사형", "흰색 방사형", "폭발", "경고", "WEW", "ON", "REKT",
     "기호", "검정 궤도", "초록 궤도", "말풍선", "흰색 별", "초록 별", "HAX", "X",
     "WASD", "READY UP", "ESPORTS ELITE", "TEAM RAZER", "GL HF", "혀", "ELITE", "#1",
 ];
-
-export type MouseSticker = { id: number; src: string; x: number; y: number; scale: number; rotation: number };
 
 export function MouseFinishOptions({ finish, onChange }: { finish: number | undefined; onChange: (index: number) => void }) {
     return (

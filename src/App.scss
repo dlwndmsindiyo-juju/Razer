@@ -921,7 +921,7 @@ main {
         display: flex;
         gap: 1.5rem;
 
-        a {
+        :is(a, button) {
             @include body-14-r;
         }
     }
@@ -1825,10 +1825,21 @@ main {
 
 // 푸터 링크 hover
 .footer__submenu a,
-.footer__links a {
+.footer__links :is(a, button) {
     &:hover {
         color: $main-primary-color;
     }
+}
+
+.modal__panel:has(.footer-contact) {
+    box-shadow: 0 1rem 2.25rem rgba($neutral-color-black, 0.7);
+}
+
+.footer-contact {
+    @include body-16-r;
+    display: grid;
+    gap: 1.5rem;
+    color: $neutral-color-200;
 }
 
 // =========================================================
@@ -2999,6 +3010,12 @@ main {
         }
     }
 
+    &__order-back {
+        display: inline-flex;
+        align-items: center;
+        gap: 0.25rem;
+    }
+
     &__empty {
         @include body-16-r;
         padding: 5rem 0;
@@ -3097,8 +3114,61 @@ main {
     }
 
     &__best-item {
+        position: relative;
         display: flex;
         flex-direction: column;
+    }
+
+    &__wishlist-controls,
+    &__wishlist-checks {
+        display: flex;
+        flex-wrap: wrap;
+        align-items: center;
+        gap: 0.75rem 1rem;
+    }
+
+    &__wishlist-controls {
+        justify-content: space-between;
+        margin-block: 1.25rem;
+    }
+
+    &__wishlist-checks label {
+        @include body-14-m;
+        display: inline-flex;
+        align-items: center;
+        gap: 0.5rem;
+        cursor: pointer;
+    }
+
+    &__wishlist-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 8.75rem));
+        gap: $grid-gutter;
+
+        @media (width >= 700px) {
+            grid-template-columns: repeat(5, minmax(0, 14rem));
+        }
+
+        @media (width >= 1400px) {
+            grid-template-columns: repeat(6, minmax(0, 14rem));
+        }
+    }
+
+    &__wishlist-actions {
+        display: flex;
+        justify-content: flex-end;
+        margin-top: 1.5rem;
+
+        button:disabled {
+            opacity: 0.45;
+            cursor: default;
+        }
+    }
+
+    &__wishlist-select {
+        position: absolute;
+        z-index: 1;
+        inset: 0.625rem auto auto 0.625rem;
     }
 
     &__best-thumb {
@@ -5529,6 +5599,7 @@ $top-green: $main-primary-color;
     --floating-actions-right: max(1rem, calc((100vw - 90rem) * 0.29 - 2.1875rem));
     --floating-actions-bottom: max(2.5rem, env(safe-area-inset-bottom));
     --floating-actions-top-size: 4.375rem;
+    --shopping-assistant-icon-size: 2.875rem;
     --floating-actions-gap: 0.625rem;
     position: fixed;
     right: var(--floating-actions-right);
@@ -5539,11 +5610,13 @@ $top-green: $main-primary-color;
     gap: var(--floating-actions-gap);
 
     @media (700px <= width <= 1399px) {
-        --floating-actions-top-size: 3.75rem;
+        --floating-actions-top-size: 5.25rem;
+        --shopping-assistant-icon-size: 4.25rem;
     }
 
     @media (max-width: 699px) {
-        --floating-actions-top-size: 3rem;
+        --floating-actions-top-size: 3.375rem;
+        --shopping-assistant-icon-size: 2.75rem;
     }
 }
 

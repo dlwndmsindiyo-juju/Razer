@@ -11,6 +11,7 @@ export const Modal = ({
     actions,
     size,
     subtitle,
+    focusClose,
 }: {
     title: string;
     onClose: () => void;
@@ -18,6 +19,7 @@ export const Modal = ({
     actions?: ReactNode;
     size?: "sm" | "card"; // card: 결제 수단 등록 (가운데 제목 · 큰 등록 버튼)
     subtitle?: string;
+    focusClose?: boolean;
 }) => {
     useEffect(() => {
         const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
@@ -41,7 +43,7 @@ export const Modal = ({
                         </h2>
                         {subtitle && <p className="modal__subtitle">{subtitle}</p>}
                     </div>
-                    <button type="button" className="modal__close" onClick={onClose} aria-label="닫기">
+                    <button type="button" className="modal__close" onClick={onClose} aria-label="닫기" autoFocus={focusClose}>
                         <img src="/icons/close.svg" alt="" />
                     </button>
                 </div>

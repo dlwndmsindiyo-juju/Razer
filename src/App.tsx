@@ -28,7 +28,7 @@ import { AboutPage, EsportsPage } from "./pages/info/BrandPages";
 import { NikoPage } from "./pages/info/NikoPage";
 import { EsportsGreenPage } from "./pages/info/EsportsGreenPage";
 import { FaqPage, SupportPage, WarrantyPage } from "./pages/info/ServicePages";
-import { CareersPage, ContactPage, RazerCarePage, SustainabilityPage, ZVenturesPage } from "./pages/info/CompanyPages";
+import { CareersPage, RazerCarePage, SustainabilityPage, ZVenturesPage } from "./pages/info/CompanyPages";
 import { CareerOpeningsPage } from "./pages/info/CareerOpeningsPage";
 import { careerOpeningsPath } from "./data/companyData";
 import { BuyingGuidePage, ExclusivesPage, MembershipPage, ProductExplorePage } from "./pages/info/StorePages";
@@ -121,7 +121,6 @@ function App() {
           <Route path="/info/company/careers" element={<CareersPage />} />
           <Route path={careerOpeningsPath} element={<CareerOpeningsPage />} />
           <Route path="/info/company/zventures" element={<ZVenturesPage />} />
-          <Route path="/info/company/contact" element={<ContactPage />} />
           <Route path="/info/service/razercare" element={<RazerCarePage />} />
           <Route path="/promotion/collab/:collabSlug" element={<CollabPage />} />
           {/* 그룹 주소 (/info/promotion 등) · 없는 안내 주소 → 홈 (그룹 메뉴 페이지는 안 씀) */}

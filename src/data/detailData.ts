@@ -49,11 +49,17 @@ export const optionLabelNames: Record<string, string> = {
     "키보드 레이아웃": "자판 유형",
 };
 export const optionValueNames: Record<string, string> = {
+    "라지": "L",
     "미국 배치": "US",
     "한국 레이아웃": "한국식",
     "전통 중국어 레이아웃": "중국어(번체)",
 };
 // 화면에 보여주지 않는 옵션 (데이터 수집 때 섞인 값)
 export const hiddenOptionLabels = ["Invisible Dropdown"];
+export const formatSavedProductOptions = (value?: string) => (value ?? "").split(" · ")
+    .map((option) => option.trim())
+    .filter((option) => option && !hiddenOptionLabels.includes(option))
+    .map((option) => optionValueNames[option] ?? option)
+    .join(" · ");
 // 큰 버튼(200 x 100)으로 보여줄 옵션 · 나머지는 작은 버튼
 export const largeOptionLabels = ["모델"];

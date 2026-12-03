@@ -1,11 +1,21 @@
-import { useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { footerCompany, footerGroups, getFooterPath } from "../../data/footerData";
 import { faqImages } from "../../data/pageImages";
+import { careerOffices } from "../../data/companyData";
+import { Modal } from "../common/Modal";
+
+const officeAddress = careerOffices.find(({ flag }) => flag === "kr")?.lines.join(" ");
 
 export const Footer = () => {
     // 태블릿 · 모바일: 그룹 제목을 누르면 링크가 스르륵 (PC 에서는 항상 펼침)
     const [openGroup, setOpenGroup] = useState<string>();
+    const [contactOpen, setContactOpen] = useState(false);
+    const contactButton = useRef<HTMLButtonElement>(null);
+    const closeContact = useCallback(() => {
+        setContactOpen(false);
+        contactButton.current?.focus({ preventScroll: true });
+    }, []);
 
     return (
         <footer className="footer">
@@ -49,12 +59,24 @@ export const Footer = () => {
                     <ul className="footer__links">
                         {footerCompany.pages.map((page) => (
                             <li key={page.slug}>
-                                <Link to={getFooterPath(footerCompany.slug, page.slug)} state={{ breadcrumbRoot: footerCompany.slug }}>{page.label}</Link>
+                                {page.slug === "contact" ? (
+                                    <button ref={contactButton} type="button" aria-haspopup="dialog" onClick={() => setContactOpen(true)}>{page.label}</button>
+                                ) : (
+                                    <Link to={getFooterPath(footerCompany.slug, page.slug)} state={{ breadcrumbRoot: footerCompany.slug }}>{page.label}</Link>
+                                )}
                             </li>
                         ))}
                     </ul>
                 </div>
             </div>
+            {contactOpen && (
+                <Modal title="대한민국 사무소" onClose={closeContact} focusClose>
+                    <div className="footer-contact">
+                        <p>{officeAddress}</p>
+                        <p>회사 이메일</p>
+                    </div>
+                </Modal>
+            )}
         </footer>
     );
 };

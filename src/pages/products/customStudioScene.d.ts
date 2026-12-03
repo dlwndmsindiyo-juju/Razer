@@ -1,3 +1,5 @@
+import type { MouseSticker } from "../../data/customData";
+
 export function mountCustomStudio(
     host: HTMLDivElement,
     options: {
@@ -5,6 +7,9 @@ export function mountCustomStudio(
     },
 ): {
     setView: (index: number) => void;
-    setTexture: (url: string | undefined, design: string, notify: (status: "ready" | "error") => void) => Promise<void>;
+    setTexture: (
+        url: string | undefined, design: string, notify: (status: "ready" | "error") => void,
+        finish?: readonly string[], sticker?: MouseSticker,
+    ) => Promise<void>;
     dispose: () => void;
 };

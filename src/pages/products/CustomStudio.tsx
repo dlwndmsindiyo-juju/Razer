@@ -2,11 +2,11 @@ import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } fr
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { InlineToast } from "../../components/common/InlineToast";
 import { getProductById } from "../../data/productData";
-import { choiceImage, customCartId, customCollections, getCustomArtwork, type CustomArtwork, type CustomChoice, type CustomConfig } from "../../data/customData";
+import { choiceImage, customCartId, customCollections, getCustomArtwork, mouseFinishes, type CustomArtwork, type CustomChoice, type CustomConfig, type MouseSticker } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
 import { useRequireMember } from "../../types/useRequireMember";
 import type { Product } from "../../types/product";
-import { MouseFinishOptions, MouseStickerOptions, mouseFinishes, type MouseSticker } from "./MouseEditorOptions";
+import { MouseFinishOptions, MouseStickerOptions } from "./MouseEditorOptions";
 
 // =========================================================
 // 마우스 · 마우스 패드 커스터마이징 (Razer Customs)
@@ -427,6 +427,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                             </ul>}
                             {isMouse && (
                                 <div className="custom-studio__step-actions">
+                                    {tab === "info" && <strong className="custom-studio__price">{won(price)}</strong>}
                                     <button type="button" disabled={stepIndex <= 0} onClick={() => setTab(steps[stepIndex - 1])}>이전</button>
                                     {stepIndex < steps.length - 1
                                         ? <button type="button" onClick={() => setTab(steps[stepIndex + 1])}>다음</button>

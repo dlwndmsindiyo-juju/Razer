@@ -1,6 +1,7 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import type { CartItem, Product } from "../types/product";
+import { hiddenOptionLabels, optionValueNames } from "../data/detailData";
 
 interface CartState {
     items: CartItem[];
@@ -15,7 +16,9 @@ interface CartState {
 }
 
 // 선택한 옵션을 한 줄로 (예: "블랙 · DeathAdder V4 Pro")
-const optionText = (product: Product) => product.selectedOptions?.map((o) => o.value).join(" · ") ?? "";
+const optionText = (product: Product) => product.selectedOptions
+    ?.filter(({ label, value }) => !hiddenOptionLabels.includes(label) && !hiddenOptionLabels.includes(value))
+    .map(({ value }) => optionValueNames[value] ?? value).join(" · ") ?? "";
 const storedItems = (items: CartItem[]): CartItem[] => items.map(
     ({ id, title, category, price, originalPrice, image, size, count, link }) => ({
         id, title, category, price, originalPrice, image, size, count, link,

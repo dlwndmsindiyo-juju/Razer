@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState } from "react";
-import { sortOptions, type SortId } from "../../data/searchData";
 
-interface SortDropdownProps {
-    value: SortId;
-    onChange: (id: SortId) => void;
+interface SortDropdownProps<T extends string> {
+    value: T;
+    options: readonly { id: T; label: string }[];
+    buttonLabel?: string;
+    onChange: (id: T) => void;
 }
 
 // 정렬 드롭다운
-export const SortDropdown = ({ value, onChange }: SortDropdownProps) => {
+export function SortDropdown<T extends string>({ value, options, buttonLabel, onChange }: SortDropdownProps<T>) {
     const [isOpen, setIsOpen] = useState(false);
     const ref = useRef<HTMLDivElement>(null);
 
@@ -21,10 +22,14 @@ export const SortDropdown = ({ value, onChange }: SortDropdownProps) => {
         return () => document.removeEventListener("mousedown", handleClick);
     }, [isOpen]);
 
-    const current = sortOptions.find((option) => option.id === value);
+    const current = options.find((option) => option.id === value);
 
     return (
-        <div className="sort-dropdown" ref={ref}>
+        <div className="sort-dropdown" ref={ref} onKeyDown={(event) => {
+            if (event.key !== "Escape" || !isOpen) return;
+            setIsOpen(false);
+            ref.current?.querySelector("button")?.focus();
+        }}>
             <button
                 type="button"
                 className="sort-dropdown__button"
@@ -32,14 +37,14 @@ export const SortDropdown = ({ value, onChange }: SortDropdownProps) => {
                 aria-expanded={isOpen}
                 onClick={() => setIsOpen((prev) => !prev)}
             >
-                {value === "recommended" ? "정렬" : current?.label}
+                {buttonLabel ?? current?.label}
                 <img src="/icons/down-arrow.svg" alt="" className={isOpen ? "is-open" : undefined} />
             </button>
 
             {isOpen && (
                 <ul className="sort-dropdown__list" role="listbox">
-                    {sortOptions.map((option) => (
-                        <li key={option.id}>
+                    {options.map((option) => (
+                        <li key={option.id} role="presentation">
                             <button
                                 type="button"
                                 role="option"
@@ -58,4 +63,4 @@ export const SortDropdown = ({ value, onChange }: SortDropdownProps) => {
             )}
         </div>
     );
-};
+}

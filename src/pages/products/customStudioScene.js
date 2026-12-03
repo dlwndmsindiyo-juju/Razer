@@ -201,7 +201,11 @@ function compositeArtwork(image, baseColor, finish, sticker, stickerImage) {
     }
     context.fillStyle = fill;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    if (image) context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    if (image) {
+        context.globalCompositeOperation = finish ? "multiply" : "source-over";
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        context.globalCompositeOperation = "source-over";
+    }
     if (sticker && stickerImage) {
         const width = canvas.width * sticker.scale;
         const height = width * stickerImage.height / stickerImage.width;

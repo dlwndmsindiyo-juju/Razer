@@ -140,7 +140,7 @@ export const gnbMenus: GnbMenu[] = [
                 links: [
                     { label: "구매 방법", to: "/info/product/how-to-buy", icon: ui("store") },
                     { label: "배송·반품 안내", to: "/info/service/faq?topic=returns", icon: ui("delivery") },
-                    { label: "문의하기", to: "/info/company/contact", icon: ui("review") },
+                    { label: "문의하기", to: "/info/service/faq?topic=contact", icon: ui("review") },
                 ],
             },
         ],

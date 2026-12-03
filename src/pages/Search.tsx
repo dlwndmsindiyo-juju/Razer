@@ -7,6 +7,7 @@ import {
     getCatalogScope,
     getFilterGroups,
     recommendedIds,
+    sortOptions,
     sortProducts,
     toCardProduct,
     type SelectedFilters,
@@ -96,7 +97,7 @@ export const Search = ({ title, products = productData, catalogOverview = false 
     const closeFilter = useCallback(() => {
         setIsFilterOpen(false);
         filterButton.current?.focus();
-    }, []);
+    }, [setIsFilterOpen]);
     const selectedCount = Object.values(selected).reduce((sum, ids) => sum + ids.length, 0);
 
     return (
@@ -136,7 +137,8 @@ export const Search = ({ title, products = productData, catalogOverview = false 
                         <img src="/icons/filter.svg" alt="" />
                         모든 필터{selectedCount > 0 && ` (${selectedCount})`}
                     </button>
-                    <SortDropdown value={sortId} onChange={(value) => { setSortId(value); setPage(1); }} />
+                    <SortDropdown value={sortId} options={sortOptions} buttonLabel={sortId === "recommended" ? "정렬" : undefined}
+                        onChange={(value) => { setSortId(value); setPage(1); }} />
                     <span className="search-page__count" aria-live="polite">{results.length}개 상품</span>
                 </div>
 

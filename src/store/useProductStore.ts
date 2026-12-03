@@ -8,6 +8,26 @@ let heartsRevision = 0;
 let ordersRevision = 0;
 let pendingHeartWrite = Promise.resolve();
 
+const updateHearts = (update: (saved: Product[]) => Product[], apply: (hearts: Product[]) => void) => {
+    const uid = auth.currentUser?.uid;
+    if (!uid) return Promise.reject(new Error("로그인이 필요합니다."));
+    const change = pendingHeartWrite.then(async () => {
+        if (auth.currentUser?.uid !== uid) throw new Error("로그인이 필요합니다.");
+        const userRef = doc(db, "users", uid);
+        const hearts = await runTransaction(db, async (transaction) => {
+            const snapshot = await transaction.get(userRef);
+            const next = update(snapshot.data()?.likes ?? []);
+            transaction.set(userRef, { likes: next }, { merge: true });
+            return next;
+        });
+        if (auth.currentUser?.uid !== uid) throw new Error("로그인 계정이 변경되었습니다.");
+        heartsRevision += 1;
+        apply(hearts);
+    });
+    pendingHeartWrite = change.catch(() => {});
+    return change;
+};
+
 export const useProductStore = create<ProductState>((set) => ({
     // 홈과 상품 목록에서 사용할 기본 상품 데이터
     items: productData,
@@ -40,29 +60,16 @@ export const useProductStore = create<ProductState>((set) => ({
         set({ orderList });
     },
 
-    toggleHeart: (product) => {
-        const uid = auth.currentUser?.uid;
-        if (!uid) return Promise.reject(new Error("로그인이 필요합니다."));
-        const change = pendingHeartWrite.then(async () => {
-            if (auth.currentUser?.uid !== uid) throw new Error("로그인이 필요합니다.");
-            const userRef = doc(db, "users", uid);
-            const hearts = await runTransaction(db, async (transaction) => {
-                const snapshot = await transaction.get(userRef);
-                const saved: Product[] = snapshot.data()?.likes ?? [];
-                const { id, title, category, price, image } = product;
-                const entry: Product = { id, title, category, price, image, soldOut: Boolean(product.soldOut) };
-                const next = saved.some(({ id }) => id === product.id)
-                    ? saved.filter(({ id }) => id !== product.id) : [...saved, entry];
-                transaction.set(userRef, { likes: next }, { merge: true });
-                return next;
-            });
-            if (auth.currentUser?.uid === uid) {
-                heartsRevision += 1;
-                set({ hearts });
-            }
-        });
-        pendingHeartWrite = change.catch(() => {});
-        return change;
+    toggleHeart: (product) => updateHearts((saved) => {
+        const { id, title, category, price, image, soldOut } = product;
+        const entry: Product = { id, title, category, price, image, soldOut: Boolean(soldOut) };
+        return saved.some((item) => item.id === id)
+            ? saved.filter((item) => item.id !== id) : [...saved, entry];
+    }, (hearts) => set({ hearts })),
+
+    removeHearts: (ids) => {
+        const selected = new Set(ids);
+        return updateHearts((saved) => saved.filter(({ id }) => !selected.has(id)), (hearts) => set({ hearts }));
     },
 
     loadUserData: async (uid) => {

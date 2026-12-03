@@ -303,6 +303,139 @@
 // 태블릿 · 모바일은 style/mobile.scss (product-customize)
 // =========================================================
 .keyboard-customize.custom-studio {
+    &.custom-studio--mouse-editor {
+        .keyboard-customize__heading h1 {
+            @include heading-24-b;
+            font-size: clamp(1.625rem, 2.8vw, 2.75rem);
+        }
+
+        .keyboard-customize__viewer { border: 0; }
+
+        .custom-studio__collection-banner {
+            display: block;
+            width: 100%;
+            height: clamp(2.5rem, 3.75vw, 4.5rem);
+            object-fit: scale-down;
+            background: $neutral-color-700;
+
+            &.is-full { object-fit: cover; }
+        }
+
+        .keyboard-customize__workspace {
+            &[data-theme="pochacco"] {
+                background: #777 url("/images/customs/editor-pochacco-pattern.webp") repeat center / auto 100%;
+            }
+
+            &[data-theme="razer"] {
+                background: url("/images/customs/editor-razer-edge.webp") left center / auto 100% no-repeat,
+                    url("/images/customs/editor-razer-edge-right.webp") right center / auto 100% no-repeat, #0b0a12;
+            }
+        }
+
+        .keyboard-customize__aside {
+            inset: 0 clamp(1rem, 5.25vw, 6.25rem) 0 auto;
+            justify-content: center;
+            width: clamp(12.5rem, 17vw, 19.5rem);
+        }
+
+        .keyboard-customize__panel {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+            height: min(85%, 37.75rem);
+            padding: clamp(0.875rem, 1.5vw, 1.75rem);
+            background: $neutral-color-700;
+
+            h2 {
+                @include body-14-m;
+                margin-bottom: 1rem;
+            }
+        }
+
+        .custom-studio__swatches,
+        .custom-studio__stickers,
+        .custom-studio__sticker-actions {
+            display: grid;
+            gap: clamp(0.25rem, 0.6vw, 0.75rem);
+            width: 100%;
+            max-width: 13.625rem;
+            align-self: center;
+        }
+
+        .custom-studio__swatches {
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            margin-block: auto;
+
+            button {
+                padding: 0;
+                aspect-ratio: 1;
+                background: var(--swatch);
+
+                &:hover { filter: brightness(0.9); }
+                &[aria-pressed="true"] { outline: 0.125rem solid $neutral-color-white; outline-offset: 0.125rem; }
+            }
+        }
+
+        .custom-studio__stickers {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.25rem;
+
+            button {
+                aspect-ratio: 1;
+                padding: 0;
+                background: transparent;
+                &[aria-pressed="true"] { border-color: $main-primary-color; }
+            }
+
+            img { width: 100%; height: 100%; object-fit: contain; }
+        }
+
+        .custom-studio__sticker-actions {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            max-width: 10rem;
+            margin-block: 1.25rem;
+
+            button {
+                padding: 0;
+                aspect-ratio: 1;
+                background: $neutral-color-300;
+                font-size: 1.25rem;
+            }
+        }
+
+        .custom-studio__step-actions {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 0.375rem;
+            margin-top: auto;
+            padding-top: 1.125rem;
+
+            strong { grid-column: 1 / -1; }
+            button {
+                @include label-12-sb;
+                min-height: 2.25rem;
+                background: $neutral-color-white;
+                color: $neutral-color-black;
+
+                &:last-child { background: $gradient-primary; }
+                &:hover:not(:disabled) { filter: brightness(0.9); }
+            }
+        }
+
+        .keyboard-customize__toolbar { background: $neutral-color-700; }
+
+        @media (max-width: 52rem) {
+            .keyboard-customize__workspace { display: block; }
+            .keyboard-customize__aside {
+                position: relative;
+                inset: auto;
+                width: auto;
+                padding: 0.75rem;
+            }
+            .keyboard-customize__panel { min-height: 25rem; }
+        }
+    }
+
     &.custom-studio--collection {
         .keyboard-customize__heading h1 {
             @include heading-24-b;

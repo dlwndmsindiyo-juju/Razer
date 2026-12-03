@@ -1669,6 +1669,21 @@ a.design-support:hover {
     }
 }
 
+.mypage__wishlist-checks input[type="checkbox"],
+input.mypage__wishlist-select {
+    @include check-box;
+
+    &:indeterminate {
+        border-color: v.$main-primary-color;
+        background: linear-gradient(v.$neutral-color-black, v.$neutral-color-black) center / 0.75rem 0.125rem no-repeat v.$main-primary-color;
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: default;
+    }
+}
+
 .design-cart {
 
     // 체크박스 (전체선택 · 상품별) · 결제하기와 같은 모양
