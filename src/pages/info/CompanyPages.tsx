@@ -4,7 +4,7 @@ import { Breadcrumb } from "../../components/common/Breadcrumb";
 import { Collapse } from "../../components/common/Collapse";
 import { aboutCopy } from "../../data/editorialData";
 import {
-    careerFacts, careerHeadquarters, careerOffices, careerOpeningsPath, careerSections, contactChannels, razerCareBenefits, razerCareNotes, razerCarePeriods,
+    careerFacts, careerHeadquarters, careerOffices, careerOpeningsPath, careerSections, razerCareBenefits, razerCareNotes, razerCarePeriods,
     razerCarePlans, sustainabilityNote, sustainabilityPillars, zventuresFocus, type InfoCard,
 } from "../../data/companyData";
 import { aboutImages, supportImages, warrantyImages } from "../../data/pageImages";
@@ -164,14 +164,6 @@ export function ZVenturesPage() {
             lead="Razer의 기업 벤처 투자 조직"
             text="zVentures는 Razer의 기업 벤처 투자 조직으로, Razer 생태계와 함께 성장할 스타트업과 새로운 기술에 투자합니다." />
         <CardGrid title="투자 분야" cards={zventuresFocus} />
-    </div>;
-}
-
-// ---------- 연락처 ----------
-export function ContactPage() {
-    return <div className="design-page design-company">
-        <CompanyIntro title="연락처" lead="무엇을 도와드릴까요?" text={aboutCopy[14]} />
-        <CardGrid cards={contactChannels} />
     </div>;
 }
 

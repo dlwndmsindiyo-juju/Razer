@@ -28,15 +28,21 @@ import { AboutPage, EsportsPage } from "./pages/info/BrandPages";
 import { NikoPage } from "./pages/info/NikoPage";
 import { EsportsGreenPage } from "./pages/info/EsportsGreenPage";
 import { FaqPage, SupportPage, WarrantyPage } from "./pages/info/ServicePages";
-import { CareersPage, ContactPage, RazerCarePage, SustainabilityPage, ZVenturesPage } from "./pages/info/CompanyPages";
+import { CareersPage, RazerCarePage, SustainabilityPage, ZVenturesPage } from "./pages/info/CompanyPages";
 import { CareerOpeningsPage } from "./pages/info/CareerOpeningsPage";
 import { careerOpeningsPath } from "./data/companyData";
 import { BuyingGuidePage, ExclusivesPage, MembershipPage, ProductExplorePage } from "./pages/info/StorePages";
 import { TechnologyPage } from "./pages/info/TechnologyPage";
+import { CustomizationPage } from "./pages/info/CustomizationPage";
 import { Breadcrumb } from "./components/common/Breadcrumb";
 
 const ProductCustomize = lazy(() => import("./pages/products/ProductCustomize")
   .then(({ ProductCustomize }) => ({ default: ProductCustomize })));
+const customizationEditor = (
+  <Suspense fallback={<p role="status">커스텀 페이지를 불러오는 중이에요.</p>}>
+    <ProductCustomize />
+  </Suspense>
+);
 
 function MemberCheckout() {
   const user = useAuthStore((state) => state.user);
@@ -91,11 +97,13 @@ function App() {
           />
           <Route
             path="/products/:category/:productId/customize"
-            element={<Suspense fallback={<p role="status">커스텀 페이지를 불러오는 중이에요.</p>}><ProductCustomize /></Suspense>}
+            element={customizationEditor}
           />
           {/* 푸터 내부 링크 페이지 */}
           {/* 프로모션 알아보기 (PDF 화면) · 콜라보 상세 (콜라보 카드에서 이동) */}
           <Route path="/info/promotion/promotions" element={<PromotionPage />} />
+          <Route path="/info/promotion/custom" element={<CustomizationPage />} />
+          <Route path="/info/promotion/custom/editor/:category/:productId" element={customizationEditor} />
           <Route path="/info/product/how-to-buy" element={<BuyingGuidePage />} />
           <Route path="/info/product/explore" element={<ProductExplorePage />} />
           <Route path="/info/product/razer-exclusives" element={<ExclusivesPage />} />
@@ -113,7 +121,6 @@ function App() {
           <Route path="/info/company/careers" element={<CareersPage />} />
           <Route path={careerOpeningsPath} element={<CareerOpeningsPage />} />
           <Route path="/info/company/zventures" element={<ZVenturesPage />} />
-          <Route path="/info/company/contact" element={<ContactPage />} />
           <Route path="/info/service/razercare" element={<RazerCarePage />} />
           <Route path="/promotion/collab/:collabSlug" element={<CollabPage />} />
           {/* 그룹 주소 (/info/promotion 등) · 없는 안내 주소 → 홈 (그룹 메뉴 페이지는 안 씀) */}

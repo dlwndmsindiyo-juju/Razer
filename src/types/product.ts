@@ -120,6 +120,7 @@ export interface ProductState {
     items: Product[];
     hearts: Product[];
     toggleHeart: (product: Product) => Promise<void>;
+    removeHearts: (ids: number[]) => Promise<void>;
     orderList: Order[];
     saveOrder: (uid: string, order: Order) => Promise<void>;
     registeredList: RegisteredProduct[];

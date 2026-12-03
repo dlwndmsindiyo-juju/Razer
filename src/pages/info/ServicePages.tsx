@@ -99,7 +99,7 @@ export function FaqPage() {
 }
 
 const supportPaths = [
-    "/mypage", servicePath + "faq?topic=returns", "/info/company/contact", "/info/product/how-to-buy",
+    "/mypage", servicePath + "faq?topic=returns", servicePath + "faq?topic=contact", "/info/product/how-to-buy",
     servicePath + "faq?topic=questions", "/mypage?tab=orders",
     servicePath + "faq?topic=terms", servicePath + "faq?topic=questions",
 ];

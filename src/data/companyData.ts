@@ -48,16 +48,6 @@ export const careerOffices = [
 export const careersPath = "/info/company/careers";
 export const careerOpeningsPath = `${careersPath}/openings`;
 
-// ---------- 연락처 (/info/company/contact) ----------
-export const contactChannels: InfoCard[] = [
-    { title: "1 : 1 문의", text: "주문 · 배송 · 제품 문의를 남겨 주시면 답변해 드립니다.", to: "/info/service/faq?topic=contact" },
-    { title: "주문 조회", text: "주문 상태와 배송 현황을 마이페이지에서 확인하세요.", to: "/mypage?tab=orders" },
-    { title: "등록 및 보증", text: "제품을 등록하고 보증 기간과 청구 방법을 확인하세요.", to: "/info/service/registration-warranty" },
-    { title: "자주 묻는 질문", text: "자주 묻는 질문에서 빠르게 답을 찾아보세요.", to: "/info/service/faq" },
-    { title: "교환 및 환불", text: "교환 · 반품 · 환불 기준과 절차를 안내합니다.", to: "/info/service/faq?topic=returns" },
-    { title: "지원", text: "Razer Store 이용에 필요한 지원 메뉴를 모았습니다.", to: "/info/service/support" },
-];
-
 // ---------- zVentures (/info/company/zventures) ----------
 export const zventuresFocus: InfoCard[] = [
     { title: "게이밍 · e스포츠", text: "Razer 생태계와 함께 성장할 게임 · e스포츠 분야의 스타트업을 찾습니다." },

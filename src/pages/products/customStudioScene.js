@@ -184,16 +184,35 @@ function mouseModel(bodyColor, shell, shellOnly, redraw) {
     return model;
 }
 
-function compositeArtwork(image, baseColor) {
+function compositeArtwork(image, baseColor, finish, sticker, stickerImage) {
     const canvas = document.createElement("canvas");
-    const scale = Math.min(1, 2048 / Math.max(image.width, image.height));
-    canvas.width = Math.round(image.width * scale);
-    canvas.height = Math.round(image.height * scale);
+    const scale = image ? Math.min(1, 2048 / Math.max(image.width, image.height)) : 1;
+    canvas.width = image ? Math.round(image.width * scale) : 512;
+    canvas.height = image ? Math.round(image.height * scale) : 1024;
     const context = canvas.getContext("2d");
     if (!context) return image;
-    context.fillStyle = "#" + baseColor.toString(16).padStart(6, "0");
+    const [start, end] = finish ?? [];
+    let fill = start ?? "#" + baseColor.toString(16).padStart(6, "0");
+    if (end) {
+        const gradient = context.createLinearGradient(0, 0, 0, canvas.height);
+        gradient.addColorStop(0, start);
+        gradient.addColorStop(1, end);
+        fill = gradient;
+    }
+    context.fillStyle = fill;
     context.fillRect(0, 0, canvas.width, canvas.height);
-    context.drawImage(image, 0, 0, canvas.width, canvas.height);
+    if (image) {
+        context.globalCompositeOperation = finish ? "multiply" : "source-over";
+        context.drawImage(image, 0, 0, canvas.width, canvas.height);
+        context.globalCompositeOperation = "source-over";
+    }
+    if (sticker && stickerImage) {
+        const width = canvas.width * sticker.scale;
+        const height = width * stickerImage.height / stickerImage.width;
+        context.translate(canvas.width * sticker.x, canvas.height * sticker.y);
+        context.rotate(sticker.rotation * Math.PI / 180);
+        context.drawImage(stickerImage, -width / 2, -height / 2, width, height);
+    }
     return canvas;
 }
 
@@ -267,10 +286,10 @@ export function mountCustomStudio(host, options) {
     let disposed = false;
     let textureRequest = 0;
     const draw = () => { if (!disposed) renderer.render(scene, camera); };
-    const setTexture = async (url, design, notify) => {
+    const setTexture = async (url, design, notify, finish, sticker) => {
         const current = ++textureRequest;
         const base = isMouse ? mouseColors[design] ?? mouseColors.black : 0x242527;
-        if (!url) {
+        if (!url && !finish && !sticker) {
             surface.map?.dispose();
             surface.map = null;
             surface.color.setHex(base);
@@ -279,9 +298,12 @@ export function mountCustomStudio(host, options) {
             return;
         }
         try {
-            const image = await loadArtwork(url);
+            const [image, stickerImage] = await Promise.all([
+                url ? loadArtwork(url) : undefined,
+                sticker ? loadArtwork(sticker.src) : undefined,
+            ]);
             if (disposed || current !== textureRequest) return;
-            const texture = new THREE.CanvasTexture(compositeArtwork(image, base));
+            const texture = new THREE.CanvasTexture(compositeArtwork(image, base, finish, sticker, stickerImage));
             texture.colorSpace = THREE.SRGBColorSpace;
             texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
             surface.map?.dispose();

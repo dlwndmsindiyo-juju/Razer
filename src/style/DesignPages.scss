@@ -1669,6 +1669,21 @@ a.design-support:hover {
     }
 }
 
+.mypage__wishlist-checks input[type="checkbox"],
+input.mypage__wishlist-select {
+    @include check-box;
+
+    &:indeterminate {
+        border-color: v.$main-primary-color;
+        background: linear-gradient(v.$neutral-color-black, v.$neutral-color-black) center / 0.75rem 0.125rem no-repeat v.$main-primary-color;
+    }
+
+    &:disabled {
+        opacity: 0.45;
+        cursor: default;
+    }
+}
+
 .design-cart {
 
     // 체크박스 (전체선택 · 상품별) · 결제하기와 같은 모양
@@ -2107,15 +2122,221 @@ a.design-support:hover {
     }
 }
 
+.customization-page {
+    &__tabs {
+        display: flex;
+        justify-content: center;
+        gap: clamp(0.375rem, 2vw, 2rem);
+        padding: clamp(1.5rem, 4vw, 3.5rem) 0.75rem 0;
+
+        a {
+            @include v.body-14-m;
+            display: grid;
+            justify-items: center;
+            align-content: center;
+            gap: 0.5rem;
+            width: clamp(4.25rem, 7.3vw, 8.75rem);
+            aspect-ratio: 1;
+            border: 0.125rem solid transparent;
+            border-radius: v.$radius-md;
+
+            &[aria-current="page"] {
+                background: linear-gradient(v.$body-bg, v.$body-bg) padding-box, v.$gradient-primary border-box;
+            }
+        }
+
+        img {
+            width: clamp(2rem, 3.5vw, 4rem);
+            height: clamp(2rem, 4vw, 4.5rem);
+            object-fit: contain;
+        }
+    }
+
+    &__body,
+    &__product {
+        display: grid;
+        justify-items: center;
+        gap: 1.25rem;
+        text-align: center;
+    }
+
+    &__body { padding-top: clamp(1.5rem, 4vw, 3rem); }
+
+    &__product img {
+        width: min(65vw, 18rem);
+        aspect-ratio: 1;
+        object-fit: contain;
+    }
+}
+
+.mouse-customization-hero {
+    overflow: hidden;
+    margin-block: 0.5rem 1rem;
+
+    &__slides {
+        --slide-width: min(75vw, 90rem);
+
+        position: relative;
+        box-sizing: border-box;
+        display: flex;
+        align-items: center;
+        gap: clamp(0.5rem, 1.25vw, 1rem);
+        padding-inline: calc((100% - var(--slide-width)) / 2);
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scroll-snap-type: x mandatory;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar { display: none; }
+        &.is-dragging { scroll-snap-type: none; }
+
+        button {
+            flex: 0 0 var(--slide-width);
+            min-width: 0;
+            scroll-snap-align: center;
+            opacity: 0.35;
+            transform: scaleY(0.85);
+            transition: opacity 0.35s ease, transform 0.35s ease;
+            cursor: pointer;
+
+            &[aria-current="true"] {
+                opacity: 1;
+                transform: none;
+            }
+
+            img {
+                display: block;
+                width: 100%;
+                height: auto;
+                aspect-ratio: 1920 / 700;
+                object-fit: cover;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            button { transition: none; }
+        }
+    }
+
+    &__pagination {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        gap: 0.25rem;
+        margin-top: 0.75rem;
+
+        button {
+            display: grid;
+            place-items: center;
+            width: 1rem;
+            height: 1.5rem;
+            cursor: pointer;
+
+            &:not(.mouse-customization-hero__playback)::before {
+                width: 0.375rem;
+                aspect-ratio: 1;
+                border-radius: 50%;
+                background: v.$neutral-color-300;
+                content: "";
+            }
+
+            &[aria-current="true"]::before { background: v.$main-primary-color; }
+        }
+    }
+
+    &__playback span {
+        display: grid;
+        place-items: center;
+        width: 1rem;
+        aspect-ratio: 1;
+        border-radius: 50%;
+        background: v.$main-primary-color;
+        color: v.$neutral-color-black;
+        font-size: 0.625rem;
+        line-height: 1;
+    }
+}
+
+.mouse-customization {
+    width: min(calc(100% - 2rem), 90rem);
+    padding-block: clamp(2rem, 5vw, 5.5rem);
+
+    &__filters {
+        display: flex;
+        flex-wrap: wrap;
+        justify-content: space-between;
+        gap: 0.5rem 1rem;
+        margin-block: 1.25rem clamp(1.5rem, 4vw, 3.5rem);
+
+        button {
+            @include v.body-14-m;
+            padding: 0.5rem;
+
+            &[aria-pressed="true"] { color: v.$main-primary-color; }
+        }
+    }
+
+    &__collections {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 15.5rem));
+        justify-content: center;
+        gap: clamp(0.5rem, 1.2vw, 1.375rem);
+        margin-bottom: clamp(2.5rem, 8vw, 8rem);
+
+        @media (min-width: 50rem) {
+            grid-template-columns: repeat(4, minmax(0, 15.5rem));
+        }
+
+        button {
+            display: block;
+            width: 100%;
+            border-radius: v.$radius-md;
+            overflow: hidden;
+
+            &[aria-pressed="true"] {
+                outline: 0.0625rem solid v.$main-primary-color;
+                outline-offset: 0.125rem;
+            }
+        }
+
+        img {
+            display: block;
+            width: 100%;
+            aspect-ratio: 248 / 60;
+            object-fit: scale-down;
+        }
+    }
+
+    &__featured {
+        display: grid;
+        justify-items: center;
+        gap: clamp(1rem, 2vw, 2rem);
+
+        img {
+            width: 100%;
+            aspect-ratio: 2.075;
+            object-fit: cover;
+            background: v.$neutral-color-700;
+        }
+
+        .btn {
+            min-width: min(100%, 21.375rem);
+            background: v.$gradient-primary;
+            font-weight: v.$font-weight-bold;
+        }
+    }
+}
+
 .product-explore {
     &__categories {
         display: grid;
-        grid-template-columns: repeat(9, minmax(0, 7rem));
+        grid-auto-flow: column;
+        grid-auto-columns: minmax(0, 7rem);
         justify-content: center;
         gap: clamp(0.5rem, 1.5vw, 1.25rem);
         margin-bottom: 2rem;
 
-        @media (max-width: 699px) {
+        @media (max-width: 1399px) {
             display: flex;
             justify-content: safe center;
             overflow-x: auto;
@@ -2127,9 +2348,13 @@ a.design-support:hover {
             &::-webkit-scrollbar { display: none; }
 
             > li {
-                flex: 0 0 5rem;
+                flex: 0 0 7rem;
                 scroll-snap-align: start;
             }
+        }
+
+        @media (max-width: 699px) {
+            > li { flex-basis: 5rem; }
         }
 
         a {

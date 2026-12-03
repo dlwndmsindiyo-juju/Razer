@@ -7,6 +7,18 @@ import { getProductById } from "./productData";
 import type { Product } from "../types/product";
 import customCollections from "./customCollections.json";
 
+export { customCollections };
+
+export const mouseFinishes = [
+    ["라임 민트", "#fff5a2", "#76e9d8"], ["하늘 분홍", "#b8e7ff", "#ffcce0"], ["분홍 보라", "#ffc1dd", "#aaa1c2"],
+    ["코랄", "#ff736b"], ["더스티 로즈", "#e46f70"], ["레드 오렌지", "#ff591c"],
+    ["스카이 블루", "#49d5f0"], ["시안", "#00d7f4"], ["오렌지", "#ff8d1c"],
+    ["민트", "#47ffc8"], ["라이트 그린", "#6df4ab"], ["앰버", "#ffc515"],
+    ["틸", "#55a996"], ["그린", "#68bb70"], ["옐로", "#ffea00"],
+] as const;
+
+export type MouseSticker = { id: number; src: string; x: number; y: number; scale: number; rotation: number };
+
 export interface CustomArtwork {
     id: string;
     label: string;
@@ -30,12 +42,13 @@ function artworkLabel(collection: string, filename: string) {
     return variant ? `${collection} · ${variant}` : collection;
 }
 
-export async function getCustomArtwork(option: string): Promise<CustomArtwork[]> {
+export async function getCustomArtwork(option: string, collectionName?: string): Promise<CustomArtwork[]> {
     const { default: catalog } = await import("./customArtwork.json");
     const products: Record<string, string[]> = catalog.products;
     const artworks: Record<string, CustomArtwork> = catalog.artworks;
     const choices = new Map<string, CustomArtwork>();
     for (const collection of customCollections) {
+        if (collectionName && collection.name !== collectionName) continue;
         const options: Record<string, { editorId: string }> = collection.options;
         for (const id of products[options[option]?.editorId] ?? []) {
             if (choices.has(id)) continue;
@@ -139,6 +152,7 @@ export const customConfigs: CustomConfig[] = [
 export const getCustomConfig = (product: Product) => customConfigs.find((config) => config.productIds.includes(product.id));
 
 export const getCustomPath = (product: Product) => `/products/${product.category}/${product.id}/customize`;
+export const getPromotionCustomPath = (product: Product) => `/info/promotion/custom/editor/${product.category}/${product.id}`;
 
 // 선택지의 대표 이미지 · 갤러리 (상품이 없으면 빈 값)
 export const choiceImage = (choice: CustomChoice) => choice.image ?? getProductById(choice.productId)?.image ?? "";

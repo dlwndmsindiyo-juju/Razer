@@ -103,6 +103,7 @@ export const gnbMenus: GnbMenu[] = [
                 title: "프로모션",
                 links: [
                     { label: "프로모션 알아보기", to: "/info/promotion/promotions", icon: ui("tag") },
+                    { label: "커스터마이징", to: "/info/promotion/custom", icon: ui("settings") },
                     { label: "제품 기술", to: "/info/promotion/technology", icon: ui("3d-model") },
                     { label: "e스포츠", to: "/info/promotion/esports", icon: ui("controller") },
                 ],
@@ -139,7 +140,7 @@ export const gnbMenus: GnbMenu[] = [
                 links: [
                     { label: "구매 방법", to: "/info/product/how-to-buy", icon: ui("store") },
                     { label: "배송·반품 안내", to: "/info/service/faq?topic=returns", icon: ui("delivery") },
-                    { label: "문의하기", to: "/info/company/contact", icon: ui("review") },
+                    { label: "문의하기", to: "/info/service/faq?topic=contact", icon: ui("review") },
                 ],
             },
         ],

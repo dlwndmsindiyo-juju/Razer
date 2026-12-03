@@ -89,6 +89,11 @@ export const getBreadcrumb = (pathname: string, search: string): Crumb[] => {
         if (!third) return [{ label: top.label }];
         const label = findFooterPage(second, third).page?.label ?? extraPages[`${second}/${third}`] ?? third;
         const pagePath = `/info/${second}/${third}`;
+        if (second === "promotion" && third === "custom" && fourth === "editor") {
+            const category = parts[4] === "mousepads" ? "pad" : params.get("mode") === "shell" ? "shell" : "mouse";
+            const editorLabel = { mouse: "마우스 커스텀", shell: "탑 쉘 커스텀", pad: "패드 커스텀" }[category];
+            return [top, { label, to: `${pagePath}?category=${category}` }, { label: editorLabel }];
+        }
         // 한 단계 더: 제품 기술 > 기술 · e스포츠 > NiKo / Esports Green
         if (fourth) {
             const sub =

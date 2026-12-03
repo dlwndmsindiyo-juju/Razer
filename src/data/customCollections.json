@@ -3,7 +3,8 @@
     "name": "Razer",
     "label": "Razer",
     "category": "RAZER",
-    "logo": "/images/customs/TeamRazer-IP-thumb-248x60.png",
+    "logo": "/images/customs/TeamRazer-IP-thumb-248x60.webp",
+    "background": "/images/customs/collections/razer.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -47,7 +48,8 @@
     "name": "Hello Kitty",
     "label": "Hello Kitty",
     "category": "라이프스타일",
-    "logo": "/images/customs/Hello-Kitty-thumb-248x60.png",
+    "logo": "/images/customs/Hello-Kitty-thumb-248x60.webp",
+    "background": "/images/customs/collections/hello-kitty.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -91,7 +93,8 @@
     "name": "My Melody",
     "label": "My Melody",
     "category": "라이프스타일",
-    "logo": "/images/customs/my-melody-thumb-248x60.png",
+    "logo": "/images/customs/my-melody-thumb-248x60.webp",
+    "background": "/images/customs/collections/my-melody.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -135,7 +138,8 @@
     "name": "Kuromi",
     "label": "Kuromi",
     "category": "라이프스타일",
-    "logo": "/images/customs/Kuromi-thumb-248x60.png",
+    "logo": "/images/customs/Kuromi-thumb-248x60.webp",
+    "background": "/images/customs/collections/kuromi.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -179,7 +183,8 @@
     "name": "My Melody and Kuromi",
     "label": "My Melody and Kuromi",
     "category": "라이프스타일",
-    "logo": "/images/customs/my-melody-and-kuromi-thumb-248x60.png",
+    "logo": "/images/customs/my-melody-and-kuromi-thumb-248x60.webp",
+    "background": "/images/customs/collections/my-melody-kuromi.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -223,7 +228,8 @@
     "name": "Cinnamoroll",
     "label": "Cinnamoroll",
     "category": "라이프스타일",
-    "logo": "/images/customs/Cinnamoroll-thumb-248x60.png",
+    "logo": "/images/customs/Cinnamoroll-thumb-248x60.webp",
+    "background": "/images/customs/collections/cinnamoroll.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -267,7 +273,8 @@
     "name": "Pochacco",
     "label": "Pochacco",
     "category": "라이프스타일",
-    "logo": "/images/customs/pochacco-thumb-248x60.png",
+    "logo": "/images/customs/pochacco-thumb-248x60.webp",
+    "background": "/images/customs/collections/pochacco.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -311,7 +318,8 @@
     "name": "Pompompurin",
     "label": "Pompompurin",
     "category": "라이프스타일",
-    "logo": "/images/customs/Pompompurin-thumb-248x60.png",
+    "logo": "/images/customs/Pompompurin-thumb-248x60.webp",
+    "background": "/images/customs/collections/pompompurin.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -355,7 +363,8 @@
     "name": "Squid Game",
     "label": "Squid Game",
     "category": "라이프스타일",
-    "logo": "/images/customs/squid-game-thumb-248x60.png",
+    "logo": "/images/customs/squid-game-thumb-248x60.webp",
+    "background": "/images/customs/collections/squid-game.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -399,7 +408,8 @@
     "name": "Gudetama",
     "label": "Gudetama",
     "category": "라이프스타일",
-    "logo": "/images/customs/Gudetama-thumb-248x60.png",
+    "logo": "/images/customs/Gudetama-thumb-248x60.webp",
+    "background": "/images/customs/collections/gudetama.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -443,7 +453,8 @@
     "name": "Sabaton",
     "label": "Sabaton",
     "category": "아티스트",
-    "logo": "/images/customs/Sabaton-thumb-248x60.png",
+    "logo": "/images/customs/Sabaton-thumb-248x60.webp",
+    "background": "/images/customs/collections/sabaton.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -487,7 +498,8 @@
     "name": "Borderlands 4",
     "label": "Borderlands 4",
     "category": "게임",
-    "logo": "/images/customs/borderlands4-thumb-248x60.png",
+    "logo": "/images/customs/borderlands4-thumb-248x60.webp",
+    "background": "/images/customs/collections/borderlands-4.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -531,7 +543,8 @@
     "name": "2XKO",
     "label": "2XKO",
     "category": "게임",
-    "logo": "/images/customs/2xko-thumb-248x60.png",
+    "logo": "/images/customs/2xko-thumb-248x60.webp",
+    "background": "/images/customs/collections/2xko.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -575,7 +588,8 @@
     "name": "Ironmouse",
     "label": "Ironmouse",
     "category": "콘텐츠 크리에이터",
-    "logo": "/images/customs/ironmouse-thumb-248x60.png",
+    "logo": "/images/customs/ironmouse-thumb-248x60.webp",
+    "background": "/images/customs/collections/ironmouse.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -619,7 +633,8 @@
     "name": "PaladinAmber",
     "label": "PaladinAmber",
     "category": "콘텐츠 크리에이터",
-    "logo": "/images/customs/PaladinAmber-IP-thumb-248x60.png",
+    "logo": "/images/customs/PaladinAmber-IP-thumb-248x60.webp",
+    "background": "/images/customs/collections/paladin-amber.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -663,7 +678,8 @@
     "name": "Valentines 2024",
     "label": "Valentines 2024",
     "category": "시즌별",
-    "logo": "/images/customs/Valentines-2024-thumb-248x60.png",
+    "logo": "/images/customs/Valentines-2024-thumb-248x60.webp",
+    "background": "/images/customs/collections/valentines.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -707,7 +723,8 @@
     "name": "Xmas",
     "label": "Xmas",
     "category": "시즌별",
-    "logo": "/images/customs/xmas-2022-thumb-248x60.png",
+    "logo": "/images/customs/xmas-2022-thumb-248x60.webp",
+    "background": "/images/customs/collections/xmas.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -751,7 +768,8 @@
     "name": "Community",
     "label": "Community",
     "category": "커뮤니티",
-    "logo": "/images/customs/Community-thumb-248x60.png",
+    "logo": "/images/customs/Community-thumb-248x60.webp",
+    "background": "/images/customs/collections/community.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
@@ -795,7 +813,8 @@
     "name": "Create your own",
     "label": "Create your own",
     "category": "직접 만들기",
-    "logo": "/images/customs/Create-thumb-248x60.png",
+    "logo": "/images/customs/Create-thumb-248x60.webp",
+    "background": "/images/customs/collections/create.webp",
     "options": {
       "MICE:White": {
         "sku": "RZ01-03730500-R3M1",
