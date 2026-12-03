@@ -103,6 +103,7 @@ export const gnbMenus: GnbMenu[] = [
                 title: "프로모션",
                 links: [
                     { label: "프로모션 알아보기", to: "/info/promotion/promotions", icon: ui("tag") },
+                    { label: "커스터마이징", to: "/info/promotion/custom", icon: ui("settings") },
                     { label: "제품 기술", to: "/info/promotion/technology", icon: ui("3d-model") },
                     { label: "e스포츠", to: "/info/promotion/esports", icon: ui("controller") },
                 ],

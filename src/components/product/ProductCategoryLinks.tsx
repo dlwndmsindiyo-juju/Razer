@@ -1,9 +1,13 @@
 import { Link, useParams } from "react-router-dom";
+import { getProductById } from "../../data/productData";
 import { getCatalogScope } from "../../data/searchData";
 
-const categories = ["custom", "collab", "mice", "keyboards", "mousepads", "audio", "controllers", "content-creation", "goods"].flatMap((slug) => {
+const evangelionKeyboardImage = getProductById(1002)?.image;
+
+const categories = ["collab", "mice", "keyboards", "mousepads", "audio", "controllers", "content-creation", "goods"].flatMap((slug) => {
     const scope = getCatalogScope(slug);
-    const image = scope?.products.find((product) => product.image)?.image;
+    const defaultImage = scope?.products.find((product) => product.image)?.image;
+    const image = slug === "collab" ? evangelionKeyboardImage ?? defaultImage : defaultImage;
     return scope?.products.length ? [{ slug, title: scope.title, image }] : [];
 });
 

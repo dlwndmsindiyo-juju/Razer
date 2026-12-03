@@ -28,6 +28,7 @@ export const footerGroups: FooterGroup[] = [
         title: "프로모션",
         pages: [
             { slug: "promotions", label: "프로모션 알아보기" },
+            { slug: "custom", label: "커스터마이징" },
             { slug: "technology", label: "제품 기술" },
             { slug: "esports", label: "e스포츠" },
         ],

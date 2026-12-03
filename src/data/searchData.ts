@@ -1,8 +1,6 @@
 // 검색 페이지 데이터 (필터 · 정렬 · 추천상품)
 import type { Product, ProductCategory, ProductCollection } from "../types/product";
-import { catalogListings, categoryLabels, collectionLabels, getProductsByCategory, getBadgeLabel, getProductsByCollection, isInCollection, productData } from "./productData";
-import { getCustomConfig } from "./customData";
-import { getProductPreview, isKeyboardProduct } from "./keyboardPreview";
+import { catalogListings, categoryLabels, collectionLabels, getProductsByCategory, getBadgeLabel, getProductsByCollection, isInCollection } from "./productData";
 import type { HomeProduct } from "./homeData";
 
 // ---------- 필터 ----------
@@ -28,10 +26,6 @@ const menuCategories: Record<string, ProductCategory> = {
 };
 
 export const getCatalogScope = (slug: string) => {
-    if (slug === "custom") return {
-        title: "커스텀",
-        products: productData.filter((product) => getCustomConfig(product) || (isKeyboardProduct(product) && getProductPreview(product))),
-    };
     const category = Object.hasOwn(menuCategories, slug) ? menuCategories[slug] : undefined;
     if (category) return { title: categoryLabels[category], products: getProductsByCategory(category) };
     if (slug === "collab" || slug === "new") {

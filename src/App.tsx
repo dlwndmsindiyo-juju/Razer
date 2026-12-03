@@ -33,6 +33,7 @@ import { CareerOpeningsPage } from "./pages/info/CareerOpeningsPage";
 import { careerOpeningsPath } from "./data/companyData";
 import { BuyingGuidePage, ExclusivesPage, MembershipPage, ProductExplorePage } from "./pages/info/StorePages";
 import { TechnologyPage } from "./pages/info/TechnologyPage";
+import { CustomizationPage } from "./pages/info/CustomizationPage";
 import { Breadcrumb } from "./components/common/Breadcrumb";
 
 const ProductCustomize = lazy(() => import("./pages/products/ProductCustomize")
@@ -96,6 +97,7 @@ function App() {
           {/* 푸터 내부 링크 페이지 */}
           {/* 프로모션 알아보기 (PDF 화면) · 콜라보 상세 (콜라보 카드에서 이동) */}
           <Route path="/info/promotion/promotions" element={<PromotionPage />} />
+          <Route path="/info/promotion/custom" element={<CustomizationPage />} />
           <Route path="/info/product/how-to-buy" element={<BuyingGuidePage />} />
           <Route path="/info/product/explore" element={<ProductExplorePage />} />
           <Route path="/info/product/razer-exclusives" element={<ExclusivesPage />} />
