@@ -26,7 +26,7 @@ export const categories: HomeCategory[] = [
     { name: "키보드", image: "/images/sub-menu-card/keyboard.webp", to: "/products/keyboards" },
     { name: "마우스", image: "/images/sub-menu-card/mouse.webp", to: "/products/mice" },
     { name: "마우스패드", image: "/images/sub-menu-card/mousepad.webp", to: "/products/mousepads" },
-    { name: "오디오", image: "/images/sub-menu-card/audio.webp", to: "/products/controllers" },
+    { name: "오디오", image: "/images/sub-menu-card/audio.webp", to: "/products/audio" },
     { name: "Razer 굿즈", image: "/images/sub-menu-card/goods.webp", to: "/products/goods" },
 ];
 

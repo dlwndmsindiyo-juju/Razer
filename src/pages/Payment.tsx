@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useRef, useState, type FormEvent } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCartStore } from "../store/useCartStore";
 import { useAuthStore } from "../store/useAuthStore";
@@ -7,27 +7,12 @@ import { formatOrderNumber } from "../types/mypageData";
 import { firstOrderShippingCoupon, getFreeShippingBenefit, welcomeCoupon } from "../data/membershipData";
 import { getProductById } from "../data/productData";
 import { getShippingAmounts, subtotal } from "../data/checkoutData";
-import type { Address, PaymentCard } from "../types/auth";
+import type { Address } from "../types/auth";
 import type { CartItem } from "../types/product";
-import { AddressModal, Dropdown, OrderInfoModal, cardIssuers, type OrderBuyer } from "../components/mypage/MypageModals";
+import { AddressModal, Dropdown, OrderInfoModal, type OrderBuyer } from "../components/mypage/MypageModals";
 
-// 결제하기 (시안: 왼쪽 주문 상품 · 주문자 · 배송 · 사은품 / 오른쪽 최종 결제금액 · 결제 방법 · 동의 · 결제하기)
-// 카드가 등록되어 있지 않으면 팝업 없이 이 페이지에서 바로 입력 → 결제할 때 계정에 등록
-// 카드는 전체 번호 · CVC · 비밀번호를 저장하지 않음 (끝 4자리 · 카드사 · 유효기간 · 할부 · 브랜드만)
-
-
-const methods = [
-    { id: "apple", label: "Apple Pay로 결제하기" },
-    { id: "google", label: "Google Pay로 결제하기" },
-    { id: "card", label: "신용카드로 결제하기" },
-    { id: "paypal", label: "PayPal로 결제하기" },
-] as const;
-type Method = typeof methods[number]["id"];
-
-const installments = ["일시불", "2개월", "3개월", "6개월", "12개월"];
 const memoOptions = ["문 앞에 놓아주세요", "경비실에 맡겨주세요", "배송 전 연락해 주세요", "부재 시 연락해 주세요"];
 const DIRECT = "직접 입력";
-const NEW_CARD = "새 카드 입력";
 const ADD_ADDRESS = "+ 배송지 추가";
 const NO_COUPON = "쿠폰 사용 안 함";
 const addressLabel = (item: { name: string; address: string }) => `${item.name} · ${item.address}`;
@@ -44,35 +29,45 @@ const formatPhone = (value: string) => {
     const number = digits(value);
     return number.length === 11 ? `${number.slice(0, 3)} - ${number.slice(3, 7)} - ${number.slice(7)}` : value;
 };
-const formatCardNumber = (value: string) => digits(value).slice(0, 16).replace(/(\d{4})(?=\d)/g, "$1 ");
-const formatExpiry = (value: string) => {
-    const number = digits(value).slice(0, 4);
-    return number.length > 2 ? `${number.slice(0, 2)}/${number.slice(2)}` : number;
-};
-const cardBrand = (number: string) => (number.startsWith("4") ? "VISA" : /^5[1-5]/.test(number) ? "Mastercard" : number.startsWith("3") ? "AMEX" : "카드");
-const cardLabel = (card: PaymentCard) => `${card.issuer ?? card.brand} · ${card.last4}`;
-
 // 사양: 선택한 옵션 (없으면 상품 요약)
 const itemSpec = (item: CartItem) => item.size || "";
 
 export function Payment() {
-    const { state } = useLocation();
+    const { search, state } = useLocation();
+    const params = new URLSearchParams(search);
     const navigate = useNavigate();
     const items = useCartStore((store) => store.items);
     const user = useAuthStore((store) => store.user);
     const onUpdateProfile = useAuthStore((store) => store.onUpdateProfile);
-    const ids: unknown = state?.ids;
-    const direct = state?.directPurchase;
+    const cartLines = params.getAll("item");
+    const quantities = new Map(cartLines.map((line) => {
+        const [id, count] = line.split(":");
+        return [Number(id), Number(count)] as const;
+    }));
+    const ids: unknown = cartLines.length ? [...quantities.keys()] : state?.ids;
+    const direct = params.has("product")
+        ? { id: Number(params.get("product")), quantity: Number(params.get("quantity")) }
+        : state?.directPurchase;
     const directProduct = typeof direct?.id === "number" ? getProductById(direct.id) : undefined;
     const directCount = direct?.quantity;
     const selected: CartItem[] = direct != null
         ? (directProduct && directProduct.price != null && !directProduct.soldOut && directProduct.stockStatus !== "outOfStock"
             && Number.isInteger(directCount) && directCount >= 1 && directCount <= 99
             ? [{ ...directProduct, count: directCount, size: directProduct.selectedOptions?.map(({ value }) => value).join(" · ") ?? "" }] : [])
-        : items.filter(({ id, price }) => price !== null && (!Array.isArray(ids) || ids.includes(id)));
+        : items.flatMap((item) => {
+            if (Array.isArray(ids) && !ids.includes(item.id)) return [];
+            const count = cartLines.length ? quantities.get(item.id) : item.count;
+            if (count === undefined || !Number.isInteger(count) || count < 1 || count > item.count || count > 99) return [];
+            // 커스텀 구성은 카탈로그 SKU와 별도이며 테스트 주문에서만 사용한다.
+            if (item.link) return item.price == null ? [] : [{ ...item, count }];
+            const product = getProductById(item.id);
+            if (!product || product.price == null || product.soldOut || product.stockStatus === "outOfStock") return [];
+            return [{ ...item, price: product.price, count }];
+        });
+    const requestedItemsMissing = !direct && Array.isArray(ids) && (selected.length !== ids.length || cartLines.length > quantities.size);
 
     // 주문자 ("주문자 정보 입력" 팝업에서 입력 → 바로 적용 · 아이디(닉네임)는 쓰지 않음)
-    const [buyer, setBuyer] = useState<OrderBuyer>({ name: "", phone: "" });
+    const [buyerInput, setBuyer] = useState<OrderBuyer>();
     const [orderOpen, setOrderOpen] = useState(false);
 
     // 배송지 (기본 배송지 · 없으면 "배송지 추가" → 받는 사람 · 연락처 · 주소 입력 팝업)
@@ -83,12 +78,6 @@ export function Payment() {
     const [memo, setMemo] = useState("");
     const [memoText, setMemoText] = useState("");
 
-    // 결제
-    const cards = user?.cards ?? [];
-    const [method, setMethod] = useState<Method>("card");
-    const [cardId, setCardId] = useState("");
-    const [card, setCard] = useState({ issuer: cardIssuers[0], number: "", expiry: "", password: "", installment: installments[0] });
-    const [receipt, setReceipt] = useState(false);
     const [agreed, setAgreed] = useState(false);
     const [selectedCoupon, setSelectedCoupon] = useState(NO_COUPON);
     const [couponUnavailable, setCouponUnavailable] = useState(false);
@@ -99,18 +88,12 @@ export function Payment() {
     const submitting = useRef(false);
     const attemptId = useRef<number>(null);
 
-    // 계정 정보가 늦게 들어와도 채움
-    useEffect(() => {
-        const base = user?.addresses?.find((item) => item.isDefault) ?? user?.addresses?.[0];
-        // 이름은 기본 배송지의 받는 분 (계정 이름은 아이디라 쓰지 않음)
-        // 계정 정보가 바뀌어도 이미 입력 · 선택한 값은 그대로 둠
-        setBuyer((prev) => (prev.name || prev.phone ? prev : { name: base?.name ?? "", phone: digits(user?.phone || base?.phone || "") }));
-        setAddressId((prev) => (user?.addresses?.some((item) => item.id === prev) ? prev : base?.id ?? prev));
-        const baseCard = user?.cards?.find((item) => item.isDefault) ?? user?.cards?.[0];
-        setCardId((prev) => (user?.cards?.some((item) => item.id === prev) ? prev : baseCard?.id ?? ""));
-    }, [user]);
-
-    const address = addresses.find((item) => item.id === addressId);
+    const defaultAddress = addresses.find((item) => item.isDefault) ?? addresses[0];
+    const address = addresses.find((item) => item.id === addressId) ?? defaultAddress;
+    const buyer = buyerInput ?? {
+        name: defaultAddress?.name ?? "",
+        phone: digits(user?.phone || defaultAddress?.phone || ""),
+    };
     const buyerValid = !!buyer.name.trim() && digits(buyer.phone).length >= 10;
 
     // 주문자 정보 입력 팝업 → 주문자 바로 적용 · 주소를 넣었으면 배송지도 추가 · 선택
@@ -130,7 +113,6 @@ export function Payment() {
         setEditAddress(false);
         setAddressOpen(false);
     };
-    const enteringCard = method === "card" && !cards.find((item) => item.id === cardId);
 
     const price = subtotal(selected);
     const shippingBenefit = getFreeShippingBenefit(user, orders.length);
@@ -147,9 +129,9 @@ export function Payment() {
     ];
     const total = price + shipping - couponDiscount;
 
-    if (!selected.length) return <section className="design-page design-empty pay-page">
-        <h1 className="pay-page__title">결제하기</h1>
-        <p className="pay-page__empty">선택한 주문 상품이 없습니다.</p>
+    if (!selected.length || requestedItemsMissing) return <section className="design-page design-empty pay-page">
+        <h1 className="pay-page__title">테스트 주문</h1>
+        <p className="pay-page__empty">{requestedItemsMissing ? "선택한 상품 중 구매할 수 없는 상품이 있어요. 장바구니에서 다시 확인해 주세요." : "선택한 주문 상품이 없습니다."}</p>
         <Link className="btn btn--primary" to="/cart">장바구니로 돌아가기</Link>
     </section>;
 
@@ -159,38 +141,12 @@ export function Payment() {
         setError("");
         if (!buyerValid) return setError("주문자 정보를 정확히 입력해 주세요.");
         if (!address) return setError("배송지를 추가해 주세요.");
-        if (enteringCard) {
-            const number = digits(card.number);
-            const [mm] = card.expiry.split("/");
-            if (number.length < 15) return setError("카드 번호를 정확히 입력해 주세요.");
-            if (card.expiry.length !== 5 || Number(mm) < 1 || Number(mm) > 12) return setError("유효기간을 MM/YY 형식으로 입력해 주세요.");
-            if (card.password.length !== 2) return setError("비밀번호 앞 두 자리를 입력해 주세요.");
-        }
-        if (!agreed) return setError("구매 조건 확인 및 결제 진행에 동의해 주세요.");
+        if (!agreed) return setError("테스트 주문 진행에 동의해 주세요.");
         submitting.current = true;
         setSaving(true);
         const id = attemptId.current ??= Date.now() * 1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 1000;
 
-        // 로그인 상태면 이번에 입력한 카드 · 배송지 · 연락처를 계정에 반영
-        let last4 = method === "card" ? cards.find((item) => item.id === cardId)?.last4 : undefined;
         try {
-            const changes: Parameters<typeof onUpdateProfile>[0] = {};
-            if (enteringCard) {
-                const number = digits(card.number);
-                last4 = number.slice(-4);
-                const saved: PaymentCard = {
-                    id: `card-${id}`,
-                    brand: cardBrand(number),
-                    last4,
-                    issuer: card.issuer,
-                    expiry: card.expiry,
-                    installment: card.installment,
-                    isDefault: cards.length === 0,
-                };
-                if (!cards.some((item) => item.id === saved.id)) changes.cards = [...cards, saved];
-            }
-            if (!user.phone && buyer.phone) changes.phone = buyer.phone; // 계정에 연락처가 없으면 채움
-            if (Object.keys(changes).length) await onUpdateProfile(changes);
             await useProductStore.getState().saveOrder(user.uid, {
                 id,
                 test: true,
@@ -203,8 +159,9 @@ export function Payment() {
                 ...(couponDiscount > 0 ? { welcomeCouponDiscount: couponDiscount } : {}),
                 ...(canUseShippingCoupon && shippingDiscount > 0 ? { firstOrderShippingDiscount: shippingDiscount } : {}),
                 status: "테스트 주문 완료",
-                payment: { method, ...(last4 ? { last4 } : {}) },
+                receiver: { name: address.name, phone: address.phone, address: address.address, memo: memo === DIRECT ? memoText.trim() : memo },
             });
+            if (!direct) useCartStore.getState().removeOrderedItems(user.uid, selected);
             navigate("/checkout/complete", { replace: true, state: { previewNumber: formatOrderNumber(id, true), orderId: id } });
         } catch (error) {
             if (error instanceof Error && error.message === "welcome-coupon-unavailable") {
@@ -224,7 +181,8 @@ export function Payment() {
     };
 
     return <div className="design-page pay-page">
-        <h1 className="pay-page__title">결제하기</h1>
+        <h1 className="pay-page__title">테스트 주문</h1>
+        <p role="status">테스트 주문입니다. 실제 결제와 배송은 진행되지 않습니다.</p>
         <Link className="pay-page__help" to="/info/service/faq">결제 도움말</Link>
         <form className="pay" onSubmit={submit} noValidate>
             {/* 왼쪽: 한 박스 안에 구역을 선으로 나눔 */}
@@ -322,7 +280,7 @@ export function Payment() {
             </div>
 
             <div className="pay__side">
-                {/* 최종 결제금액 */}
+                {/* 테스트 주문 금액 */}
                 <section className="pay-panel">
                     <h2 className="pay-panel__title">최종 결제금액</h2>
                     <ul className="pay-total">
@@ -335,50 +293,7 @@ export function Payment() {
                             <b>−{won(shippingDiscount)}</b>
                         </li>}
                     </ul>
-                    <p className="pay-total__sum"><span>총 결제 금액</span><strong>{won(total)}</strong></p>
-                </section>
-
-                {/* 결제 방법 */}
-                <section className="pay-panel">
-                    <h2 className="pay-panel__title">결제 방법</h2>
-                    <div className="pay-methods" role="radiogroup" aria-label="결제 방법">
-                        {methods.map(({ id, label }) => <label className="pay-radio" key={id}>
-                            <input type="radio" name="payment" checked={method === id} onChange={() => setMethod(id)} />
-                            <span>{label}</span>
-                        </label>)}
-                    </div>
-
-                    {method === "card" ? <div className="pay-cardform">
-                        {cards.length > 0 && <div className="pay-dropdown">
-                            <Dropdown label="결제 카드" options={[...cards.map(cardLabel), NEW_CARD]}
-                                value={cards.find((item) => item.id === cardId) ? cardLabel(cards.find((item) => item.id === cardId)!) : NEW_CARD}
-                                onChange={(label) => setCardId(cards.find((item) => cardLabel(item) === label)?.id ?? "")} />
-                        </div>}
-                        {enteringCard && <>
-                            <div className="pay-cardform__row">
-                                <div className="pay-dropdown">
-                                    <Dropdown label="카드사" value={card.issuer} options={cardIssuers} onChange={(issuer) => setCard({ ...card, issuer })} />
-                                </div>
-                                <input className="pay-input" placeholder="카드 번호 입력" inputMode="numeric" autoComplete="cc-number" aria-label="카드 번호"
-                                    value={card.number} onChange={(event) => setCard({ ...card, number: formatCardNumber(event.target.value) })} />
-                            </div>
-                            <div className="pay-cardform__row pay-cardform__row--half">
-                                <input className="pay-input" placeholder="유효기간 (MM/YY)" inputMode="numeric" autoComplete="cc-exp" aria-label="유효기간"
-                                    value={card.expiry} onChange={(event) => setCard({ ...card, expiry: formatExpiry(event.target.value) })} />
-                                <input className="pay-input" placeholder="비밀번호 앞 2자리" type="password" inputMode="numeric" autoComplete="off" aria-label="비밀번호 앞 두 자리"
-                                    value={card.password} onChange={(event) => setCard({ ...card, password: digits(event.target.value).slice(0, 2) })} />
-                            </div>
-                            <div className="pay-dropdown">
-                                <Dropdown label="할부" value={card.installment} options={installments} onChange={(installment) => setCard({ ...card, installment })} />
-                            </div>
-                            <p className="pay-note">{user ? "결제하면 이 카드가 계정에 등록됩니다. 카드 번호는 끝 4자리만 저장돼요." : "카드 정보는 저장되지 않습니다."}</p>
-                        </>}
-                    </div> : <p className="pay-note pay-note--line">결제하기를 누르면 {methods.find(({ id }) => id === method)?.label.replace("로 결제하기", "")} 결제 창으로 이동합니다.</p>}
-
-                    <label className="pay-check pay-check--receipt">
-                        <input type="checkbox" checked={receipt} onChange={(event) => setReceipt(event.target.checked)} />
-                        <span>현금영수증 신청</span>
-                    </label>
+                    <p className="pay-total__sum"><span>총 테스트 주문 금액</span><strong>{won(total)}</strong></p>
                 </section>
 
                 {/* 동의 · 결제하기 */}
@@ -389,11 +304,11 @@ export function Payment() {
                     </label>
                     <label className="pay-check">
                         <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} />
-                        <span>구매 조건 확인 및 결제 진행에 동의</span>
+                        <span>테스트 주문 진행에 동의</span>
                     </label>
                 </div>
                 {error && <p className="pay-error" role="alert">{error}</p>}
-                <button type="submit" className="pay-submit" disabled={saving}>{saving ? "처리 중…" : `${won(total).replace(" 원", "원")} 결제하기`}</button>
+                <button type="submit" className="pay-submit" disabled={saving}>{saving ? "처리 중…" : `${won(total).replace(" 원", "원")} 테스트 주문하기`}</button>
             </div>
         </form>
         {addressOpen && <AddressModal onClose={() => setAddressOpen(false)} onSave={saveAddress} />}

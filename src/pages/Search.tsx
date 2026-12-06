@@ -11,7 +11,6 @@ import {
     sortProducts,
     toCardProduct,
     type SelectedFilters,
-    type SortId,
 } from "../data/searchData";
 import { HomeProductList } from "../components/home/HomeProductList";
 import { ProductCategoryLinks } from "../components/product/ProductCategoryLinks";
@@ -38,8 +37,11 @@ export const Search = ({ title, products = productData, catalogOverview = false 
     const keyword = searchParams.get("q") ?? "";
     const pageTitle = title ?? (keyword ? null : "전체");
     const changeKeyword = (value: string) => {
-        setPage(1);
-        setSearchParams(value ? { q: value } : {}, { replace: true });
+        const next = new URLSearchParams(searchParams);
+        if (value) next.set("q", value);
+        else next.delete("q");
+        next.delete("page");
+        setSearchParams(next, { replace: true });
     };
 
     // 입력칸은 따로 들고 있음: 한글 조합 중(ㅁ → 마 → 망)에 주소를 바꾸면 입력칸이 다시 그려져서
@@ -49,19 +51,26 @@ export const Search = ({ title, products = productData, catalogOverview = false 
     useEffect(() => {
         if (!composing.current) setText(keyword); // 헤더 검색 등 밖에서 검색어가 바뀌면 입력칸도 맞춤
     }, [keyword]);
-    const [sortId, setSortId] = useState<SortId>("recommended");
-    const [selected, setSelected] = useState<SelectedFilters>({});
+    const sortId = sortOptions.find(({ id }) => id === searchParams.get("sort"))?.id ?? "recommended";
     const [isFilterOpen, setIsFilterOpen] = useState(false);
-    const [page, setPage] = useState(1); // 상품 목록 페이지 (한 페이지 PAGE_SIZE 개)
+    const requestedPage = Number(searchParams.get("page"));
+    const page = Number.isSafeInteger(requestedPage) && requestedPage > 0 ? requestedPage : 1;
     const resultsRef = useRef<HTMLElement>(null);
-    const groups = useMemo(() => getFilterGroups(products), [products]);
+
+    const searched = useMemo(() => {
+        const word = keyword.trim().toLowerCase();
+        return word ? products.filter((product) =>
+            [product.title, product.sku, product.summary].some((text) => text?.toLowerCase().includes(word)),
+        ) : products;
+    }, [keyword, products]);
+    const groups = useMemo(() => getFilterGroups(searched), [searched]);
+    const selected = useMemo<SelectedFilters>(() => Object.fromEntries(groups.map(({ id, options }) => [
+        id, options.filter((option) => searchParams.getAll("filter." + id).includes(option.id)).map((option) => option.id),
+    ])), [groups, searchParams]);
 
     // 검색어 → 필터 → 정렬 순서로 적용
-    const results = useMemo(() => {
-        const word = keyword.trim().toLowerCase();
-        const searched = word ? products.filter((p) => [p.title, p.sku, p.summary].some((text) => text?.toLowerCase().includes(word))) : products;
-        return sortProducts(applyFilters(searched, selected, groups), sortId);
-    }, [keyword, selected, sortId, products, groups]);
+    const results = useMemo(() => sortProducts(applyFilters(searched, selected, groups), sortId),
+        [searched, selected, groups, sortId]);
 
     const pageCount = Math.max(1, Math.ceil(results.length / PAGE_SIZE));
     const currentPage = Math.min(page, pageCount);
@@ -71,7 +80,9 @@ export const Search = ({ title, products = productData, catalogOverview = false 
     const pageNumbers = Array.from({ length: Math.min(5, pageCount) }, (_, i) => firstNumber + i);
     // 페이지를 바꾸면 목록 맨 위로
     const goPage = (number: number) => {
-        setPage(number);
+        const next = new URLSearchParams(searchParams);
+        next.set("page", String(number));
+        setSearchParams(next);
         resultsRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
     };
 
@@ -84,12 +95,20 @@ export const Search = ({ title, products = productData, catalogOverview = false 
         [],
     );
 
+    const updateOptions = (update: (next: URLSearchParams) => void) => {
+        const next = new URLSearchParams(searchParams);
+        update(next);
+        next.delete("page");
+        setSearchParams(next, { replace: true });
+    };
+
     const toggleFilter = (groupId: string, optionId: string) => {
-        setPage(1);
-        setSelected((prev) => {
-            const ids = prev[groupId] ?? [];
-            const next = ids.includes(optionId) ? ids.filter((id) => id !== optionId) : [...ids, optionId];
-            return { ...prev, [groupId]: next };
+        updateOptions((next) => {
+            const key = "filter." + groupId;
+            const ids = selected[groupId] ?? [];
+            next.delete(key);
+            const values = ids.includes(optionId) ? ids.filter((id) => id !== optionId) : [...ids, optionId];
+            for (const id of values) next.append(key, id);
         });
     };
 
@@ -138,7 +157,7 @@ export const Search = ({ title, products = productData, catalogOverview = false 
                         모든 필터{selectedCount > 0 && ` (${selectedCount})`}
                     </button>
                     <SortDropdown value={sortId} options={sortOptions} buttonLabel={sortId === "recommended" ? "정렬" : undefined}
-                        onChange={(value) => { setSortId(value); setPage(1); }} />
+                        onChange={(value) => updateOptions((next) => next.set("sort", value))} />
                     <span className="search-page__count" aria-live="polite">{results.length}개 상품</span>
                 </div>
 
@@ -177,7 +196,9 @@ export const Search = ({ title, products = productData, catalogOverview = false 
                 <HomeProductList products={recommended} />
             </section>}
 
-            <FilterPanel isOpen={isFilterOpen} groups={groups} selected={selected} onToggle={toggleFilter} onClose={closeFilter} onClear={() => { setSelected({}); setPage(1); }} />
+            <FilterPanel isOpen={isFilterOpen} groups={groups} selected={selected} onToggle={toggleFilter} onClose={closeFilter} onClear={() => updateOptions((next) => {
+                for (const key of [...next.keys()]) if (key.startsWith("filter.")) next.delete(key);
+            })} />
         </div>
     );
 };

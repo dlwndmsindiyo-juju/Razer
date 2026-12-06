@@ -1,3 +1,4 @@
+import { SupportInquiryForm } from "../../components/support/SupportInquiryForm";
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "../../store/useAuthStore";
@@ -31,6 +32,7 @@ const faqEntries = [...new Map(Object.values(faqTopics).flat().map((entry) => [e
 export function FaqPage() {
     const [params, setParams] = useSearchParams();
     const [query, setQuery] = useState("");
+    const [inquirySent, setInquirySent] = useState(false);
     const [active, setActive] = useState<string>();
     const tab = tabs.find(([key]) => key === params.get("topic"))?.[0] ?? "questions";
     const normalizedQuery = query.trim().toLowerCase();
@@ -66,14 +68,17 @@ export function FaqPage() {
 
     return <div className="design-page design-faq-page">
         <PageHeading title="FAQ" description="고객 가이드" />
-        <input className="design-search" type="search" aria-label="도움말 검색"
+        {tab !== "contact" && <input className="design-search" type="search" aria-label="도움말 검색"
             placeholder="궁금하신 점이 있다면 검색 또는 도움말 카테고리를 선택하세요."
-            value={query} onChange={(event) => { setQuery(event.target.value); setActive(undefined); setPage(1); }} />
+            value={query} onChange={(event) => { setQuery(event.target.value); setActive(undefined); setPage(1); }} />}
         <section className="design-panel design-faq" ref={panel}>
             <div role="navigation" className="design-tabs" aria-label="고객 가이드">
                 {tabs.map(([key, label]) => <button type="button" key={key} aria-pressed={tab === key}
                     onClick={() => { setParams({ topic: key }); setQuery(""); setActive(undefined); setPage(1); }}>{label}</button>)}
             </div>
+            {tab === "contact" && <div className="design-policy">
+                {inquirySent ? <p role="status">문의를 접수했어요.</p> : <SupportInquiryForm onAccepted={() => setInquirySent(true)} />}
+            </div>}
             {results.length ? <ol className="design-questions">
                 {pageResults.map(({ id, question, answer }, index) => <li key={id} id={"faq-item-" + id} className={active === id ? "is-open" : ""}>
                     <button type="button" aria-expanded={active === id} aria-controls={"faq-answer-" + id}
@@ -82,7 +87,11 @@ export function FaqPage() {
                         <span className="design-toggle-icon" aria-hidden="true"><img className="plus-toggle" src={faqImages.plus} alt="" /></span>
                     </button>
                     <Collapse open={active === id} id={"faq-answer-" + id}>
-                        <div className="design-faq__answer"><p>{answer}</p></div>
+                        <div className="design-faq__answer">
+                            <p>{answer}</p>
+                            {id === "returns-request" && <Link to="/mypage?tab=orders">주문 내역에서 반품 신청하기</Link>}
+                            {id === "warranty-6" && <Link to="?topic=contact">보증 및 A/S 문의하기</Link>}
+                        </div>
                     </Collapse>
                 </li>)}
             </ol> : null}
@@ -91,7 +100,7 @@ export function FaqPage() {
                     <button type="button" key={number} aria-label={number + "페이지"}
                         aria-current={number === currentPage ? "page" : undefined} onClick={() => goPage(number)}>{number}</button>)}
             </div>}
-            {!results.length && <p className="design-policy" role="status">
+            {tab !== "contact" && !results.length && <p className="design-policy" role="status">
                 {normalizedQuery ? "검색 결과가 없습니다." : "등록된 안내가 없습니다."}
             </p>}
         </section>

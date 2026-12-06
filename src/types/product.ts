@@ -100,7 +100,7 @@ export interface Order {
     carrier?: string; // 택배사
     trackingNumber?: string; // 송장번호
     payment?: { method: string; last4?: string }; // 결제 수단 (예: Visa · 4242)
-    receiver?: { name: string; phone: string; address: string }; // 받는 사람
+    receiver?: { name: string; phone: string; address: string; memo?: string }; // 받는 사람
 }
 
 // Firestore users/{uid} 문서의 등록 제품 (등록 제품·보증)

@@ -396,7 +396,10 @@ body:has(main > :is(.design-page, .auth)) {
         grid-auto-columns: clamp(11.25rem, 19vw, 18.8125rem);
         gap: 1.5rem;
         overflow-x: auto;
+        scrollbar-width: none;
         scroll-snap-type: x mandatory;
+
+        &::-webkit-scrollbar { display: none; }
 
         >* {
             scroll-snap-align: start;
@@ -1448,6 +1451,9 @@ a.design-support:hover {
 @media (prefers-reduced-motion: reduce) {
     .design-team-logos__viewport {
         overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar { display: none; }
     }
 
     .design-team-logos__track {

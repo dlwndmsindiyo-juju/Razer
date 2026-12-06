@@ -220,7 +220,7 @@ const ProductGrid = ({ products, selection }: { products: Product[]; selection?:
                         <Link to={to} className="mypage__best-thumb" aria-label={`${product.title} 상세 보기`}>
                             <ImageOrText src={product.image} alt="" label="Image" />
                         </Link>
-                        <Link to={to} className="mypage__best-name">
+                        <Link to={to} className="mypage__best-name" title={product.title}>
                             {product.title}
                         </Link>
                         <strong className="mypage__best-price">{formatPrice(product)}</strong>
@@ -393,7 +393,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
 
                 <Panel title="결제·수령 정보">
                     <p className="mypage__pay">
-                        {order.test ? "테스트 주문 금액" : "결제금액"} {order.price.toLocaleString("ko-KR")}원 · {formatPayment(order.payment)}
+                        {order.test ? "테스트 주문 금액" : "결제금액"} {order.price.toLocaleString("ko-KR")}원{!order.test && ` · ${formatPayment(order.payment)}`}
                     </p>
                     {!!order.welcomeCouponDiscount && <p className="mypage__sub">
                         {welcomeCoupon.name} 적용 · −{order.welcomeCouponDiscount.toLocaleString("ko-KR")}원
@@ -402,13 +402,14 @@ const OrderDetail = ({ order }: { order: Order }) => {
                         {firstOrderShippingCoupon.name} 적용 · −{order.firstOrderShippingDiscount.toLocaleString("ko-KR")}원
                     </p>}
                     <p className="mypage__sub">
-                        {order.test ? "테스트 주문입니다." : receiver ? (
+                        {receiver ? (
                             <>
                                 {receiver.name} · {maskPhone(receiver.phone)}
                                 <span className="text-line">{maskAddress(receiver.address)}</span>
+                                {receiver.memo && <span className="text-line">배송 메모 · {receiver.memo}</span>}
                             </>
                         ) : (
-                            "수령 정보 확인 중"
+                            order.test ? "테스트 주문입니다." : "수령 정보 확인 중"
                         )}
                     </p>
                 </Panel>
@@ -610,7 +611,7 @@ export const MyPage = () => {
                 {tab === "coupons" && <section className="mypage__section" id="coupon-box" tabIndex={-1} aria-label="쿠폰함">
                     <SectionHead title="쿠폰함" />
                     <div className="mypage-coupons">
-                        {user.welcomeCouponIssuedAt ? <div className="member-coupon">
+                        {user.welcomeCouponIssuedAt ? <div className={`member-coupon${usedWelcomeCoupon ? " member-coupon--inactive" : ""}`}>
                             <img src={welcomeCoupon.image} alt="" width={205} height={122} />
                             <div>
                                 <h2>{welcomeCoupon.name}</h2>
@@ -621,7 +622,7 @@ export const MyPage = () => {
                         {recurringFreeShipping && <div className="member-coupon">
                             <div><h2>회원 등급 무료배송</h2><p>매 주문에 자동 적용</p></div>
                         </div>}
-                        {user.welcomeCouponIssuedAt && !recurringFreeShipping && <div className="member-coupon">
+                        {user.welcomeCouponIssuedAt && !recurringFreeShipping && <div className={`member-coupon${orders.length > 0 ? " member-coupon--inactive" : ""}`}>
                             <img src={firstOrderShippingCoupon.image} alt="" width={205} height={122} />
                             <div>
                                 <h2>{firstOrderShippingCoupon.name}</h2>

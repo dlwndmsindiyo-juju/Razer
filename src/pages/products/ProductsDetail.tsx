@@ -128,7 +128,6 @@ const ProductDetails = ({ product }: { product: Product }) => {
     }, [toast]);
 
     const toggleCart = () => {
-        if (!requireMember()) return;
         const cart = useCartStore.getState();
         if (cart.items.some(({ id }) => id === product.id)) {
             cart.removeItem(product.id);
@@ -140,7 +139,6 @@ const ProductDetails = ({ product }: { product: Product }) => {
     };
 
     const buyNow = () => {
-        if (!requireMember()) return;
         setPurchaseOpen(true);
     };
 
@@ -150,9 +148,8 @@ const ProductDetails = ({ product }: { product: Product }) => {
     };
 
     const checkout = (variant: Product, quantity: number) => {
-        if (!requireMember()) return;
         setPurchaseOpen(false);
-        navigate("/checkout", { state: { directPurchase: { id: variant.id, quantity } } });
+        navigate("/checkout?" + new URLSearchParams({ product: String(variant.id), quantity: String(quantity) }));
     };
 
     const playSound = () => {

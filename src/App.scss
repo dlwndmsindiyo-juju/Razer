@@ -32,6 +32,10 @@ main {
 #coupon-box {
     scroll-margin-block-start: 8rem;
 
+    .member-coupon--inactive {
+        h2, p { color: $neutral-color-100; }
+    }
+
     @media (700px <= width <= 1399px) {
         scroll-margin-block-start: clamp(8rem, 14vw, 14rem);
     }
@@ -3108,7 +3112,7 @@ main {
     // ---------- 함께 둘러볼 장비 ----------
     &__best {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(4, minmax(0, 1fr));
         gap: 1.5rem;
         margin-top: 3.75rem;
     }
@@ -3117,6 +3121,7 @@ main {
         position: relative;
         display: flex;
         flex-direction: column;
+        min-width: 0;
     }
 
     &__wishlist-controls,
@@ -3193,6 +3198,9 @@ main {
         @include body-14-r;
         margin-top: 1rem;
         color: $neutral-color-white;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
     }
 
     &__best-price {

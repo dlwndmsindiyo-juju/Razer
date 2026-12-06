@@ -86,8 +86,8 @@ function App() {
           <Route path="/mypage" element={<MyPage />} />
           <Route path="/search" element={<Search />} />
           <Route path="/products/:catalogSlug" element={<CatalogPage />} />
+          <Route path="/cart" element={<Cart />} />
           <Route element={<MemberCheckout />}>
-            <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Payment />} />
             <Route path="/checkout/complete" element={<OrderComplete />} />
           </Route>
