@@ -31,10 +31,13 @@ const faqEntries = [...new Map(Object.values(faqTopics).flat().map((entry) => [e
 
 export function FaqPage() {
     const [params, setParams] = useSearchParams();
+    const { state } = useLocation();
+    const changedTab = state?.faqTabChange === true;
+    const topic = params.get("topic");
     const [query, setQuery] = useState("");
     const [inquirySent, setInquirySent] = useState(false);
     const [active, setActive] = useState<string>();
-    const tab = tabs.find(([key]) => key === params.get("topic"))?.[0] ?? "questions";
+    const tab = tabs.find(([key]) => key === topic)?.[0] ?? "questions";
     const normalizedQuery = query.trim().toLowerCase();
     const entries = normalizedQuery && tab !== "notices" ? faqEntries : faqTopics[tab];
     const results = entries.filter(({ question, answer }) =>
@@ -51,7 +54,7 @@ export function FaqPage() {
     const panel = useRef<HTMLElement>(null);
     const openId = params.get("open");
     useEffect(() => {
-        if (!params.get("topic") && !openId) return;
+        if (changedTab || (!topic && !openId)) return;
         const list = faqTopics[tab];
         const index = openId ? list.findIndex(({ id }) => id === openId) : -1;
         if (index >= 0) {
@@ -63,20 +66,20 @@ export function FaqPage() {
             target?.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 80);
         return () => window.clearTimeout(timer);
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [tab, openId]);
+    }, [tab, openId, topic, changedTab]);
 
     return <div className="design-page design-faq-page">
         <PageHeading title="FAQ" description="고객 가이드" />
-        {tab !== "contact" && <input className="design-search" type="search" aria-label="도움말 검색"
+        <input className={tab === "contact" ? "design-search design-search--inactive" : "design-search"}
+            type="search" aria-label="도움말 검색" disabled={tab === "contact"}
             placeholder="궁금하신 점이 있다면 검색 또는 도움말 카테고리를 선택하세요."
-            value={query} onChange={(event) => { setQuery(event.target.value); setActive(undefined); setPage(1); }} />}
+            value={query} onChange={(event) => { setQuery(event.target.value); setActive(undefined); setPage(1); }} />
         <section className="design-panel design-faq" ref={panel}>
             <div role="navigation" className="design-tabs" aria-label="고객 가이드">
                 {tabs.map(([key, label]) => <button type="button" key={key} aria-pressed={tab === key}
-                    onClick={() => { setParams({ topic: key }); setQuery(""); setActive(undefined); setPage(1); }}>{label}</button>)}
+                    onClick={() => { setParams({ topic: key }, { state: { faqTabChange: true } }); setQuery(""); setActive(undefined); setPage(1); }}>{label}</button>)}
             </div>
-            {tab === "contact" && <div className="design-policy">
+            {tab === "contact" && <div className="design-faq__inquiry">
                 {inquirySent ? <p role="status">문의를 접수했어요.</p> : <SupportInquiryForm onAccepted={() => setInquirySent(true)} />}
             </div>}
             {results.length ? <ol className="design-questions">

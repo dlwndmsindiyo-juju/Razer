@@ -75,6 +75,7 @@ const getDiscount = (product: Product) =>
 const ProductDetails = ({ product }: { product: Product }) => {
     const navigate = useNavigate();
     const isPhone = useMediaQuery("(max-width: 699px)");
+    const isTablet = useMediaQuery("(699px < width <= 1399px)");
     const requireMember = useRequireMember();
     const addItem = useCartStore((state) => state.addItem);
     const inCart = useCartStore((state) => state.items.some(({ id }) => id === product.id));
@@ -228,7 +229,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
                         </p>
                     )}
 
-                    <ProductOptions product={product} />
+                    <ProductOptions product={product} selectOptions={isTablet} />
 
                     <div className="product-detail__bottom">
                         <div className="product-detail__purchase-panel">

@@ -48,7 +48,7 @@ export function SupportInquiryForm({ onAccepted }: { onAccepted: () => void }) {
             <label>문의 내용<textarea name="message" rows={3} maxLength={1000} required /></label>
             <label className="shopping-assistant__consent">
                 <input name="consent" type="checkbox" required />
-                <span>문의 처리와 문자 안내를 위한 이름·휴대폰 번호·문의 내용 수집에 동의합니다.</span>
+                <span>문의 처리와 안내를 위한 개인정보 수집에 동의합니다.</span>
             </label>
             <Link to={"/info/service/faq?topic=privacy"} target="_blank" rel="noopener noreferrer">개인정보 처리방침</Link>
             <button type="submit">{status === "sending" ? "접수 중…" : "문의 남기기"}</button>

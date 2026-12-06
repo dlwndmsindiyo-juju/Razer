@@ -557,6 +557,10 @@ a.design-support:hover {
     padding: 1rem 1.5rem 1rem 3rem;
     color: v.$neutral-color-white;
     background: v.$neutral-color-500 url("/images/faq/search.svg") 1rem center / 1.5rem no-repeat; // 아이콘 24 (태블릿 축소에도 같이 줄어듦)
+
+    &--inactive {
+        visibility: hidden;
+    }
 }
 
 .design-faq {
@@ -565,12 +569,22 @@ a.design-support:hover {
 }
 
 .design-page:has(.design-faq) .design-heading p {
-    font-size: 1.35rem;
+    @include v.responsive-type-size(1.35rem);
     color: v.$neutral-color-white;
     font-weight: v.$font-weight-bold;
 }
 
 .design-faq-page {
+    @media (700px <= width <= 1399px) {
+        --tablet-type-scale: calc(1400px / 100vw);
+        @include v.responsive-type-size(1rem);
+
+        .design-toggle-icon .plus-toggle {
+            width: calc(1.5rem * var(--tablet-type-scale));
+            height: calc(1.5rem * var(--tablet-type-scale));
+        }
+    }
+
     .design-faq {
         padding: 0 0 3.75rem;
         border-radius: v.$radius-sm;
@@ -581,6 +595,20 @@ a.design-support:hover {
         scrollbar-width: none;
 
         &::-webkit-scrollbar { display: none; }
+
+        @media (max-width: 1399px) {
+            flex-wrap: nowrap;
+            justify-content: safe center;
+            gap: 0.5rem;
+            padding: 0.375rem;
+            overflow-x: auto;
+            overscroll-behavior-x: contain;
+
+            > button {
+                flex: 0 0 auto;
+                white-space: nowrap;
+            }
+        }
     }
 
     .design-tabs button {
@@ -601,7 +629,7 @@ a.design-support:hover {
     }
 
     .design-questions button span:last-child {
-        font-size: 1.5rem;
+        @include v.responsive-type-size(1.5rem);
     }
 
     .design-faq__answer {
@@ -657,6 +685,77 @@ a.design-support:hover {
 .design-policy {
     padding: 3rem 1rem;
     text-align: center;
+}
+
+.design-faq__inquiry {
+    width: 100%;
+    max-width: 40rem;
+    margin-inline: auto;
+    margin-block-start: 1.5rem;
+    padding: clamp(1rem, 3vw, 2.5rem);
+    text-align: left;
+
+    .shopping-assistant__form fieldset {
+        gap: 1.25rem;
+    }
+
+    .shopping-assistant__form label {
+        gap: 0.5rem;
+    }
+
+    .shopping-assistant__form .shopping-assistant__consent {
+        align-items: center;
+    }
+
+    input:not([type="checkbox"]),
+    textarea {
+        padding: 0.75rem 0.875rem;
+    }
+
+    input:not([type="checkbox"]) {
+        min-height: 3rem;
+    }
+
+    textarea {
+        min-height: 7rem;
+    }
+
+    a,
+    button[type="submit"] {
+        justify-self: start;
+    }
+
+    button[type="submit"] {
+        padding-inline: 1.5rem;
+    }
+
+    @media (700px <= width <= 1399px) {
+        @include v.body-16-r;
+
+        input:not([type="checkbox"]),
+        textarea {
+            padding: 0.875rem 1rem;
+        }
+
+        input:not([type="checkbox"]),
+        button[type="submit"] {
+            min-height: 3.5rem;
+        }
+
+        textarea {
+            min-height: 8rem;
+        }
+
+        .shopping-assistant__form .shopping-assistant__consent {
+            @include v.body-14-r;
+            white-space: nowrap;
+        }
+
+        button[type="submit"] {
+            @include v.label-16-sb;
+            padding-inline: 2rem;
+        }
+    }
 }
 
 // 등록 및 보증 히어로: PIN 입력 + 등록 버튼 (시안: 533 x 52 알약 · #222 · 안쪽 초록 알약 버튼 73 x 36)
@@ -1695,6 +1794,10 @@ a.design-support:hover {
         outline: 0.125rem solid v.$main-primary-color;
         outline-offset: 0.125rem;
     }
+}
+
+.design-faq__inquiry .shopping-assistant__consent input[type="checkbox"] {
+    @include check-box;
 }
 
 .mypage__wishlist-checks input[type="checkbox"],
