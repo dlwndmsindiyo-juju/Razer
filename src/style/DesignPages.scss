@@ -1618,6 +1618,28 @@ a.design-support:hover {
 .design-cart__checkout {
     gap: 1.875rem;
 
+    @media (width > 699px) {
+        .pay-panel__title {
+            @include v.label-14-sb;
+        }
+
+        .pay-total span,
+        .pay-total b,
+        .pay-total__sum span,
+        .pay-total__sum strong,
+        .design-cart__submit,
+        .design-cart__submit s {
+            @include v.label-12-sb;
+        }
+
+        .pay-total__sum {
+            gap: 0.625rem;
+
+            span { word-break: keep-all; }
+            strong { white-space: nowrap; }
+        }
+    }
+
     @media (min-width: 1400px) {
         position: sticky;
         top: 6.5rem;
@@ -4457,6 +4479,10 @@ input.mypage__wishlist-select {
         -webkit-box-orient: vertical;
         -webkit-line-clamp: 2;
         line-clamp: 2;
+
+        &:hover {
+            color: inherit;
+        }
     }
 
     &__image {
@@ -4940,6 +4966,10 @@ input.mypage__wishlist-select {
     background-color: v.$main-primary-color;
     color: v.$neutral-color-black;
     transition: filter .2s;
+
+    .pay__side > & {
+        margin-top: 0;
+    }
 
     &:hover {
         filter: brightness(1.1);

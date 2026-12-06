@@ -130,7 +130,7 @@ export function Payment() {
     const total = price + shipping - couponDiscount;
 
     if (!selected.length || requestedItemsMissing) return <section className="design-page design-empty pay-page">
-        <h1 className="pay-page__title">테스트 주문</h1>
+        <h1 className="pay-page__title">주문</h1>
         <p className="pay-page__empty">{requestedItemsMissing ? "선택한 상품 중 구매할 수 없는 상품이 있어요. 장바구니에서 다시 확인해 주세요." : "선택한 주문 상품이 없습니다."}</p>
         <Link className="btn btn--primary" to="/cart">장바구니로 돌아가기</Link>
     </section>;
@@ -141,7 +141,7 @@ export function Payment() {
         setError("");
         if (!buyerValid) return setError("주문자 정보를 정확히 입력해 주세요.");
         if (!address) return setError("배송지를 추가해 주세요.");
-        if (!agreed) return setError("테스트 주문 진행에 동의해 주세요.");
+        if (!agreed) return setError("주문 진행에 동의해 주세요.");
         submitting.current = true;
         setSaving(true);
         const id = attemptId.current ??= Date.now() * 1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 1000;
@@ -181,7 +181,7 @@ export function Payment() {
     };
 
     return <div className="design-page pay-page">
-        <h1 className="pay-page__title">테스트 주문</h1>
+        <h1 className="pay-page__title">주문</h1>
         <p role="status">테스트 주문입니다. 실제 결제와 배송은 진행되지 않습니다.</p>
         <Link className="pay-page__help" to="/info/service/faq">결제 도움말</Link>
         <form className="pay" onSubmit={submit} noValidate>
@@ -280,7 +280,7 @@ export function Payment() {
             </div>
 
             <div className="pay__side">
-                {/* 테스트 주문 금액 */}
+                {/* 주문 금액 */}
                 <section className="pay-panel">
                     <h2 className="pay-panel__title">최종 결제금액</h2>
                     <ul className="pay-total">
@@ -293,7 +293,7 @@ export function Payment() {
                             <b>−{won(shippingDiscount)}</b>
                         </li>}
                     </ul>
-                    <p className="pay-total__sum"><span>총 테스트 주문 금액</span><strong>{won(total)}</strong></p>
+                    <p className="pay-total__sum"><span>총 주문 금액</span><strong>{won(total)}</strong></p>
                 </section>
 
                 {/* 동의 · 결제하기 */}
@@ -304,11 +304,11 @@ export function Payment() {
                     </label>
                     <label className="pay-check">
                         <input type="checkbox" checked={agreed} onChange={(event) => setAgreed(event.target.checked)} />
-                        <span>테스트 주문 진행에 동의</span>
+                        <span>주문 진행에 동의</span>
                     </label>
                 </div>
                 {error && <p className="pay-error" role="alert">{error}</p>}
-                <button type="submit" className="pay-submit" disabled={saving}>{saving ? "처리 중…" : `${won(total).replace(" 원", "원")} 테스트 주문하기`}</button>
+                <button type="submit" className="pay-submit" disabled={saving}>{saving ? "처리 중…" : `${won(total).replace(" 원", "원")} 주문하기`}</button>
             </div>
         </form>
         {addressOpen && <AddressModal onClose={() => setAddressOpen(false)} onSave={saveAddress} />}

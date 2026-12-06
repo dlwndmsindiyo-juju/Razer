@@ -6162,11 +6162,38 @@ $phone: 699px;
     html {
       font-size: calc(100vw / 87.5);
       // 레이아웃 배율은 유지하고 글자는 PC 크기의 87.5% 이상으로 표시한다.
-      --tablet-type-scale: max(1, calc(1225px / 100vw));
+      --tablet-type-base-scale: max(1, calc(1225px / 100vw));
+      --tablet-type-scale: var(--tablet-type-base-scale);
     }
 
     body {
       min-width: 0;
+    }
+
+    .pay-page {
+      --tablet-type-scale: calc(var(--tablet-type-base-scale) * 0.85);
+
+      .pay__main {
+        --tablet-type-scale: calc(var(--tablet-type-base-scale) * 0.8);
+      }
+
+      .pay__side {
+        --tablet-type-scale: calc(var(--tablet-type-base-scale) * 0.7);
+      }
+    }
+
+    .design-cart .design-checkout__product {
+      img {
+        width: clamp(6rem, 11vw, 9rem);
+      }
+
+      .design-cart__price {
+        @include v.responsive-type-size(1rem);
+      }
+
+      > div > a {
+        @include v.heading-20-sb;
+      }
     }
 
     .product-detail__title {
