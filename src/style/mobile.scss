@@ -2895,6 +2895,14 @@ $phone: 699px;
         height: calc(4.6875rem * var(--header-scale));
       }
 
+      .header__promo {
+        height: calc(2.75rem * var(--tablet-type-scale, 1));
+      }
+
+      .header__promo-text {
+        @include v.body-16-r;
+      }
+
       .header__burger,
       .header__icon {
         width: 2.25rem;
@@ -6153,6 +6161,8 @@ $phone: 699px;
   @media (#{$phone} < width <=#{$tablet}) {
     html {
       font-size: calc(100vw / 87.5);
+      // 레이아웃 배율은 유지하고 글자는 PC 크기의 87.5% 이상으로 표시한다.
+      --tablet-type-scale: max(1, calc(1225px / 100vw));
     }
 
     body {
@@ -6160,6 +6170,7 @@ $phone: 699px;
     }
 
     .product-detail__title {
+      --tablet-type-scale: 1;
       @include v.heading-32-sb;
       font-weight: v.$font-weight-bold;
       line-height: 1.2;

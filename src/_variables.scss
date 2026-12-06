@@ -44,186 +44,190 @@ $font-family-display: "Stalinist One", $font-family-base; // 영문 디스플레
 
 // 텍스트
 // Stalinist One Regular 60 / 61 (소개 페이지 대표 타이틀)
+@mixin responsive-type-size($size) {
+    font-size: calc($size * var(--tablet-type-scale, 1));
+}
+
 @mixin display-60-r {
     font-family: $font-family-display;
-    font-size: 3.75rem;
+    @include responsive-type-size(3.75rem);
     font-weight: $font-weight-regular;
-    line-height: 3.8125rem;
+    line-height: calc(3.8125rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin display-44-b {
     font-family: $font-family-base;
-    font-size: 2.75rem;
+    @include responsive-type-size(2.75rem);
     font-weight: $font-weight-bold;
-    line-height: 3.25rem;
+    line-height: calc(3.25rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin display-32-b {
     font-family: $font-family-base;
-    font-size: 2rem;
+    @include responsive-type-size(2rem);
     font-weight: $font-weight-bold;
-    line-height: 2.5rem;
+    line-height: calc(2.5rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin heading-32-sb {
     font-family: $font-family-base;
-    font-size: 2rem;
+    @include responsive-type-size(2rem);
     font-weight: $font-weight-semibold;
-    line-height: 2.5rem;
+    line-height: calc(2.5rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin heading-24-b {
     font-family: $font-family-base;
-    font-size: 1.5rem;
+    @include responsive-type-size(1.5rem);
     font-weight: $font-weight-bold;
-    line-height: 2rem;
+    line-height: calc(2rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin heading-24-sb {
     font-family: $font-family-base;
-    font-size: 1.5rem;
+    @include responsive-type-size(1.5rem);
     font-weight: $font-weight-semibold;
-    line-height: 2rem;
+    line-height: calc(2rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin heading-20-sb {
     font-family: $font-family-base;
-    font-size: 1.25rem;
+    @include responsive-type-size(1.25rem);
     font-weight: $font-weight-semibold;
-    line-height: 1.75rem;
+    line-height: calc(1.75rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin body-16-r {
     font-family: $font-family-base;
-    font-size: 1rem;
+    @include responsive-type-size(1rem);
     font-weight: $font-weight-regular;
-    line-height: 1.5rem;
+    line-height: calc(1.5rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin body-16-m {
     font-family: $font-family-base;
-    font-size: 1rem;
+    @include responsive-type-size(1rem);
     font-weight: $font-weight-medium;
-    line-height: 1.5rem;
+    line-height: calc(1.5rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin body-16-sb {
     font-family: $font-family-base;
-    font-size: 1rem;
+    @include responsive-type-size(1rem);
     font-weight: $font-weight-semibold;
-    line-height: 1.5rem;
+    line-height: calc(1.5rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin body-14-m {
     font-family: $font-family-base;
-    font-size: 0.875rem;
+    @include responsive-type-size(0.875rem);
     font-weight: $font-weight-medium;
-    line-height: 1.25rem;
+    line-height: calc(1.25rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin body-14-r {
     font-family: $font-family-base;
-    font-size: 0.875rem;
+    @include responsive-type-size(0.875rem);
     font-weight: $font-weight-regular;
-    line-height: 1.375rem;
+    line-height: calc(1.375rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin label-16-sb {
     font-family: $font-family-base;
-    font-size: 1rem;
+    @include responsive-type-size(1rem);
     font-weight: $font-weight-semibold;
-    line-height: 1.5rem;
+    line-height: calc(1.5rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin label-14-sb {
     font-family: $font-family-base;
-    font-size: 0.875rem;
+    @include responsive-type-size(0.875rem);
     font-weight: $font-weight-semibold;
-    line-height: 1.25rem;
+    line-height: calc(1.25rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin label-12-m {
     font-family: $font-family-base;
-    font-size: 0.75rem;
+    @include responsive-type-size(0.75rem);
     font-weight: $font-weight-medium;
-    line-height: 1rem;
+    line-height: calc(1rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin label-12-sb {
     font-family: $font-family-base;
-    font-size: 0.75rem;
+    @include responsive-type-size(0.75rem);
     font-weight: $font-weight-semibold;
-    line-height: 1rem;
+    line-height: calc(1rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin label-10-m {
     font-family: $font-family-base;
-    font-size: 0.625rem;
+    @include responsive-type-size(0.625rem);
     font-weight: $font-weight-medium;
-    line-height: 1rem;
+    line-height: calc(1rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin label-10-sb {
     font-family: $font-family-base;
-    font-size: 0.625rem;
+    @include responsive-type-size(0.625rem);
     font-weight: $font-weight-semibold;
-    line-height: 1rem;
+    line-height: calc(1rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin caption-12-r {
     font-family: $font-family-base;
-    font-size: 0.75rem;
+    @include responsive-type-size(0.75rem);
     font-weight: $font-weight-regular;
-    line-height: 1rem;
+    line-height: calc(1rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 @mixin caption-10-r {
     font-family: $font-family-base;
-    font-size: 0.625rem;
+    @include responsive-type-size(0.625rem);
     font-weight: $font-weight-regular;
-    line-height: 1rem;
+    line-height: calc(1rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 // 5.6 / 8.4 (e스포츠 모바일 행사 탭 버튼 · Figma Pretendard Regular)
 @mixin caption-5-6-r {
     font-family: $font-family-base;
-    font-size: 0.5rem;
+    @include responsive-type-size(0.5rem);
     font-weight: $font-weight-regular;
-    line-height: 0.85rem;
+    line-height: calc(0.85rem * var(--tablet-type-scale, 1));
     letter-spacing: 0;
 }
 
 // Figma의 입력 및 버튼 스타일 (Inter)
 @mixin text-normal {
     font-family: "Inter", $font-family-base;
-    font-size: 1rem;
+    @include responsive-type-size(1rem);
     font-weight: $font-weight-regular;
     line-height: 1.4;
 }
 
 @mixin text-small-bold {
     font-family: "Inter", $font-family-base;
-    font-size: .875rem;
+    @include responsive-type-size(.875rem);
     font-weight: $font-weight-bold;
     line-height: 1.4;
 }
