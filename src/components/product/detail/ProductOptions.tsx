@@ -1,6 +1,8 @@
 import { useNavigate } from "react-router-dom";
+import { collabs } from "../../../data/collabData";
 import { findVariant, getOptionGroups } from "../../../data/productData";
 import { hiddenOptionLabels, largeOptionLabels, optionLabelNames, optionValueNames, swatchColors } from "../../../data/detailData";
+import { exclusiveImages } from "../../../data/pageImages";
 import type { Product } from "../../../types/product";
 
 const won = (price?: number | null) => (price == null ? "가격 미정" : `${price.toLocaleString("ko-KR")}원`);
@@ -32,7 +34,27 @@ export const getVisibleProductOptions = (product: Product) =>
         (group) => !hiddenOptionLabels.includes(group.label) && group.values.length > 1,
     );
 
-export const ProductOptions = ({ product }: { product: Product }) => {
+const isDesignOption = (label: string) => label.includes("색상");
+
+const designCovers: Record<string, string> = {
+    "honkai-star-rail": exclusiveImages.collabs.honkai,
+    evangelion: exclusiveImages.collabs.evangelion,
+    "wuthering-waves": exclusiveImages.collabs.wuthering,
+    pompompurin: exclusiveImages.collabs.pompompurin,
+    blackpink: exclusiveImages.collabs.blackpink,
+};
+
+function DesignSwatch({ value }: { value: string }) {
+    const color = swatchColors[value];
+    const collab = color ? undefined : collabs.find(({ match }) => match.test(value));
+    const artwork = collab && (designCovers[collab.slug] ?? collab.cover ?? collab.hero);
+
+    return <span className="pd-option-select__swatch" aria-hidden="true" style={color ? { backgroundColor: color } : undefined}>
+        {artwork && <img src={artwork} alt="" loading="lazy" />}
+    </span>;
+}
+
+export const ProductOptions = ({ product, selectOptions = false }: { product: Product; selectOptions?: boolean }) => {
     const navigate = useNavigate();
     const groups = getVisibleProductOptions(product);
     const selected = Object.fromEntries((product.selectedOptions ?? []).map((o) => [o.label, o.value]));
@@ -40,63 +62,87 @@ export const ProductOptions = ({ product }: { product: Product }) => {
     return (
         <>
             {groups.map(({ label, values }) => {
-                const isSwatch = label.includes("색상");
+                const isSwatch = isDesignOption(label);
                 const isSwitch = label === switchLabel;
                 const isLarge = largeOptionLabels.includes(label);
                 const listClass = isSwatch ? "pd-option__swatches" : isSwitch ? "pd-option__switches" : isLarge ? "pd-option__buttons" : "pd-option__chips";
+                const options = (
+                    <ul className={selectOptions ? "pd-option-select__options" : listClass}>
+                        {values.map((value) => {
+                            const isActive = selected[label] === value;
+                            const isLayout = label === layoutLabel;
+                            const variant = isActive ? product : findVariant(product, label, value, isLayout);
+                            const unavailable = isLayout && (!variant || variant.soldOut || variant.stockStatus === "outOfStock");
+                            const color = swatchColors[value];
+                            const switchCard = isSwitch ? switchCards[value] : undefined;
+                            const diff = priceDiff(variant?.price, product.price);
+                            const select = () => {
+                                if (variant && variant.id !== product.id) {
+                                    // 옵션만 바꾸는 이동은 스크롤 위치 유지
+                                    navigate(`/products/${variant.category}/${variant.id}`, { replace: true, state: { keepScroll: true } });
+                                }
+                            };
+
+                            return (
+                                <li key={value}>
+                                    <button
+                                        type="button"
+                                        className={`${selectOptions || isSwatch ? "pd-swatch" : isSwitch ? "pd-switch" : isLarge ? "pd-choice" : "pd-chip"} ${isActive ? "is-active" : ""}`}
+                                        aria-pressed={isActive}
+                                        aria-label={isSwatch ? `${value} · ${won(variant?.price)}` : undefined}
+                                        title={isSwatch ? `${value} · ${won(variant?.price)}` : undefined}
+                                        disabled={!variant || (!isActive && unavailable)}
+                                        onClick={(event) => {
+                                            const details = event.currentTarget.closest("details");
+                                            if (selectOptions && details) {
+                                                details.open = false;
+                                                details.querySelector("summary")?.focus({ preventScroll: true });
+                                            }
+                                            select();
+                                        }}
+                                    >
+                                        {selectOptions ? (
+                                            <>
+                                                {isSwatch && <DesignSwatch value={value} />}
+                                                <span className="pd-option-select__label">{switchCard?.name ?? optionValueNames[value] ?? value}{unavailable && " · 품절"}</span>
+                                                {isSwatch && diff && <span className="pd-option-select__price">{diff}</span>}
+                                            </>
+                                        ) : isSwatch ? (
+                                            <>
+                                                {/* 공식 사이트처럼 그 옵션 상품의 공식 이미지 · 이미지가 없을 때만 색으로 */}
+                                                <span className="pd-swatch__thumb" style={!variant?.image && color ? { backgroundColor: color } : undefined}>
+                                                    {variant?.image && <img src={variant.image} alt="" loading="lazy" />}
+                                                </span>
+                                                <span className="pd-swatch__name">{optionValueNames[value] ?? value}</span>
+                                                {diff && <span className="pd-swatch__price">{diff}</span>}
+                                            </>
+                                        ) : switchCard ? (
+                                            <>
+                                                {switchCard.image && <img src={`/images/products/switches/${switchCard.image}.webp`} alt="" width={33} height={33} />}
+                                                <strong>{switchCard.name}</strong>
+                                                <span>{switchCard.feel}</span>
+                                            </>
+                                        ) : (
+                                            <>{optionValueNames[value] ?? value}{unavailable && " · 품절"}</>
+                                        )}
+                                    </button>
+                                </li>
+                            );
+                        })}
+                    </ul>
+                );
+                const currentValue = selected[label];
+
                 return (
                     <section key={label} className="pd-option">
                         <h2 className="pd-option__title">{optionLabelNames[label] ?? label}</h2>
-                        <ul className={listClass}>
-                            {values.map((value) => {
-                                const isActive = selected[label] === value;
-                                const isLayout = label === layoutLabel;
-                                const variant = isActive ? product : findVariant(product, label, value, isLayout);
-                                const unavailable = isLayout && (!variant || variant.soldOut || variant.stockStatus === "outOfStock");
-                                const color = swatchColors[value];
-                                const switchCard = isSwitch ? switchCards[value] : undefined;
-                                const diff = priceDiff(variant?.price, product.price);
-                                const select = () => {
-                                    if (variant && variant.id !== product.id) {
-                                        // 옵션만 바꾸는 이동은 스크롤 위치 유지
-                                        navigate(`/products/${variant.category}/${variant.id}`, { replace: true, state: { keepScroll: true } });
-                                    }
-                                };
-
-                                return (
-                                    <li key={value}>
-                                        <button
-                                            type="button"
-                                            className={`${isSwatch ? "pd-swatch" : isSwitch ? "pd-switch" : isLarge ? "pd-choice" : "pd-chip"} ${isActive ? "is-active" : ""}`}
-                                            aria-pressed={isActive}
-                                            aria-label={isSwatch ? `${value} · ${won(variant?.price)}` : undefined}
-                                            title={isSwatch ? `${value} · ${won(variant?.price)}` : undefined}
-                                            disabled={!variant || (!isActive && unavailable)}
-                                            onClick={select}
-                                        >
-                                            {isSwatch ? (
-                                                <>
-                                                    {/* 공식 사이트처럼 그 옵션 상품의 공식 이미지 · 이미지가 없을 때만 색으로 */}
-                                                    <span className="pd-swatch__thumb" style={!variant?.image && color ? { backgroundColor: color } : undefined}>
-                                                        {variant?.image && <img src={variant.image} alt="" loading="lazy" />}
-                                                    </span>
-                                                    <span className="pd-swatch__name">{optionValueNames[value] ?? value}</span>
-                                                    {diff && <span className="pd-swatch__price">{diff}</span>}
-                                                </>
-                                            ) : switchCard ? (
-                                                <>
-                                                    {switchCard.image && <img src={`/images/products/switches/${switchCard.image}.webp`} alt="" width={33} height={33} />}
-                                                    <strong>{switchCard.name}</strong>
-                                                    <span>{switchCard.feel}</span>
-                                                </>
-                                            ) : (
-                                                <>{optionValueNames[value] ?? value}{unavailable && " · 품절"}</>
-                                            )}
-                                        </button>
-                                    </li>
-                                );
-                            })}
-                        </ul>
+                        {selectOptions ? <details className="pd-option-select">
+                            <summary>
+                                {isSwatch && currentValue && <DesignSwatch value={currentValue} />}
+                                <span className="pd-option-select__label">{currentValue ? (isSwitch ? switchCards[currentValue]?.name : undefined) ?? optionValueNames[currentValue] ?? currentValue : "옵션 선택"}</span>
+                            </summary>
+                            {options}
+                        </details> : options}
                     </section>
                 );
             })}
