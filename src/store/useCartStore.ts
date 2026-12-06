@@ -6,12 +6,14 @@ import { hiddenOptionLabels, optionValueNames } from "../data/detailData";
 interface CartState {
     items: CartItem[];
     accountId: string | null;
+    guestItems: CartItem[];
     accountCarts: Record<string, CartItem[]>;
     setAccount: (uid: string | null) => void;
     addItem: (product: Product, count?: number) => void;
     addCustomItem: (item: CartItem) => void; // 커스텀 구성 (가격 · 옵션 · 링크를 직접 정해서)
     removeItem: (id: number) => void;
     updateCount: (id: number, count: number) => void;
+    removeOrderedItems: (uid: string, ordered: Pick<CartItem, "id" | "count">[]) => void;
     clearCart: () => void;
 }
 
@@ -33,18 +35,26 @@ export const useCartStore = create<CartState>()(
             items: [],
             accountId: null,
             accountCarts: {},
+            guestItems: [],
 
             setAccount: (uid) => set((state) => {
                 if (uid === state.accountId) return state;
                 const accountCarts = state.accountId
                     ? { ...state.accountCarts, [state.accountId]: storedItems(state.items) }
                     : state.accountCarts;
-                return { accountId: uid, accountCarts, items: uid ? accountCarts[uid] ?? [] : [] };
+                if (!uid) return { accountId: null, accountCarts, items: state.guestItems };
+                const merged = new Map((accountCarts[uid] ?? []).map((item) => [item.id, item]));
+                if (!state.accountId) {
+                    for (const item of state.items) {
+                        const previous = merged.get(item.id);
+                        merged.set(item.id, { ...item, count: Math.min((previous?.count ?? 0) + item.count, 99) });
+                    }
+                }
+                return { accountId: uid, accountCarts, items: [...merged.values()], guestItems: [] };
             }),
 
             addItem: (product, count = 1) =>
                 set((state) => {
-                    if (!state.accountId) return state;
                     const found = state.items.find((item) => item.id === product.id);
                     if (found) {
                         return {
@@ -58,7 +68,6 @@ export const useCartStore = create<CartState>()(
 
             addCustomItem: (item) =>
                 set((state) => {
-                    if (!state.accountId) return state;
                     const found = state.items.find((entry) => entry.id === item.id);
                     if (found) {
                         return {
@@ -77,17 +86,30 @@ export const useCartStore = create<CartState>()(
                     items: state.items.map((item) => (item.id === id ? { ...item, count: Math.max(1, Math.min(count, 99)) } : item)),
                 })),
 
+            removeOrderedItems: (uid, ordered) => set((state) => {
+                if (state.accountId !== uid) return state;
+                const counts = new Map(ordered.map(({ id, count }) => [id, count]));
+                return { items: state.items.flatMap((item) => {
+                    const count = item.count - (counts.get(item.id) ?? 0);
+                    return count > 0 ? [{ ...item, count }] : [];
+                }) };
+            }),
             clearCart: () => set({ items: [] }),
         }),
         {
             name: "razer-cart",
             // 상품 상세 데이터 전체가 아니라 필요한 값만 저장
             partialize: (state) => ({
+                guestItems: state.accountId ? state.guestItems : storedItems(state.items),
                 accountCarts: state.accountId
                     ? { ...state.accountCarts, [state.accountId]: storedItems(state.items) }
                     : state.accountCarts,
             }),
-            merge: (persisted, current) => ({ ...current, accountCarts: (persisted as Partial<CartState> | undefined)?.accountCarts ?? {} }),
+            merge: (persisted, current) => {
+                const saved = persisted as Partial<CartState> | undefined;
+                const guestItems = saved?.guestItems ?? [];
+                return { ...current, guestItems, items: guestItems, accountCarts: saved?.accountCarts ?? {} };
+            },
         },
     ),
 );

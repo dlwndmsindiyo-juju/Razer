@@ -32,6 +32,7 @@ export function Cart() {
         : { standard: 0, discount: 0, charged: 0 };
     const total = amount + shipping;
     const count = selection.reduce((sum, item) => sum + item.count, 0);
+    const checkoutParams = new URLSearchParams(selection.map(({ id, count }) => ["item", id + ":" + count]));
 
     useEffect(() => {
         if (!toast) return;
@@ -98,7 +99,7 @@ export function Cart() {
             </div>
             <p className="design-cart__mobile-total"><strong>총 주문 금액</strong><strong>{money(total)}</strong></p>
             {/* 주문하기: 결제하기 버튼과 같은 모양 · 할인 전 금액 줄 긋기 · 금액 · 개수 (체크한 상품만) */}
-            {selection.length ? <Link className="pay-submit design-cart__submit" to="/checkout" state={{ ids: selection.map(({ id }) => id) }}>
+            {selection.length ? <Link className="pay-submit design-cart__submit" to={"/checkout?" + checkoutParams}>
                 {discount > 0 && <s>{money(original + shipping)}</s>}
                 {money(total)} 주문하기 ({count}개)
             </Link> : <button type="button" className="pay-submit design-cart__submit" disabled>주문할 상품을 선택해 주세요</button>}
