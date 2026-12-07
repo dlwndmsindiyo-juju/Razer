@@ -2,7 +2,7 @@ import { useEffect, useRef, useState, type InputHTMLAttributes, type KeyboardEve
 import { Modal } from "../common/Modal";
 import type { Address, PaymentCard } from "../../types/auth";
 import type { Order, RegisteredProduct } from "../../types/product";
-import { formatOrderDate } from "../../types/mypageData";
+import { authErrorText, formatOrderDate, serialOnlyText, toSerial } from "../../types/mypageData";
 
 // =========================================================
 // 팝업 공통 부품
@@ -40,13 +40,17 @@ export const Dropdown = ({
     disabled?: boolean;
     openKey?: number; // 값이 바뀌면 목록을 열고 포커스 (예: + 다른 카드 등록하기)
 }) => {
-    const [open, setOpen] = useState(false);
+    const [open, setOpen] = useState(Boolean(openKey));
     const ref = useRef<HTMLDivElement>(null);
 
+    const [previousOpenKey, setPreviousOpenKey] = useState(openKey);
+    if (previousOpenKey !== openKey) {
+        setPreviousOpenKey(openKey);
+        if (openKey) setOpen(true);
+    }
+
     useEffect(() => {
-        if (!openKey) return;
-        setOpen(true);
-        ref.current?.querySelector("button")?.focus();
+        if (openKey) ref.current?.querySelector("button")?.focus();
     }, [openKey]);
 
     // 바깥을 누르면 닫기
@@ -260,17 +264,6 @@ const Actions = ({
 
 const ErrorText = ({ text }: { text: string }) => (text ? <p className="modal__error">{text}</p> : null);
 
-// Firebase 에러 → 안내 문구
-export const authErrorText = (error: unknown) => {
-    const code = (error as { code?: string })?.code ?? "";
-    if (code.includes("invalid-credential") || code.includes("wrong-password")) return "현재 비밀번호가 맞지 않아요.";
-    if (code.includes("requires-recent-login")) return "보안을 위해 로그아웃 후 다시 로그인한 뒤 시도해 주세요.";
-    if (code.includes("email-already-in-use")) return "이미 사용 중인 이메일이에요.";
-    if (code.includes("invalid-email")) return "이메일 형식이 올바르지 않아요.";
-    if (code.includes("too-many-requests")) return "시도가 너무 많아요. 잠시 후 다시 시도해 주세요.";
-    return "처리하지 못했어요. 잠시 후 다시 시도해 주세요.";
-};
-
 // 저장 중 표시 + 에러 처리 (팝업마다 같은 흐름)
 const useSubmit = () => {
     const [busy, setBusy] = useState(false);
@@ -289,7 +282,6 @@ const useSubmit = () => {
 };
 
 const newId = () => `${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
-export const today = () => formatOrderDate(new Date().toISOString());
 
 // =========================================================
 // 확인 팝업 (로그아웃할까요? · 삭제할까요? · 회원 탈퇴)
@@ -340,7 +332,7 @@ export const ConfirmModal = ({
 // 4) 등록하면 끝 4자리 · 카드사 · 유효기간 · 할부만 저장 (카드번호 전체 · 비밀번호는 저장 안 함)
 // 5) 등록된 카드를 넘겨 보면 그 카드 정보가 아래에 표시되고, 기본 결제수단으로 바꿀 수 있음
 // =========================================================
-export const cardIssuers = ["신한카드", "삼성카드", "현대카드", "KB국민카드", "롯데카드", "하나카드", "우리카드", "NH농협카드", "BC카드", "씨티카드"];
+const cardIssuers = ["신한카드", "삼성카드", "현대카드", "KB국민카드", "롯데카드", "하나카드", "우리카드", "NH농협카드", "BC카드", "씨티카드"];
 const installments = ["일시불", "2개월", "3개월", "6개월", "12개월"];
 
 const cardBrand = (digits: string) => {
@@ -400,11 +392,9 @@ export const CardModal = ({
     const [notice, setNotice] = useState("");
 
     // 등록이 저장되어 목록에 들어오면 그 카드로 이동 + 입력칸 비우기
-    useEffect(() => {
-        if (!savedId) return;
-        const i = cards.findIndex((c) => c.id === savedId);
-        if (i < 0) return;
-        setIndex(i);
+    const savedIndex = savedId ? cards.findIndex((c) => c.id === savedId) : -1;
+    if (savedIndex >= 0) {
+        setIndex(savedIndex);
         setSavedId("");
         setIssuer("");
         setNumber("");
@@ -412,7 +402,7 @@ export const CardModal = ({
         setPw("");
         setInstallment(installments[0]);
         setNotice("카드를 등록했어요. 뒤로 넘기면 다른 카드도 등록할 수 있어요.");
-    }, [cards, savedId]);
+    }
     const digits = number.replace(/\D/g, "");
     const move = (step: number) => {
         setIndex((i) => Math.min(cards.length, Math.max(0, i + step)));
@@ -852,26 +842,33 @@ export const ReturnModal = ({
     order: Order;
     addresses: Address[];
     onClose: () => void;
-    onSubmit: (reason: string, address: string) => Promise<void>;
+    onSubmit: (reason: string, address: string, resolution: "return" | "exchange") => Promise<void>;
 }) => {
-    const addressOptions = addresses.length
-        ? addresses.map((a) => `${a.isDefault ? "기본 배송지 · " : ""}${a.name} · ${splitAddress(a.address).base}`)
-        : ["기본 배송지"];
+    const savedAddresses = addresses.map((item) => [`${item.name} · ${item.address}`, item.address] as const);
+    const pickupAddresses = new Map([
+        ...(order.receiver?.address ? [["주문 배송지 · " + order.receiver.address, order.receiver.address] as const] : []),
+        ...savedAddresses,
+    ]);
+    const addressOptions = [...pickupAddresses.keys()];
     const [reason, setReason] = useState("");
-    const [address, setAddress] = useState(addressOptions[0]);
+    const [address, setAddress] = useState(addressOptions[0] ?? "");
+    const [resolution, setResolution] = useState("반품");
     const { busy, error, setError, run } = useSubmit();
     const item = order.items[0];
 
     const submit = () => {
-        if (!reason) return setError("반품 사유를 선택해 주세요.");
-        run(() => onSubmit(reason, address));
+        if (!reason) return setError("신청 사유를 선택해 주세요.");
+        const pickupAddress = pickupAddresses.get(address);
+        if (!pickupAddress) return setError("회수 주소를 선택해 주세요.");
+        run(() => onSubmit(reason, pickupAddress, resolution === "교환" ? "exchange" : "return"));
     };
 
     return (
-        <Modal title="반품 신청" onClose={onClose} actions={<Actions onClose={onClose} label="신청" busy={busy} onConfirm={submit} />}>
+        <Modal title="반품·교환 신청" onClose={onClose} actions={<Actions onClose={onClose} label="신청" busy={busy} onConfirm={submit} />}>
             <p className="modal__strong">{item?.title.split(" - ")[0]}</p>
+            <ModalSelect label="신청 유형" options={["반품", "교환"]} value={resolution} onChange={setResolution} />
             <ModalSelect
-                label="반품 사유"
+                label="신청 사유"
                 placeholder="사유를 선택하세요"
                 options={returnReasons}
                 value={reason}
@@ -881,7 +878,6 @@ export const ReturnModal = ({
                 }}
             />
             <ModalSelect label="회수 주소" options={addressOptions} value={address} onChange={setAddress} />
-            <p className="modal__line">환불 수단 · 기존 결제수단</p>
             <ErrorText text={error} />
         </Modal>
     );
@@ -971,10 +967,6 @@ const formatDateInput = (value: string) => {
     const d = value.replace(/\D/g, "").slice(0, 8);
     return [d.slice(0, 4), d.slice(4, 6), d.slice(6)].filter(Boolean).join(".");
 };
-
-// 시리얼 · PIN 번호: 영문과 숫자만 (한글 · 특수문자 · 공백 제거, 대문자로)
-export const toSerial = (value: string) => value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
-export const serialOnlyText = "영문과 숫자만 입력할 수 있어요.";
 
 export const RegisterModal = ({
     initial,

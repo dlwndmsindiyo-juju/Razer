@@ -4,6 +4,7 @@ import { Link } from "react-router-dom";
 import { useCartStore } from "../store/useCartStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { useProductStore } from "../store/useProductStore";
+import { useCommerceStore } from "../store/useCommerceStore";
 import { getFreeShippingBenefit } from "../data/membershipData";
 import { getShippingAmounts, money, subtotal } from "../data/checkoutData";
 import { PageHeading } from "./info/PageLayout";
@@ -11,9 +12,11 @@ import { ConfirmModal } from "../components/mypage/MypageModals";
 import { InlineToast } from "../components/common/InlineToast";
 
 export function Cart() {
-    const { items, removeItem, updateCount } = useCartStore();
+    const { items, removeItem, updateCount, syncError } = useCartStore();
     const user = useAuthStore((state) => state.user);
-    const orderCount = useProductStore((state) => state.orderList.length);
+    const legacyOrderCount = useProductStore((state) => state.orderList.length);
+    const commerce = useCommerceStore((state) => state.account);
+    const orderCount = commerce?.orders.length ?? legacyOrderCount;
     const [excluded, setExcluded] = useState<number[]>([]);
     const [showSummary, setShowSummary] = useState(true);
     const [removeId, setRemoveId] = useState<number | null>(null);
@@ -26,7 +29,7 @@ export function Cart() {
     // 주문 금액과 회원 혜택에 따라 결제 화면과 동일한 배송비 적용
     const original = selection.reduce((sum, item) => sum + Math.max(item.originalPrice ?? 0, item.price ?? 0) * item.count, 0);
     const discount = original - amount;
-    const shippingBenefit = getFreeShippingBenefit(user, orderCount);
+    const shippingBenefit = getFreeShippingBenefit(user && { ...user, membershipGrade: commerce?.membership.grade ?? user.membershipGrade }, orderCount);
     const { standard, discount: shippingDiscount, charged: shipping } = selection.length
         ? getShippingAmounts(amount, Boolean(shippingBenefit))
         : { standard: 0, discount: 0, charged: 0 };
@@ -41,9 +44,11 @@ export function Cart() {
     }, [toast]);
 
     const removalToast = <InlineToast floating text={toast} onClose={() => setToast("")} />;
+    const syncNotice = syncError && <p role="alert">장바구니를 동기화하지 못했어요. 연결 상태를 확인하고 새로고침해 주세요.</p>;
 
     if (!items.length) return <section className="design-page design-container design-empty">
         <PageHeading title="장바구니" description="장바구니에 담긴 상품이 없습니다." />
+        {syncNotice}
         <Link to="/search" className="btn btn--primary">제품 둘러보기</Link>
         {removalToast}
     </section>;
@@ -51,6 +56,7 @@ export function Cart() {
     return <div className="design-page design-container design-checkout">
         <section className="design-panel design-cart">
             <h1 className="design-visually-hidden">장바구니</h1>
+            {syncNotice}
             <label><input type="checkbox" checked={available.length > 0 && selection.length === available.length}
                 disabled={!available.length} onChange={(event) => setExcluded(event.target.checked ? [] : items.map(({ id }) => id))} /> 전체선택</label>
             {items.map((item) => <div className="design-cart__row" key={item.id}>

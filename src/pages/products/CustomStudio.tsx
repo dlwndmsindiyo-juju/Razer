@@ -270,6 +270,8 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
             size: summary.map((line) => `${line.label} ${line.value}`).join(" · "),
             count: 1,
             link: pathname + search,
+            inventoryProductId: isMouse ? (color?.productId ?? product.id) : (size?.productId ?? product.id),
+            customShell: isMouse && Boolean(shell),
         });
         setToast("장바구니에 제품을 담았습니다.");
     };

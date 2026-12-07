@@ -2,10 +2,11 @@ import { SupportInquiryForm } from "../../components/support/SupportInquiryForm"
 import { useEffect, useRef, useState, type CSSProperties, type FormEvent } from "react";
 import { Link, useLocation, useNavigate, useSearchParams } from "react-router-dom";
 import { useAuthStore } from "../../store/useAuthStore";
-import { ConfirmModal, RegisterModal, serialOnlyText, toSerial } from "../../components/mypage/MypageModals";
+import { ConfirmModal, RegisterModal } from "../../components/mypage/MypageModals";
 import { registerProductNames, useRegisterProduct, type RegisterValues } from "../../types/useRegisterProduct";
 import { accountHelp, orderHelp, privacyHelp, restorifyHelp, returnsHelp, shippingHelp, silverHelp, termsHelp, warrantyHelp } from "../../data/customerFaq";
 import { supportCards } from "../../data/editorialData";
+import { serialOnlyText, toSerial } from "../../types/mypageData";
 import { warrantyBenefits, warrantyFaq } from "../../data/warrantyData";
 import { faqImages, supportImages, warrantyImages } from "../../data/pageImages";
 import { PageHeading, PageHero } from "./PageLayout";
@@ -31,12 +32,11 @@ const faqEntries = [...new Map(Object.values(faqTopics).flat().map((entry) => [e
 
 export function FaqPage() {
     const [params, setParams] = useSearchParams();
-    const { state } = useLocation();
+    const { key: locationKey, state } = useLocation();
     const changedTab = state?.faqTabChange === true;
     const topic = params.get("topic");
     const [query, setQuery] = useState("");
     const [inquirySent, setInquirySent] = useState(false);
-    const [active, setActive] = useState<string>();
     const tab = tabs.find(([key]) => key === topic)?.[0] ?? "questions";
     const normalizedQuery = query.trim().toLowerCase();
     const entries = normalizedQuery && tab !== "notices" ? faqEntries : faqTopics[tab];
@@ -44,7 +44,19 @@ export function FaqPage() {
         (question + " " + answer).toLowerCase().includes(normalizedQuery),
     );
     // 10개씩 페이지 (탭 · 검색어가 바뀌면 1페이지로)
-    const [page, setPage] = useState(1);
+    const openId = changedTab ? null : params.get("open");
+    const index = openId ? faqTopics[tab].findIndex(({ id }) => id === openId) : -1;
+    const linkedPage = index >= 0 ? Math.floor(index / FAQ_PAGE_SIZE) + 1 : 1;
+    const [active, setActive] = useState(index >= 0 ? openId ?? undefined : undefined);
+    const [page, setPage] = useState(linkedPage);
+    const [previousLocation, setPreviousLocation] = useState(locationKey);
+    if (previousLocation !== locationKey) {
+        setPreviousLocation(locationKey);
+        if (!changedTab && index >= 0) {
+            setPage(linkedPage);
+            setActive(openId ?? undefined);
+        }
+    }
     const pageCount = Math.max(1, Math.ceil(results.length / FAQ_PAGE_SIZE));
     const currentPage = Math.min(page, pageCount);
     const pageResults = results.slice((currentPage - 1) * FAQ_PAGE_SIZE, currentPage * FAQ_PAGE_SIZE);
@@ -52,21 +64,14 @@ export function FaqPage() {
 
     // 다른 페이지에서 ?topic=탭&open=질문id 로 들어오면: 그 질문이 있는 페이지 · 펼친 채로 · FAQ 칸까지 스크롤
     const panel = useRef<HTMLElement>(null);
-    const openId = params.get("open");
     useEffect(() => {
         if (changedTab || (!topic && !openId)) return;
-        const list = faqTopics[tab];
-        const index = openId ? list.findIndex(({ id }) => id === openId) : -1;
-        if (index >= 0) {
-            setPage(Math.floor(index / FAQ_PAGE_SIZE) + 1);
-            setActive(openId!);
-        }
         const timer = window.setTimeout(() => {
             const target = (index >= 0 && document.getElementById("faq-item-" + openId)) || panel.current;
             target?.scrollIntoView({ behavior: "smooth", block: "start" });
         }, 80);
         return () => window.clearTimeout(timer);
-    }, [tab, openId, topic, changedTab]);
+    }, [index, openId, topic, changedTab]);
 
     return <div className="design-page design-faq-page">
         <PageHeading title="FAQ" description="고객 가이드" />

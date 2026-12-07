@@ -1,0 +1,45 @@
+@use "../variables" as v;
+
+.operations {
+  display: grid;
+  gap: 2rem;
+
+  &__inventory,
+  &__request,
+  &__requests {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  &__inventory,
+  &__request {
+    justify-items: start;
+    padding: 1.25rem;
+    overflow-wrap: anywhere;
+  }
+
+  &__requests {
+    margin-block: 1rem;
+  }
+
+  &__actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+  }
+
+  label {
+    width: min(100%, 34rem);
+    display: grid;
+    gap: 0.375rem;
+  }
+
+  input, textarea {
+    width: 100%;
+    padding: 0.625rem;
+    color: v.$neutral-color-white;
+    background-color: v.$neutral-color-canvas;
+    border: 0.0625rem solid v.$neutral-color-500;
+    border-radius: v.$radius-sm;
+  }
+}

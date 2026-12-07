@@ -7,9 +7,15 @@ export const useShake = (error: string | undefined, shakeKey = 0) => {
     useEffect(() => {
         if (!error) return;
         // 클래스를 뺐다가 다음 프레임에 다시 넣어야 애니메이션이 처음부터 재생됨
-        setIsShaking(false);
-        const frame = requestAnimationFrame(() => setIsShaking(true));
-        return () => cancelAnimationFrame(frame);
+        let restartFrame = 0;
+        const resetFrame = requestAnimationFrame(() => {
+            setIsShaking(false);
+            restartFrame = requestAnimationFrame(() => setIsShaking(true));
+        });
+        return () => {
+            cancelAnimationFrame(resetFrame);
+            cancelAnimationFrame(restartFrame);
+        };
     }, [error, shakeKey]);
 
     return { isShaking, stop: () => setIsShaking(false) };

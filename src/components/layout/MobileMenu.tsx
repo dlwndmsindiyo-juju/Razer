@@ -17,12 +17,11 @@ export const MobileMenu = ({ open, onClose }: { open: boolean; onClose: () => vo
     const [account, setAccount] = useState(false);
     const menu = gnbMenus.find(({ slug }) => slug === tab) ?? gnbMenus[0];
 
+    if (!open && account) setAccount(false);
+
     // 열려 있는 동안 뒤 페이지 스크롤 막기 · ESC 로 닫기 (계정 시트가 열려 있으면 시트만)
     useEffect(() => {
-        if (!open) {
-            setAccount(false);
-            return;
-        }
+        if (!open) return;
         const prev = document.body.style.overflow;
         document.body.style.overflow = "hidden";
         const onKey = (e: KeyboardEvent) => {

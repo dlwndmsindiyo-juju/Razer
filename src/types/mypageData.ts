@@ -68,3 +68,18 @@ export const warrantyText = (warranty: keyof typeof warrantyLabel, purchasedAt?:
     if (warranty === "active") return `${date}보증 기간 ${until ? `${formatOrderDate(until)}까지` : "확인 중"}`;
     return `${date}보증 기간이 끝났어요. 유상 수리는 지원 요청으로 문의해 주세요.`;
 };
+
+// Firebase 에러 → 안내 문구
+export const authErrorText = (error: unknown) => {
+    const code = (error as { code?: string })?.code ?? "";
+    if (code.includes("invalid-credential") || code.includes("wrong-password")) return "현재 비밀번호가 맞지 않아요.";
+    if (code.includes("requires-recent-login")) return "보안을 위해 로그아웃 후 다시 로그인한 뒤 시도해 주세요.";
+    if (code.includes("email-already-in-use")) return "이미 사용 중인 이메일이에요.";
+    if (code.includes("invalid-email")) return "이메일 형식이 올바르지 않아요.";
+    if (code.includes("too-many-requests")) return "시도가 너무 많아요. 잠시 후 다시 시도해 주세요.";
+    return "처리하지 못했어요. 잠시 후 다시 시도해 주세요.";
+};
+
+// 시리얼 · PIN 번호: 영문과 숫자만 (한글 · 특수문자 · 공백 제거, 대문자로)
+export const toSerial = (value: string) => value.replace(/[^A-Za-z0-9]/g, "").toUpperCase();
+export const serialOnlyText = "영문과 숫자만 입력할 수 있어요.";

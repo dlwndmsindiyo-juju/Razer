@@ -11,21 +11,11 @@ import {
     ImageUploadModal,
     TwoFactorModal,
     ModalField,
-    authErrorText,
 } from "./MypageModals";
-import { maskPhone } from "../../types/mypageData";
+import { authErrorText, maskPhone } from "../../types/mypageData";
+import { accountSections, type AccountSection } from "../../data/accountSections";
 import { InlineToast } from "../common/InlineToast";
 import type { Address, AppUser, PaymentCard } from "../../types/auth";
-
-// 계정 관리 메뉴 (/mypage?tab=account&section=…)
-export const accountSections = [
-    { key: "basic", label: "기본 정보 설정", icon: "user" },
-    { key: "profile", label: "프로필 설정", icon: "user" },
-    { key: "security", label: "계정 및 보안", icon: "shield-check" },
-    { key: "address", label: "배송지·결제 관리", icon: "credit-card" },
-    { key: "notify", label: "알림 설정", icon: "bell" },
-] as const;
-export type AccountSection = (typeof accountSections)[number]["key"];
 
 // 기본 프로필 이미지 (public/images/profile/avatar-01 ~ 07.webp)
 const avatars = Array.from({ length: 7 }, (_, i) => `/images/profile/avatar-0${i + 1}.webp`);

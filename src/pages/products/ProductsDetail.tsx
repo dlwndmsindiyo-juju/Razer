@@ -83,6 +83,11 @@ const ProductDetails = ({ product }: { product: Product }) => {
     const toggleHeart = useProductStore((state) => state.toggleHeart);
     const [savingHeart, setSavingHeart] = useState(false);
     const [count, setCount] = useState(1);
+    const [previousProductId, setPreviousProductId] = useState(product.id);
+    if (previousProductId !== product.id) {
+        setPreviousProductId(product.id);
+        setCount(1);
+    }
     const [purchaseOpen, setPurchaseOpen] = useState(false);
     const [toast, setToast] = useState<{ text: string; cart?: boolean; info?: boolean } | null>(null);
     const soundRef = useRef<HTMLAudioElement | null>(null);
@@ -112,9 +117,8 @@ const ProductDetails = ({ product }: { product: Product }) => {
     const discount = getDiscount(product);
     const total = product.price == null ? (soldOut ? "품절" : "가격 미정") : `${(product.price * count).toLocaleString("ko-KR")}원`;
 
-    // 옵션을 바꿔 다른 상품으로 이동하면 수량 초기화 · 타건음 정지
+    // 상품이 바뀌면 타건음 정지
     useEffect(() => {
-        setCount(1);
         return () => {
             soundRef.current?.pause();
             soundRef.current = null;
