@@ -1717,7 +1717,7 @@ a.design-support:hover {
 .design-cart__checkout {
     gap: 1.875rem;
 
-    @media (width > 699px) {
+    @media (min-width: 43.75rem) {
         .pay-panel__title {
             @include v.label-14-sb;
         }
@@ -1739,9 +1739,9 @@ a.design-support:hover {
         }
     }
 
-    @media (min-width: 1400px) {
+    @media (min-width: 87.5rem) {
         position: sticky;
-        top: 6.5rem;
+        top: v.$header-height + v.$promo-bar-height;
         align-self: start;
     }
 }
@@ -4475,6 +4475,40 @@ input.mypage__wishlist-select {
     &__side {
         position: sticky;
         top: 6.5rem;
+
+        @media (min-width: 87.5rem) {
+            top: v.$header-height + v.$promo-bar-height;
+        }
+    }
+}
+
+@media (min-width: 87.5rem) {
+    .design-cart {
+        > label { @include v.body-16-m; }
+        .design-checkout__product > div > a { @include v.heading-20-sb; }
+        .design-cart__price { @include v.heading-20-sb; }
+        .design-cart__quantity { @include v.body-16-m; }
+    }
+
+    .design-cart__checkout {
+        .pay-panel__title { @include v.heading-32-sb; }
+        .pay-total span { @include v.body-16-r; }
+        .pay-total b { @include v.heading-24-sb; }
+        .pay-total__sum :is(span, strong) { @include v.heading-24-b; }
+        .design-cart__submit { @include v.heading-20-sb; }
+        .design-cart__submit s { @include v.body-16-m; }
+    }
+
+    .pay-page {
+        .pay-page__title { @include v.display-44-b; }
+        .pay-panel__title { @include v.heading-32-sb; }
+        .pay-item__title,
+        .pay-item__price,
+        .pay-panel__subtitle { @include v.heading-24-sb; }
+        .pay-total__sum :is(span, strong) { @include v.heading-24-b; }
+        :is(.pay-item__summary, .pay-item__label, .pay-item__spec, .pay-info__empty, .pay-coupon-note, .pay-total span) {
+            @include v.body-16-r;
+        }
     }
 }
 

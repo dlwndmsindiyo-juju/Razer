@@ -97,10 +97,18 @@ function mouseModel(bodyColor, shell, shellOnly, redraw) {
         return mesh;
     };
 
-    // Two curved surfaces leave an opening for the wheel and DPI button.
+    const hinge = 1;
+    const surfaceColumns = 38;
+    const setShellUv = (geometry) => {
+        const uv = geometry.attributes.uv;
+        const points = geometry.attributes.position;
+        for (let i = 0; i < uv.count; i += 1) uv.setXY(i, points.getX(i) / 60 + 0.5, 0.5 - points.getZ(i) / 108);
+        return geometry;
+    };
+
     for (const side of [-1, 1]) {
         const shellPoint = (u, v) => {
-            const z = THREE.MathUtils.lerp(-53.8, 53.8, v);
+            const z = THREE.MathUtils.lerp(-53.8, hinge, v);
             const section = orochiSection(z);
             const width = section[side === -1 ? 1 : 2];
             const opening = z < -16 ? 4.6 : 4.6 * (1 - THREE.MathUtils.smoothstep(z, -16, -8));
@@ -109,16 +117,40 @@ function mouseModel(bodyColor, shell, shellOnly, redraw) {
             const x = side * THREE.MathUtils.lerp(gap, width, u);
             return [x, orochiHeight(section, x), z];
         };
-        const surface = orochiSurface((u, v) => shellPoint(side === -1 ? 1 - u : u, v), 38, 128);
-        const uv = surface.attributes.uv;
-        const points = surface.attributes.position;
-        for (let i = 0; i < uv.count; i += 1) uv.setXY(i, points.getX(i) / 60 + 0.5, 0.5 - points.getZ(i) / 108);
-        add(surface, shell);
-        add(orochiSurface((u, v) => {
+        const surface = orochiSurface((u, v) => shellPoint(side === -1 ? 1 - u : u, v), surfaceColumns, 64);
+        const innerEdge = orochiSurface((u, v) => {
             const [x, y, z] = shellPoint(0, v);
-            return [x, y - u * 0.85, z];
-        }, 1, 128), shell);
+            return [x, y - u * 0.85 * (1 - v), z];
+        }, 1, 64);
+        const button = add(setShellUv(surface), shell);
+        button.name = side === -1 ? "left-click" : "right-click";
+        const points = surface.attributes.position;
+        const rest = points.clone();
+        const columns = surfaceColumns + 1;
+        const rows = points.count / columns;
+        button.userData.setPress = (depth) => {
+            for (let row = 1; row < rows - 1; row += 1) {
+                const lengthWeight = Math.sin(Math.PI * row / (rows - 1)) ** 2;
+                for (let col = 1; col < columns - 1; col += 1) {
+                    const index = row * columns + col;
+                    const widthWeight = Math.sin(Math.PI * col / (columns - 1)) ** 2;
+                    points.setY(index, rest.getY(index) - depth * lengthWeight * widthWeight);
+                }
+            }
+            points.needsUpdate = true;
+            surface.computeVertexNormals();
+        };
+        add(setShellUv(innerEdge), shell);
     }
+
+    const grip = orochiSurface((u, v) => {
+        const z = THREE.MathUtils.lerp(hinge, 53.8, v);
+        const section = orochiSection(z);
+        const offset = 2 * u - 1;
+        const x = offset * section[offset < 0 ? 1 : 2];
+        return [x, orochiHeight(section, x), z];
+    }, surfaceColumns * 2, 64);
+    add(setShellUv(grip), shell);
 
     if (!shellOnly) {
         for (const side of [-1, 1]) {
@@ -142,21 +174,29 @@ function mouseModel(bodyColor, shell, shellOnly, redraw) {
             const halfWidth = Math.min(section[1], 4.7 * (1 - THREE.MathUtils.smoothstep(z, -16, -8)));
             return [THREE.MathUtils.lerp(-halfWidth, halfWidth, u), section[4] - 2.1, z];
         }, 12, 54), dark);
-        const wheel = add(new THREE.CylinderGeometry(6.35, 6.35, 6, 48), rubber, 0, 22.2, -35.7);
+        const wheelAssembly = new THREE.Group();
+        wheelAssembly.name = "wheel";
+        wheelAssembly.position.set(0, 22.2, -35.7);
+        model.add(wheelAssembly);
+        const wheel = new THREE.Mesh(new THREE.CylinderGeometry(6.35, 6.35, 6, 48), rubber);
+        wheelAssembly.add(wheel);
         wheel.rotation.z = Math.PI / 2;
         for (let index = 0; index < 32; index += 1) {
             const angle = index * Math.PI * 2 / 32;
-            const tread = add(new THREE.BoxGeometry(5.2, 0.47, 0.72), trim, 0, 22.2 + 6.36 * Math.cos(angle), -35.7 + 6.36 * Math.sin(angle));
+            const tread = new THREE.Mesh(new THREE.BoxGeometry(5.2, 0.47, 0.72), trim);
+            tread.position.set(0, 6.36 * Math.cos(angle), 6.36 * Math.sin(angle));
             tread.rotation.x = angle;
+            wheelAssembly.add(tread);
         }
         const dpiButton = add(new THREE.CapsuleGeometry(2.1, 2.4, 6, 16), trim, 0, orochiSection(-22)[4] - 2.1, -22);
         dpiButton.rotation.x = Math.PI / 2 - 0.27;
         dpiButton.scale.z = 0.35;
         add(new THREE.BoxGeometry(1.1, 0.5, 1), polymer(0x4d8860), 0, orochiSection(-17)[4] - 1.8, -17);
-        for (const z of [-15, -4]) {
+        for (const [index, z] of [-15, -4].entries()) {
             const section = orochiSection(z);
             const button = add(new THREE.CapsuleGeometry(1.35, 6.4, 6, 12), trim, -section[1] + 0.18, 10.7, z);
             button.rotation.x = Math.PI / 2;
+            button.name = index === 0 ? "back" : "forward";
         }
     }
 
@@ -318,7 +358,7 @@ export function mountCustomStudio(host, options) {
     };
     const setView = (index) => {
         view = index;
-        const initialDirection = options.kind === "mouse" ? [-0.52, 0.9, -0.6] : [0.5, 0.82, 0.84];
+        const initialDirection = options.kind === "mouse" ? [-0.23, 0.9, -0.68] : [0.5, 0.82, 0.84];
         const direction = [initialDirection, [0, 1, 0.001], [-1, 0.32, 0.22]][view];
         if (!direction) return;
         const distance = 4.2 / Math.min(1, camera.aspect);
@@ -335,14 +375,40 @@ export function mountCustomStudio(host, options) {
         setView(view);
     };
     const observer = new ResizeObserver(resize);
+    const clickTimers = new Map();
+    const testMouseInput = (part, scroll = 0) => {
+        const control = model.getObjectByName(part);
+        if (!control) return;
+        if (scroll) {
+            control.rotation.x += scroll * Math.PI / 11;
+            draw();
+            return;
+        }
+        const previous = clickTimers.get(control);
+        const rest = previous?.rest ?? control.position.y;
+        clearTimeout(previous?.timer);
+        const setPress = control.userData.setPress;
+        if (setPress) setPress(2);
+        else control.position.y = rest - 0.65;
+        draw();
+        const timer = window.setTimeout(() => {
+            if (setPress) setPress(0);
+            else control.position.y = rest;
+            clickTimers.delete(control);
+            draw();
+        }, setPress ? 200 : 110);
+        clickTimers.set(control, { timer, rest });
+    };
     orbit.addEventListener("change", draw);
     observer.observe(host);
     resize();
     return {
         setView,
         setTexture,
+        testMouseInput,
         dispose() {
             disposed = true;
+            for (const { timer } of clickTimers.values()) clearTimeout(timer);
             observer.disconnect();
             orbit.dispose();
             model.traverse((object) => {

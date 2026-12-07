@@ -7,6 +7,7 @@ export function mountCustomStudio(
     },
 ): {
     setView: (index: number) => void;
+    testMouseInput: (part: "left-click" | "right-click" | "wheel" | "back" | "forward", scroll?: number) => void;
     setTexture: (
         url: string | undefined, design: string, notify: (status: "ready" | "error") => void,
         finish?: readonly string[], sticker?: MouseSticker,

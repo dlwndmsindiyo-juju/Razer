@@ -1,36 +1,15 @@
-import { useEffect, useRef, useState } from "react";
-import type { Swiper as SwiperInstance } from "swiper";
-import { Swiper, SwiperSlide } from "swiper/react";
-import "swiper/css";
-
-const banners = [
-    { title: "EVA 컬렉션", src: "/videos/EVA-banner.mp4" },
-    { title: "마우스", src: "/videos/mouse-banner.mp4" },
-];
+import { Link } from "react-router-dom";
 
 export function HomePromoBanner() {
-    const swiper = useRef<SwiperInstance>(null);
-    const videos = useRef<(HTMLVideoElement | null)[]>([]);
-    const [active, setActive] = useState(0);
-
-    useEffect(() => {
-        videos.current.forEach((video, index) => {
-            if (index === active) void video?.play().catch(() => {});
-            else video?.pause();
-        });
-    }, [active]);
-
-    return <section className="home-promo" aria-label="프로모션 배너">
-        <Swiper className="home-promo__slides" grabCursor onSwiper={(instance) => { swiper.current = instance; }}
-            onSlideChange={({ activeIndex }) => setActive(activeIndex)}>
-            {banners.map(({ title, src }, index) => <SwiperSlide key={src} aria-hidden={active !== index}>
-                <video className="home-promo__video" ref={(element) => { videos.current[index] = element; }}
-                    aria-label={`${title} 프로모션 영상`} src={src} muted loop playsInline preload="metadata" />
-            </SwiperSlide>)}
-        </Swiper>
-        <div className="home-promo__pagination" role="group" aria-label="프로모션 배너 선택">
-            {banners.map(({ title, src }, index) => <button key={src} type="button" aria-label={`${title} 배너 보기`}
-                aria-pressed={active === index} onClick={() => swiper.current?.slideTo(index)} />)}
-        </div>
-    </section>;
+    return (
+        <section className="home-promo" aria-label="프로모션 배너">
+            <video className="home-promo__video" src="/videos/EVA-banner.mp4" aria-label="EVA 컬렉션 프로모션 영상"
+                autoPlay muted loop playsInline preload="metadata" />
+            <div className="home-promo__content">
+                <h2>Evangelion (EVA-01) Edition</h2>
+                <p>오직 레이저에서만 만나볼 수 있는 콜라보레이션</p>
+                <Link className="btn btn--primary" to="/products/keyboards/1002">제품 상세 보기</Link>
+            </div>
+        </section>
+    );
 }

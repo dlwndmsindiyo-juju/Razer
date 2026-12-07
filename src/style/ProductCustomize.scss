@@ -321,6 +321,12 @@
             &.is-full { object-fit: cover; }
         }
 
+        .custom-studio__collection-strip {
+            background: $neutral-color-700 var(--editor-background) center 20% / cover no-repeat;
+
+            .custom-studio__collection-banner { background: transparent; }
+        }
+
         .keyboard-customize__workspace {
             &[data-theme="pochacco"] {
                 background: #777 url("/images/customs/editor-pochacco-pattern.webp") repeat center / auto 100%;
@@ -329,6 +335,11 @@
             &[data-theme="razer"] {
                 background: url("/images/customs/editor-razer-edge.webp") left center / auto 100% no-repeat,
                     url("/images/customs/editor-razer-edge-right.webp") right center / auto 100% no-repeat, #0b0a12;
+            }
+
+            &[data-collection-background] {
+                background: linear-gradient(rgb(0 0 0 / 20%), rgb(0 0 0 / 20%)),
+                    var(--editor-background) center / cover no-repeat, $body-bg;
             }
         }
 

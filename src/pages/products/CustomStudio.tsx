@@ -1,4 +1,4 @@
-import { memo, useCallback, useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { Link, useLocation, useSearchParams } from "react-router-dom";
 import { InlineToast } from "../../components/common/InlineToast";
 import { getProductById } from "../../data/productData";
@@ -29,6 +29,11 @@ const views = [
     { index: 2, label: "측면" },
 ];
 
+const mouseInputs = [
+    ["left-click", "왼쪽 클릭"], ["wheel", "휠 클릭"], ["right-click", "오른쪽 클릭"],
+    ["back", "뒤로 버튼"], ["forward", "앞으로 버튼"],
+] as const;
+
 // 선택 줄 (사진 · 이름 · 덧말 · 선택 점)
 function ChoiceRow({ choice, image, selected, extra, onSelect }: {
     choice: CustomChoice; image: string; selected: boolean; extra?: string; onSelect: () => void;
@@ -48,7 +53,7 @@ function ChoiceRow({ choice, image, selected, extra, onSelect }: {
 }
 
 // 디자인 칸 (사진 위 · 이름 아래 · 3개씩)
-const ChoiceTile = memo(function ChoiceTile({ artwork, selected, onSelect }: {
+function ChoiceTile({ artwork, selected, onSelect }: {
     artwork: CustomArtwork; selected: boolean; onSelect: (artwork: CustomArtwork) => void;
 }) {
     return (
@@ -59,7 +64,7 @@ const ChoiceTile = memo(function ChoiceTile({ artwork, selected, onSelect }: {
             </button>
         </li>
     );
-});
+}
 
 export function CustomStudio({ product, config }: { product: Product; config: CustomConfig }) {
     const addCustomItem = useCartStore((state) => state.addCustomItem);
@@ -83,6 +88,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     const [sticker, setSticker] = useState<MouseSticker>();
     const [testingInput, setTestingInput] = useState(false);
     const [lastInput, setLastInput] = useState("");
+    const mousePress = useRef<{ id: number; button: number; x: number; y: number } | undefined>(undefined);
     const [size, setSize] = useState(initialSize);
     const [design, setDesign] = useState(!isMouse ? config.designs[0] : undefined);
     const [tab, setTab] = useState<TabId>(initialTab);
@@ -113,6 +119,9 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     ];
     const stepIndex = steps.indexOf(tab);
     const theme = collection?.name === "Pochacco" ? "pochacco" : !collection || collection.name === "Razer" || collection.name === "Create your own" ? "razer" : undefined;
+    const editorBackground = isMouse && collection
+        ? collection.background.replace("/collections/", "/collections/editor/")
+        : undefined;
 
     // 블랙(기본) 디자인은 고른 사이즈의 상품 사진
     const designChoice = design && size && design.key === "black" ? { ...design, productId: size.productId } : design;
@@ -193,6 +202,20 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
         scene.current?.setView(view);
     }, [view]);
 
+    useEffect(() => {
+        const preview = stage.current;
+        if (!testingInput || !preview) return;
+        const onWheel = (event: WheelEvent) => {
+            event.preventDefault();
+            event.stopPropagation();
+            if (!event.deltaY) return;
+            setLastInput(event.deltaY < 0 ? "휠 위로" : "휠 아래로");
+            scene.current?.testMouseInput("wheel", Math.sign(event.deltaY));
+        };
+        preview.addEventListener("wheel", onWheel, { capture: true, passive: false });
+        return () => preview.removeEventListener("wheel", onWheel, true);
+    }, [testingInput]);
+
     const sizePrice = (choice: CustomChoice) => choice.price ?? getProductById(choice.productId)?.price ?? 0;
     const price = isMouse
         ? config.price + (shell ? config.topShell.price : 0)
@@ -256,7 +279,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
         setView(index);
     };
 
-    const chooseArtwork = useCallback((artwork: CustomArtwork) => {
+    const chooseArtwork = (artwork: CustomArtwork) => {
         const choice = {
             key: `artwork-${artwork.id}`, label: artwork.label,
             image: artwork.thumbnail, texture: artwork.texture, productId: product.id,
@@ -269,7 +292,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
             setShell(undefined);
             setShellOnly(false);
         }
-    }, [isMouse, tab, product.id]);
+    };
 
     return (
         <section className={`keyboard-customize custom-studio${collection ? " custom-studio--collection" : ""}${isMouse ? " custom-studio--mouse-editor" : ""}`}>
@@ -280,16 +303,44 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                 {(isMouse || collection) && <button type="button" onClick={reset}>초기화</button>}
             </div>
 
-            <div className="keyboard-customize__viewer">
-                {(collection || theme) && (
+            <div className="keyboard-customize__viewer"
+                style={editorBackground ? { "--editor-background": `url("${editorBackground}")` } as CSSProperties : undefined}>
+                {editorBackground && collection ? (
+                    <div className="custom-studio__collection-strip">
+                        <img className="custom-studio__collection-banner" src={collection.logo} alt={collection.label} />
+                    </div>
+                ) : (collection || theme) && (
                     <img className={`custom-studio__collection-banner${theme ? " is-full" : ""}`}
                         src={theme ? `/images/customs/editor-${theme}-banner.webp` : collection?.logo}
                         alt={collection?.label ?? "Razer"} />
                 )}
-                <div className="keyboard-customize__workspace" data-theme={theme}>
+                <div className="keyboard-customize__workspace" data-theme={theme} data-collection-background={editorBackground ? "" : undefined}>
                     <div ref={stage} className="keyboard-customize__stage custom-studio__stage" tabIndex={testingInput ? 0 : undefined}
-                        onKeyDown={testingInput ? (event) => setLastInput(event.key === " " ? "Space" : event.key) : undefined}
-                        onPointerDown={testingInput ? (event) => setLastInput(["왼쪽 클릭", "가운데 클릭", "오른쪽 클릭"][event.button] ?? `버튼 ${event.button + 1}`) : undefined}>
+                        data-no-drag={testingInput ? "" : undefined}
+                        onContextMenu={testingInput ? (event) => event.preventDefault() : undefined}
+                        onAuxClick={testingInput ? (event) => event.preventDefault() : undefined}
+                        onPointerDownCapture={testingInput ? (event) => {
+                            const input = mouseInputs[event.button];
+                            if (!input || event.pointerType !== "mouse") return;
+                            if (event.button === 0) {
+                                mousePress.current = { id: event.pointerId, button: event.button, x: event.clientX, y: event.clientY };
+                                return;
+                            }
+                            event.preventDefault();
+                            event.stopPropagation();
+                            setLastInput(input[1]);
+                            scene.current?.testMouseInput(input[0]);
+                        } : undefined}
+                        onPointerCancel={testingInput ? () => { mousePress.current = undefined; } : undefined}
+                        onPointerUpCapture={testingInput ? (event) => {
+                            const press = mousePress.current;
+                            mousePress.current = undefined;
+                            if (!press || press.id !== event.pointerId || event.button !== 0) return;
+                            if (Math.hypot(event.clientX - press.x, event.clientY - press.y) > 5) return;
+                            const [part, label] = mouseInputs[press.button];
+                            setLastInput(label);
+                            scene.current?.testMouseInput(part);
+                        } : undefined}>
                         {hasDecoration && !previewUnavailable && currentStatus === "loading" && (
                             <p className="custom-studio__texture-status" role="status">디자인 적용 중…</p>
                         )}
@@ -447,12 +498,12 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                     <div className="keyboard-customize__actions">
                         {isMouse ? (
                             <>
-                                {testingInput && <span role="status">{lastInput || "미리보기를 클릭하거나 키를 눌러보세요."}</span>}
+                                {testingInput && <span role="status">{lastInput || "미리보기에서 마우스 버튼을 누르거나 휠을 굴려보세요."}</span>}
                                 <button type="button" aria-pressed={testingInput} onClick={() => {
                                     setLastInput("");
                                     setTestingInput(!testingInput);
                                     if (!testingInput) window.requestAnimationFrame(() => stage.current?.focus());
-                                }}>키 입력 체험</button>
+                                }}>마우스 체험</button>
                             </>
                         ) : <>
                         {collection ? (
