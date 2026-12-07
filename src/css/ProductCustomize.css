@@ -1,0 +1,774 @@
+.keyboard-customize {
+  width: min(105rem, 100% - 2 * clamp(1rem, 6.25vw, 7.5rem));
+  margin: 0 auto;
+  padding: clamp(2rem, 4vw, 4.5rem) 0;
+  color: #ffffff;
+}
+.keyboard-customize button {
+  border: 0.0625rem solid transparent;
+  border-radius: 0.25rem;
+  background: #444444;
+  color: inherit;
+  padding: 0.5rem 0.75rem;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.75rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  cursor: pointer;
+}
+.keyboard-customize button:hover:not(:disabled) {
+  background: #666666;
+}
+.keyboard-customize button[aria-pressed=true] {
+  border-color: #AEFF00;
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.75rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+}
+.keyboard-customize button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.keyboard-customize__heading {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  margin-bottom: clamp(1.5rem, 4vw, 3.75rem);
+}
+.keyboard-customize__heading h2 {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(1.5rem * var(--tablet-type-scale, 1));
+  font-weight: 700;
+  line-height: calc(2rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  font-size: clamp(1rem, 3vw, 2rem);
+  line-height: 1;
+  margin: 0;
+}
+.keyboard-customize__viewer {
+  overflow: hidden;
+  border: 0.0625rem solid #444444;
+}
+.keyboard-customize__workspace {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  min-height: clamp(28.75rem, 53vw, 54.375rem);
+  background: radial-gradient(ellipse at 50% 48%, #282828, #111111 82%);
+}
+.keyboard-customize__stage {
+  position: relative;
+  align-self: stretch;
+  min-height: 23.75rem;
+  outline-offset: -0.25rem;
+}
+.keyboard-customize__stage:focus-visible {
+  outline: 0.125rem solid #AEFF00;
+}
+.keyboard-customize__stage canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: none;
+}
+.keyboard-customize__poster {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  padding: 1.25rem;
+  text-align: center;
+}
+.keyboard-customize__poster img {
+  width: min(33.125rem, 100%);
+  max-height: min(34vw, 23.125rem);
+  object-fit: contain;
+}
+.keyboard-customize__poster p {
+  margin: 0.75rem 0 0;
+}
+.keyboard-customize__sample {
+  position: absolute;
+  z-index: 2;
+  top: 1rem;
+  left: 1rem;
+  margin: 0;
+  border-radius: 0.25rem;
+  background: #171717;
+  padding: 0.375rem 0.625rem;
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.75rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  pointer-events: none;
+}
+.keyboard-customize__aside {
+  position: absolute;
+  z-index: 3;
+  inset: clamp(0.75rem, 2vw, 1.75rem);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1.125rem;
+  pointer-events: none;
+}
+.keyboard-customize__aside > * {
+  pointer-events: auto;
+}
+.keyboard-customize button.keyboard-customize__toggle {
+  flex-shrink: 0;
+  border-radius: 62.438rem;
+  background: #AEFF00;
+  color: #000000;
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.875rem * var(--tablet-type-scale, 1));
+  font-weight: 600;
+  line-height: calc(1.25rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+}
+.keyboard-customize button.keyboard-customize__toggle:hover:not(:disabled) {
+  background: #AEFF00;
+  filter: brightness(0.9);
+}
+.keyboard-customize__panel {
+  width: min(100%, 24.5rem);
+  min-height: 0;
+  overflow: auto;
+  padding: clamp(1.625rem, 1.55vw, 1.625rem);
+  border-radius: 0.5rem;
+  background: #000000;
+}
+.keyboard-customize__panel button[aria-pressed=true] {
+  border-color: transparent;
+  color: #AEFF00;
+}
+.keyboard-customize__panel h2 {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(1rem * var(--tablet-type-scale, 1));
+  font-weight: 600;
+  line-height: calc(1.5rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  margin: 0 0 1rem;
+}
+.keyboard-customize__tabs {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.125rem;
+}
+.keyboard-customize__tabs button {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  gap: 0.313rem;
+  padding: 0.313rem 0.0625rem;
+  background: transparent;
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.75rem * var(--tablet-type-scale, 1));
+  font-weight: 500;
+  line-height: calc(1rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  color: #ffffff;
+  font-size: clamp(0.5625rem, 0.75vw, 0.75rem);
+}
+.keyboard-customize__values {
+  display: grid;
+  gap: 0.5rem;
+  padding: 0;
+  margin: 1rem 0;
+  list-style: none;
+}
+.keyboard-customize__values li {
+  background: #888888;
+  color: #000000;
+  padding: 0.5rem;
+  border-radius: 0.25rem;
+  overflow-wrap: anywhere;
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.875rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1.375rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+}
+.keyboard-customize__switches {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.keyboard-customize button.keyboard-customize__feel {
+  display: flex;
+  gap: 0.5rem;
+  flex-direction: column;
+  padding: 0.5rem;
+  align-items: center;
+  background: #171717;
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.75rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+}
+.keyboard-customize button.keyboard-customize__feel span {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border: 0.0625rem solid #888888;
+  border-radius: 0.25rem;
+}
+.keyboard-customize button.keyboard-customize__feel span::before {
+  content: "";
+  width: 1.5rem;
+  height: 1.5rem;
+  background: currentColor;
+  mask: url("/icons/plus.svg") center/contain no-repeat;
+}
+.keyboard-customize__sound-note {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.75rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  color: #A5A5A5;
+  margin: 0.5rem 0 0;
+}
+.keyboard-customize__selected {
+  display: grid;
+  gap: 0.625rem;
+  border-top: 0.0625rem solid #444444;
+  margin: 1rem 0 0;
+  padding-top: 0.75rem;
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.875rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1.375rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+}
+.keyboard-customize__selected-label {
+  display: block;
+  color: #A5A5A5;
+}
+.keyboard-customize__selected-value {
+  display: block;
+  margin: 0.125rem 0 0;
+  overflow-wrap: anywhere;
+}
+.keyboard-customize__toolbar {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  background: #222222;
+  padding: 0.875rem;
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.875rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1.375rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+}
+.keyboard-customize__views, .keyboard-customize__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.375rem;
+}
+.keyboard-customize__actions {
+  margin-inline-start: auto;
+}
+.keyboard-customize__key-status {
+  position: absolute;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__heading h1 {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(1.5rem * var(--tablet-type-scale, 1));
+  font-weight: 700;
+  line-height: calc(2rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  font-size: clamp(1.625rem, 2.8vw, 2.75rem);
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__viewer {
+  border: 0;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__collection-banner {
+  display: block;
+  width: 100%;
+  height: clamp(2.5rem, 3.75vw, 4.5rem);
+  object-fit: scale-down;
+  background: #222222;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__collection-banner.is-full {
+  object-fit: cover;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__collection-strip {
+  background: #222222 var(--editor-background) center 20%/cover no-repeat;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__collection-strip .custom-studio__collection-banner {
+  background: transparent;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__workspace[data-theme=pochacco] {
+  background: #777 url("/images/customs/editor-pochacco-pattern.webp") repeat center/auto 100%;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__workspace[data-theme=razer] {
+  background: url("/images/customs/editor-razer-edge.webp") left center/auto 100% no-repeat, url("/images/customs/editor-razer-edge-right.webp") right center/auto 100% no-repeat, #0b0a12;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__workspace[data-collection-background] {
+  background: linear-gradient(rgba(0, 0, 0, 0.2), rgba(0, 0, 0, 0.2)), var(--editor-background) center/cover no-repeat, #111111;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__aside {
+  inset: 0 clamp(1rem, 5.25vw, 6.25rem) 0 auto;
+  justify-content: center;
+  width: clamp(12.5rem, 17vw, 19.5rem);
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__panel {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: min(85%, 37.75rem);
+  padding: clamp(0.875rem, 1.5vw, 1.75rem);
+  background: #222222;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__panel h2 {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.875rem * var(--tablet-type-scale, 1));
+  font-weight: 500;
+  line-height: calc(1.25rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  margin-bottom: 1rem;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__swatches,
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__stickers,
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__sticker-actions {
+  display: grid;
+  gap: clamp(0.25rem, 0.6vw, 0.75rem);
+  width: 100%;
+  max-width: 13.625rem;
+  align-self: center;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__swatches {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin-block: auto;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__swatches button {
+  padding: 0;
+  aspect-ratio: 1;
+  background: var(--swatch);
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__swatches button:hover {
+  filter: brightness(0.9);
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__swatches button[aria-pressed=true] {
+  outline: 0.125rem solid #ffffff;
+  outline-offset: 0.125rem;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__stickers {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.25rem;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__stickers button {
+  aspect-ratio: 1;
+  padding: 0;
+  background: transparent;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__stickers button[aria-pressed=true] {
+  border-color: #AEFF00;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__stickers img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__sticker-actions {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  max-width: 10rem;
+  margin-block: 1.25rem;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__sticker-actions button {
+  padding: 0;
+  aspect-ratio: 1;
+  background: #666666;
+  font-size: 1.25rem;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__step-actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.375rem;
+  margin-top: auto;
+  padding-top: 1.125rem;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__step-actions strong {
+  grid-column: 1/-1;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__step-actions button {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.75rem * var(--tablet-type-scale, 1));
+  font-weight: 600;
+  line-height: calc(1rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  min-height: 2.25rem;
+  background: #ffffff;
+  color: #000000;
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__step-actions button:last-child {
+  background: linear-gradient(90deg, #AEFF00 0%, #00FFDD 100%);
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .custom-studio__step-actions button:hover:not(:disabled) {
+  filter: brightness(0.9);
+}
+.keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__toolbar {
+  background: #222222;
+}
+@media (max-width: 52rem) {
+  .keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__workspace {
+    display: block;
+  }
+  .keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__aside {
+    position: relative;
+    inset: auto;
+    width: auto;
+    padding: 0.75rem;
+  }
+  .keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__panel {
+    min-height: 25rem;
+  }
+}
+.keyboard-customize.custom-studio.custom-studio--collection .keyboard-customize__heading h1 {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(1.5rem * var(--tablet-type-scale, 1));
+  font-weight: 700;
+  line-height: calc(2rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  font-size: clamp(1.5rem, 3vw, 2.5rem);
+}
+.keyboard-customize.custom-studio.custom-studio--collection .keyboard-customize__workspace {
+  background: radial-gradient(ellipse at top left, rgba(111, 255, 0, 0.23), transparent 45%), radial-gradient(ellipse at top right, rgba(111, 255, 0, 0.2), transparent 40%), #111111;
+}
+.keyboard-customize.custom-studio.custom-studio--collection .custom-studio__collection-banner {
+  display: block;
+  width: 100%;
+  height: clamp(2.5rem, 4.5vw, 4.25rem);
+  object-fit: scale-down;
+  background: #222222;
+}
+.keyboard-customize.custom-studio .custom-studio__texture-status {
+  position: absolute;
+  z-index: 1;
+  bottom: 1rem;
+  left: 1rem;
+  margin: 0;
+  padding: 0.5rem 0.75rem;
+  border-radius: 0.25rem;
+  color: #ffffff;
+  background: #111111;
+  pointer-events: none;
+}
+.keyboard-customize.custom-studio .custom-studio__stage {
+  display: grid;
+  place-items: center;
+  padding: 2.5rem;
+  transition: padding 0.3s ease;
+}
+.keyboard-customize.custom-studio .custom-studio__stage.is-panel-open {
+  padding-right: 28rem;
+}
+.keyboard-customize.custom-studio .custom-studio__image {
+  width: 100%;
+  max-width: 40rem;
+  max-height: clamp(20rem, 36vw, 40rem);
+  object-fit: contain;
+  animation: custom-studio-in 0.35s ease;
+}
+.keyboard-customize.custom-studio .custom-studio__icon {
+  width: 1.375rem;
+  height: 1.375rem;
+  background-color: currentColor;
+  mask: var(--icon) center/contain no-repeat;
+}
+.keyboard-customize.custom-studio .custom-studio__rows {
+  display: grid;
+  gap: 0.5rem;
+  margin: 1rem 0;
+}
+.keyboard-customize.custom-studio .custom-studio__row {
+  display: grid;
+  grid-template-columns: 2.25rem minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.75rem;
+  width: 100%;
+  padding: 0.5rem;
+  border-color: transparent;
+  background: #171717;
+  color: #ffffff;
+  text-align: left;
+}
+.keyboard-customize.custom-studio .custom-studio__row:hover:not(:disabled) {
+  background: #222222;
+}
+.keyboard-customize.custom-studio .custom-studio__row[aria-pressed=true] {
+  border-color: #AEFF00;
+  color: #ffffff;
+}
+.keyboard-customize.custom-studio .custom-studio__thumb {
+  display: grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: #222222;
+}
+.keyboard-customize.custom-studio .custom-studio__thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.keyboard-customize.custom-studio .custom-studio__row-text {
+  display: grid;
+  gap: 0.125rem;
+  min-width: 0;
+}
+.keyboard-customize.custom-studio .custom-studio__row-text strong {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.875rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1.375rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+}
+.keyboard-customize.custom-studio .custom-studio__row-text small {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.75rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  color: #A5A5A5;
+}
+.keyboard-customize.custom-studio .custom-studio__dot {
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: #444444;
+}
+.keyboard-customize.custom-studio .custom-studio__row[aria-pressed=true] .custom-studio__dot {
+  background: #AEFF00;
+}
+.keyboard-customize.custom-studio .custom-studio__note {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.75rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  margin: 1rem 0 0;
+  color: #A5A5A5;
+}
+.keyboard-customize.custom-studio .custom-studio__tiles {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.5rem;
+  margin: 0.75rem 0 1rem;
+}
+.keyboard-customize.custom-studio .custom-studio__tile {
+  display: grid;
+  justify-items: center;
+  gap: 0.375rem;
+  width: 100%;
+  height: 100%;
+  padding: 0.5rem 0.25rem;
+  border-color: transparent;
+  background: #171717;
+  color: #ffffff;
+  text-align: center;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+.keyboard-customize.custom-studio .custom-studio__tile:hover:not(:disabled) {
+  background: #222222;
+}
+.keyboard-customize.custom-studio .custom-studio__tile[aria-pressed=true] {
+  border-color: #AEFF00;
+  color: #ffffff;
+}
+.keyboard-customize.custom-studio .custom-studio__tile-img {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.75rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 4/3;
+  overflow: hidden;
+  border-radius: 0.25rem;
+  background: #222222;
+  color: #A5A5A5;
+}
+.keyboard-customize.custom-studio .custom-studio__tile-img img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+}
+.keyboard-customize.custom-studio .custom-studio__info {
+  margin-top: 1rem;
+}
+.keyboard-customize.custom-studio .custom-studio__info strong {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.875rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1.375rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  display: block;
+  color: #A5A5A5;
+}
+.keyboard-customize.custom-studio .custom-studio__info .keyboard-customize__values {
+  margin: 0.5rem 0 1rem;
+}
+.keyboard-customize.custom-studio .custom-studio__info a {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.875rem * var(--tablet-type-scale, 1));
+  font-weight: 400;
+  line-height: calc(1.375rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  color: #AEFF00;
+}
+.keyboard-customize.custom-studio .custom-studio__info a img {
+  width: 1rem;
+  height: 1rem;
+}
+.keyboard-customize.custom-studio .keyboard-customize__actions {
+  align-items: center;
+}
+.keyboard-customize.custom-studio .custom-studio__price {
+  font-family: "Pretendard", sans-serif;
+  font-size: calc(0.875rem * var(--tablet-type-scale, 1));
+  font-weight: 600;
+  line-height: calc(1.25rem * var(--tablet-type-scale, 1));
+  letter-spacing: 0;
+  margin: 0 0.375rem 0 0.75rem;
+}
+.keyboard-customize.custom-studio .custom-studio__cart {
+  background: #AEFF00;
+  color: #000000;
+}
+.keyboard-customize.custom-studio .custom-studio__cart:hover:not(:disabled) {
+  background: #AEFF00;
+  filter: brightness(0.9);
+}
+
+@keyframes custom-studio-in {
+  from {
+    opacity: 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .keyboard-customize.custom-studio .custom-studio__image {
+    animation: none;
+  }
+  .keyboard-customize.custom-studio .custom-studio__stage {
+    transition: none;
+  }
+}
+@media (max-width: 699px) {
+  body:has(main > .product-customize-unavailable) {
+    min-width: 0;
+  }
+  .product-customize-unavailable {
+    display: grid;
+    justify-items: center;
+    align-content: center;
+    min-height: calc(100svh - 12rem);
+    padding: 3rem 1rem 5rem;
+    color: #ffffff;
+    text-align: center;
+  }
+  .product-customize-unavailable p {
+    font-family: "Pretendard", sans-serif;
+    font-size: calc(1rem * var(--tablet-type-scale, 1));
+    font-weight: 600;
+    line-height: calc(1.5rem * var(--tablet-type-scale, 1));
+    letter-spacing: 0;
+  }
+  .product-customize-unavailable p + p {
+    margin-top: 0.75rem;
+  }
+  .product-customize-unavailable strong {
+    font-weight: inherit;
+    color: #AEFF00;
+  }
+  .product-customize-unavailable__art {
+    width: 8.125rem;
+    height: 8.125rem;
+    margin-bottom: 1.5rem;
+    object-fit: contain;
+  }
+  .product-customize-unavailable__home.btn {
+    font-family: "Pretendard", sans-serif;
+    font-size: calc(1rem * var(--tablet-type-scale, 1));
+    font-weight: 600;
+    line-height: calc(1.5rem * var(--tablet-type-scale, 1));
+    letter-spacing: 0;
+    min-width: 10rem;
+    height: 3rem;
+    margin-top: 2.5rem;
+    padding: 0 1.5rem;
+    border-radius: 62.438rem;
+  }
+}
+@media (max-width: 699px) {
+  body:has(main > .custom-studio) {
+    min-width: 0;
+    overflow-x: clip;
+  }
+  .keyboard-customize.custom-studio .custom-studio__stage.is-panel-open {
+    padding-right: calc(min(24.5rem, 45%) + 2.5rem);
+  }
+}
+@media (max-width: 699px) {
+  .keyboard-customize.custom-studio .custom-studio__stage,
+  .keyboard-customize.custom-studio .custom-studio__stage.is-panel-open {
+    min-height: 20rem;
+    padding: 3.5rem 1rem 1rem;
+  }
+  .keyboard-customize.custom-studio .custom-studio__stage.is-panel-open {
+    min-height: 34rem;
+  }
+  .keyboard-customize.custom-studio .custom-studio__image {
+    max-height: 14rem;
+  }
+  .keyboard-customize.custom-studio .keyboard-customize__actions {
+    width: 100%;
+  }
+  .keyboard-customize.custom-studio .custom-studio__price {
+    margin-left: auto;
+  }
+}
+@media (max-width: 699px) {
+  .keyboard-customize__workspace {
+    min-height: 0;
+  }
+  .keyboard-customize__stage {
+    height: clamp(17.813rem, 65vw, 27.5rem);
+    min-height: 0;
+  }
+  .keyboard-customize__poster img {
+    max-height: 11.875rem;
+  }
+}

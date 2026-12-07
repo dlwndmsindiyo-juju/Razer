@@ -1,0 +1,34 @@
+.operations {
+  display: grid;
+  gap: 2rem;
+}
+.operations__inventory, .operations__request, .operations__requests {
+  display: grid;
+  gap: 0.75rem;
+}
+.operations__inventory, .operations__request {
+  justify-items: start;
+  padding: 1.25rem;
+  overflow-wrap: anywhere;
+}
+.operations__requests {
+  margin-block: 1rem;
+}
+.operations__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+.operations label {
+  width: min(100%, 34rem);
+  display: grid;
+  gap: 0.375rem;
+}
+.operations input, .operations textarea {
+  width: 100%;
+  padding: 0.625rem;
+  color: #ffffff;
+  background-color: #282828;
+  border: 0.0625rem solid #444444;
+  border-radius: 0.25rem;
+}

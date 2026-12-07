@@ -5,7 +5,7 @@ import { requestTransitions, type CommerceRequest, type RequestStatus } from "..
 import { productData } from "../data/productData";
 import { useCommerceStore } from "../store/useCommerceStore";
 import { PageHeading } from "./info/PageLayout";
-import "./Operations.scss";
+import "../style/Operations.scss";
 
 const inventoryOptions = [...new Map(productData.flatMap(({ sku, title }) => sku ? [[sku, title] as const] : [])).entries(),
     ["orochi-v2-top-shell", "Razer Orochi V2 Top Shell"]];

@@ -577,15 +577,6 @@ a.design-support:hover {
 }
 
 .design-faq-page {
-    @media (700px <=width <=1399px) {
-        --tablet-type-scale: calc(1400px / 100vw);
-        @include v.responsive-type-size(1rem);
-
-        .design-toggle-icon .plus-toggle {
-            width: calc(1.5rem * var(--tablet-type-scale));
-            height: calc(1.5rem * var(--tablet-type-scale));
-        }
-    }
 
     .design-faq {
         padding: 0 0 3.75rem;
@@ -598,20 +589,6 @@ a.design-support:hover {
 
         &::-webkit-scrollbar {
             display: none;
-        }
-
-        @media (max-width: 1399px) {
-            flex-wrap: nowrap;
-            justify-content: safe center;
-            gap: 0.5rem;
-            padding: 0.375rem;
-            overflow-x: auto;
-            overscroll-behavior-x: contain;
-
-            >button {
-                flex: 0 0 auto;
-                white-space: nowrap;
-            }
         }
     }
 
@@ -731,34 +708,6 @@ a.design-support:hover {
 
     button[type="submit"] {
         padding-inline: 1.5rem;
-    }
-
-    @media (700px <=width <=1399px) {
-        @include v.body-16-r;
-
-        input:not([type="checkbox"]),
-        textarea {
-            padding: 0.875rem 1rem;
-        }
-
-        input:not([type="checkbox"]),
-        button[type="submit"] {
-            min-height: 3.5rem;
-        }
-
-        textarea {
-            min-height: 8rem;
-        }
-
-        .shopping-assistant__form .shopping-assistant__consent {
-            @include v.body-14-r;
-            white-space: nowrap;
-        }
-
-        button[type="submit"] {
-            @include v.label-16-sb;
-            padding-inline: 2rem;
-        }
     }
 }
 
@@ -2476,10 +2425,6 @@ input.mypage__wishlist-select {
 .design-container.customization-design-grid {
     width: min(75vw, 90rem);
 
-    @media (max-width: 43.6875rem) {
-        width: calc(100% - 2rem);
-    }
-
     .design-heading {
         padding-inline: 0;
         text-align: left;
@@ -2526,31 +2471,6 @@ input.mypage__wishlist-select {
         justify-content: center;
         gap: clamp(0.5rem, 1.5vw, 1.25rem);
         margin-bottom: 2rem;
-
-        @media (max-width: 1399px) {
-            display: flex;
-            justify-content: safe center;
-            overflow-x: auto;
-            scrollbar-width: none;
-            scroll-snap-type: x proximity;
-            scroll-padding-inline: 0.25rem;
-            padding: 0.25rem 0.25rem 0.5rem;
-
-            &::-webkit-scrollbar {
-                display: none;
-            }
-
-            >li {
-                flex: 0 0 7rem;
-                scroll-snap-align: start;
-            }
-        }
-
-        @media (max-width: 699px) {
-            >li {
-                flex-basis: 5rem;
-            }
-        }
 
         a {
             @include v.body-16-sb;
@@ -2650,10 +2570,6 @@ input.mypage__wishlist-select {
         @include v.body-16-r;
         margin-top: 0.75rem;
         text-align: center;
-
-        @media (max-width: 699px) {
-            @include v.body-14-r;
-        }
     }
 
     &__coupons {
@@ -3050,7 +2966,7 @@ input.mypage__wishlist-select {
 
 .collection-page {
     padding-bottom: 6rem;
-    background: v.$neutral-color-black;
+    background: v.$body-bg;
     text-align: center;
 
     h1,
@@ -3220,6 +3136,8 @@ input.mypage__wishlist-select {
     flex: 1;
     flex-direction: column;
     align-items: center;
+    // flex 항목은 기본 최소 너비가 내용(긴 제목 · 큰 원본 이미지) 크기라 칸 밖으로 넘쳐 옆 상품과 겹침 → 칸 너비에 맞춤
+    min-width: 0;
 
     &__image {
         display: block;
@@ -3792,6 +3710,52 @@ input.mypage__wishlist-select {
         color: v.$main-primary-color;
     }
 
+}
+
+// DEAGLE GOD처럼 플레이하세요: 같은 너비 · 높이의 카드를 한 줄로
+.niko .collection-lineup {
+    width: min(100% - 3rem, 80rem);
+
+    .collection-lineup__grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: 1.25rem;
+    }
+
+    .collection-product {
+        padding: 1.5rem 1.25rem 1.5rem;
+        border: 0.0625rem solid v.$neutral-color-700;
+        border-radius: v.$radius-sm;
+        background: v.$neutral-color-panel;
+        transition: transform .3s cubic-bezier(0.22, 1, 0.36, 1), border-color .2s;
+
+        &:hover,
+        &:focus-within {
+            border-color: v.$neutral-color-500;
+        }
+    }
+
+    // 이미지 칸은 모두 같은 정사각형 · 제품은 칸 안에 맞춰 넣음
+    .collection-product__image {
+        overflow: hidden;
+
+        img,
+        .safe-image__fallback {
+            aspect-ratio: 1;
+            object-fit: contain;
+        }
+    }
+
+    // 제목 · 설명은 두 줄 높이로 고정 → 카드 높이가 같아짐
+    .collection-product h3,
+    .collection-product p {
+        display: -webkit-box;
+        width: 100%;
+        overflow: hidden;
+        white-space: normal;
+        -webkit-box-orient: vertical;
+        -webkit-line-clamp: 2;
+        min-height: 2lh;
+    }
 }
 
 @media (prefers-reduced-motion: reduce) {

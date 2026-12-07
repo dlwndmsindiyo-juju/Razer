@@ -42,10 +42,6 @@ main {
             color: $neutral-color-100;
         }
     }
-
-    @media (700px <=width <=1399px) {
-        scroll-margin-block-start: clamp(8rem, 14vw, 14rem);
-    }
 }
 
 .member-coupon {
@@ -242,8 +238,8 @@ main {
     // 유틸 아이콘 (public/icons/search.svg · cart.svg · user.svg)
     &__icon {
         display: block;
-        width: 1.5rem;
-        height: 1.5rem;
+        width: 2rem;
+        height: 2rem;
 
         img {
             width: 100%;
@@ -1557,7 +1553,7 @@ main {
     }
 
     &__name {
-        @include display-32-b;
+        @include heading-24-sb;
         position: relative;
         color: $neutral-color-white;
     }
@@ -1658,64 +1654,6 @@ main {
 
             &:hover {
                 background: $neutral-color-50;
-            }
-        }
-    }
-
-    @media (max-width: mobile.$tablet) {
-        align-items: center;
-        justify-items: start;
-
-        &::after {
-            background: linear-gradient(90deg, rgb(0 0 0 / 58%), transparent 55%);
-        }
-
-        &__content {
-            justify-items: start;
-            gap: 0.5rem;
-            width: min(100%, 21rem);
-            padding: 0 clamp(1rem, 3vw, 2.5rem);
-            text-align: left;
-
-            h2 {
-                @include heading-24-sb;
-            }
-
-            p {
-                @include body-14-r;
-            }
-
-            .btn {
-                @include label-14-sb;
-                min-height: 2.75rem;
-                padding: 0.5rem 1rem;
-            }
-        }
-    }
-
-    @media (mobile.$phone < width <=mobile.$tablet) {
-        &__content {
-            width: max-content;
-            max-width: 100%;
-
-            h2,
-            p {
-                white-space: nowrap;
-            }
-        }
-    }
-
-    @media (max-width: 43.6875rem) {
-        &__content {
-            max-width: 19rem;
-            gap: 0.5rem;
-
-            h2 {
-                @include heading-20-sb;
-            }
-
-            p {
-                @include caption-12-r;
             }
         }
     }
@@ -1832,7 +1770,7 @@ main {
     }
 
     &__collection {
-        @include display-44-b;
+        @include display-32-b;
         white-space: pre-line; // 데이터의 줄바꿈(\n) 그대로
         word-break: keep-all;
     }
@@ -1995,7 +1933,7 @@ main {
 }
 
 // PC 푸터 링크 hover
-@media (width >=1400px) and (hover: hover) {
+@media (width >=87.5rem) and (hover: hover) {
 
     .footer__submenu a:hover,
     .footer__links :is(a, button):hover {
@@ -2651,12 +2589,6 @@ main {
     .auth__form .auth-field__error {
         position: static;
         margin-top: 0.375rem;
-    }
-
-    @media (max-width: 699px) {
-        .auth__title {
-            @include heading-24-sb;
-        }
     }
 }
 
@@ -3315,16 +3247,8 @@ main {
 
     &__wishlist-grid {
         display: grid;
-        grid-template-columns: repeat(2, minmax(0, 8.75rem));
+        grid-template-columns: repeat(6, minmax(0, 14rem));
         gap: $grid-gutter;
-
-        @media (width >=700px) {
-            grid-template-columns: repeat(5, minmax(0, 14rem));
-        }
-
-        @media (width >=1400px) {
-            grid-template-columns: repeat(6, minmax(0, 14rem));
-        }
     }
 
     &__wishlist-actions {
@@ -5843,16 +5767,6 @@ $top-green: $main-primary-color;
     display: grid;
     justify-items: end;
     gap: var(--floating-actions-gap);
-
-    @media (700px <=width <=1399px) {
-        --floating-actions-top-size: 5.25rem;
-        --shopping-assistant-icon-size: 4.25rem;
-    }
-
-    @media (max-width: 699px) {
-        --floating-actions-top-size: 3.375rem;
-        --shopping-assistant-icon-size: 2.75rem;
-    }
 }
 
 .top-button {
@@ -6680,14 +6594,6 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
         margin: 0 auto;
     }
 
-    @media (700px <=width <=1399px) {
-        --toast-min-height: 3.25rem;
-    }
-
-    @media (max-width: 699px) {
-        --toast-min-height: 2.75rem;
-    }
-
     &__icon {
         flex: none;
         width: 1rem;
@@ -7033,6 +6939,7 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
 // =========================================================
 // 태블릿 · 모바일은 전부 style/mobile.scss (이 파일은 PC 1400 ~ 1920 전용)
 // =========================================================
+@include mobile.moved-breakpoints; // 원래 App.scss · DesignPages.scss 본문에 있던 규칙이라 가장 먼저
 @include mobile.design-pages-responsive;
 @include mobile.app-tablet-phone($reveal-duration, $reveal-ease);
 @include mobile.home-phone;
