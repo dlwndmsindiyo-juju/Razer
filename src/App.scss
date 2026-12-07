@@ -129,12 +129,12 @@ main {
 }
 
 @mixin customize-btn {
-    @include heading-20-sb;
+    @include body-16-sb;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 20rem;
-    height: 3.25rem;
+    width: 18rem;
+    height: 3rem;
     border-radius: $radius-sm;
     @include customize-fill;
     // 그라데이션 흐름 + 은은하게 빛나는 효과

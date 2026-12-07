@@ -1195,15 +1195,15 @@ main {
 }
 .home-hero__btn {
   font-family: "Pretendard", sans-serif;
-  font-size: calc(1.25rem * var(--tablet-type-scale, 1));
+  font-size: calc(1rem * var(--tablet-type-scale, 1));
   font-weight: 600;
-  line-height: calc(1.75rem * var(--tablet-type-scale, 1));
+  line-height: calc(1.5rem * var(--tablet-type-scale, 1));
   letter-spacing: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20rem;
-  height: 3.25rem;
+  width: 18rem;
+  height: 3rem;
   border-radius: 0.25rem;
   background: linear-gradient(90deg, #AEFF00 0%, #00FFDD 50%, #AEFF00 100%);
   background-size: 200% 100%;
@@ -4255,15 +4255,15 @@ main {
 }
 .pd-gallery__customize {
   font-family: "Pretendard", sans-serif;
-  font-size: calc(1.25rem * var(--tablet-type-scale, 1));
+  font-size: calc(1rem * var(--tablet-type-scale, 1));
   font-weight: 600;
-  line-height: calc(1.75rem * var(--tablet-type-scale, 1));
+  line-height: calc(1.5rem * var(--tablet-type-scale, 1));
   letter-spacing: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 20rem;
-  height: 3.25rem;
+  width: 18rem;
+  height: 3rem;
   border-radius: 0.25rem;
   background: linear-gradient(90deg, #AEFF00 0%, #00FFDD 50%, #AEFF00 100%);
   background-size: 200% 100%;
