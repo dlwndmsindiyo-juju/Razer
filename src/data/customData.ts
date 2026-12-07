@@ -9,6 +9,10 @@ import customCollections from "./customCollections.json";
 
 export { customCollections };
 
+export const customizationDesignFilters = [
+    "전체", "RAZER", "커뮤니티", "라이프스타일", "아티스트", "콘텐츠 크리에이터", "시즌별", "직접 만들기",
+] as const;
+
 export const mouseFinishes = [
     ["라임 민트", "#fff5a2", "#76e9d8"], ["하늘 분홍", "#b8e7ff", "#ffcce0"], ["분홍 보라", "#ffc1dd", "#aaa1c2"],
     ["코랄", "#ff736b"], ["더스티 로즈", "#e46f70"], ["레드 오렌지", "#ff591c"],

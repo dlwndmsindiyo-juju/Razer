@@ -1,10 +1,9 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { customCollections, customConfigs, getPromotionCustomPath } from "../../data/customData";
+import { customCollections, customConfigs, customizationDesignFilters, getPromotionCustomPath } from "../../data/customData";
 import { getProductById } from "../../data/productData";
 import type { Product } from "../../types/product";
 
-const filters = ["전체", "RAZER", "커뮤니티", "라이프스타일", "아티스트", "게임", "콘텐츠 크리에이터", "시즌별", "직접 만들기"];
 const collectionOrder = ["Pochacco", "Pompompurin", "My Melody and Kuromi", "Sabaton", "Squid Game", "Kuromi",
     "Borderlands 4", "Create your own", "Valentines 2024", "Ironmouse", "2XKO", "PaladinAmber", "My Melody",
     "Hello Kitty", "Xmas", "Razer", "Gudetama", "Cinnamoroll", "Community"];
@@ -14,7 +13,7 @@ const padId = customConfigs.find((config) => config.kind === "mousepad")?.produc
 const pad = padId ? getProductById(padId) : undefined;
 
 export function MouseCustomization({ product, productType }: { product: Product; productType: keyof typeof productOptions }) {
-    const [filter, setFilter] = useState("전체");
+    const [filter, setFilter] = useState<typeof customizationDesignFilters[number]>("전체");
     const [selectedName, setSelectedName] = useState(collections[0]?.name);
     const visible = collections.filter(({ category, options }) => (filter === "전체" || category === filter) && options[productOptions[productType]]);
     const selected = visible.find((collection) => collection.name === selectedName) ?? visible[0];
@@ -25,10 +24,10 @@ export function MouseCustomization({ product, productType }: { product: Product;
     if (productType === "shell") studioQuery.set("mode", "shell");
 
     return (
-        <div className="design-container mouse-customization">
+        <div className="design-container mouse-customization customization-design-grid">
             <h1 className="design-heading">나만의 디자인을 찾아보세요</h1>
             <div className="mouse-customization__filters" role="group" aria-label="디자인 카테고리">
-                {filters.map((item) => (
+                {customizationDesignFilters.map((item) => (
                     <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>
                 ))}
             </div>

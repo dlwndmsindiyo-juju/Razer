@@ -1,4 +1,5 @@
 import type { Product } from "../types/product";
+import { keyboardActions } from "./detailData";
 import keyboardArchiveModels from "./keyboardArchiveModels.json";
 
 const base = import.meta.env.BASE_URL;
@@ -43,4 +44,10 @@ export function isKeyboardProduct(product: Product) {
     return product.category === "keyboards"
         && product.series !== "travel-case-folio-for-portable-keyboards"
         && product.series !== "tartarus-v2-pro";
+}
+
+export function getKeyboardCustomizePath(product: Product) {
+    return isKeyboardProduct(product) && getProductPreview(product)
+        ? keyboardActions.customizeTo(product.id)
+        : undefined;
 }

@@ -2285,21 +2285,6 @@ input.mypage__wishlist-select {
         }
     }
 
-    &__body,
-    &__product {
-        display: grid;
-        justify-items: center;
-        gap: 1.25rem;
-        text-align: center;
-    }
-
-    &__body { padding-top: clamp(1.5rem, 4vw, 3rem); }
-
-    &__product img {
-        width: min(65vw, 18rem);
-        aspect-ratio: 1;
-        object-fit: contain;
-    }
 }
 
 .mouse-customization-hero {
@@ -2388,6 +2373,10 @@ input.mypage__wishlist-select {
         font-size: 0.625rem;
         line-height: 1;
     }
+
+    &.is-keyboard &__slides img {
+        aspect-ratio: 1439 / 483;
+    }
 }
 
 .mouse-customization {
@@ -2458,6 +2447,51 @@ input.mypage__wishlist-select {
             font-weight: v.$font-weight-bold;
         }
     }
+}
+
+.design-container.customization-design-grid {
+    width: min(75vw, 90rem);
+
+    @media (max-width: 43.6875rem) {
+        width: calc(100% - 2rem);
+    }
+
+    .design-heading {
+        padding-inline: 0;
+        text-align: left;
+    }
+
+    .mouse-customization__filters {
+        justify-content: flex-start;
+        gap: 0.5rem clamp(1rem, 3.6vw, 4rem);
+    }
+
+    .mouse-customization__collections {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: clamp(0.5rem, 1.2vw, 1.375rem);
+
+        @media (min-width: 50rem) {
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+        }
+
+        img {
+            height: auto;
+            aspect-ratio: 342 / 100;
+            object-fit: contain;
+            background: v.$body-bg;
+        }
+    }
+
+    .mouse-customization__featured img {
+        height: auto;
+        aspect-ratio: 1439 / 694;
+    }
+
+}
+
+.keyboard-customization__empty {
+    padding-block: 2rem;
+    color: v.$neutral-color-100;
 }
 
 .product-explore {
