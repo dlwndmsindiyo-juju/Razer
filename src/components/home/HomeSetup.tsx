@@ -19,7 +19,7 @@ export const HomeSetup = () => {
     const { title, moreLink, collectionTitle, subtitle, image, hotspots, collectionButton, copyright } = setupShowcase;
     // 모바일(699 이하)은 처음부터 첫 상품 정보를 보여줌 (시안) · PC 는 + 를 눌렀을 때만
     const [activeIndex, setActiveIndex] = useState<number | null>(() =>
-        typeof window !== "undefined" && window.matchMedia("(max-width: 699px)").matches ? 0 : null,
+        typeof window !== "undefined" && window.matchMedia("(max-width: 87.4375rem)").matches ? 0 : null,
     );
 
     const activeSpot = activeIndex !== null ? hotspots[activeIndex] : null;
