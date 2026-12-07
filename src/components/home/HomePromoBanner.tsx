@@ -8,7 +8,7 @@ export function HomePromoBanner() {
             <div className="home-promo__content">
                 <h2>Evangelion (EVA-01) Edition</h2>
                 <p>오직 레이저에서만 만나볼 수 있는 콜라보레이션</p>
-                <Link className="btn btn--primary" to="/products/keyboards/1002">제품 상세 보기</Link>
+                <Link className="btn btn--primary" to="/products/keyboards/1002">자세히 보기</Link>
             </div>
         </section>
     );

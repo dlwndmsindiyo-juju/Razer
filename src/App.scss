@@ -129,12 +129,12 @@ main {
 }
 
 @mixin customize-btn {
-    @include label-14-sb;
+    @include body-16-sb;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 14.75rem;
-    height: 2.75rem;
+    width: 18rem;
+    height: 3rem;
     border-radius: $radius-sm;
     @include customize-fill;
     // 그라데이션 흐름 + 은은하게 빛나는 효과
@@ -1444,13 +1444,14 @@ main {
         @include label-12-m;
         display: inline-flex;
         align-items: center;
-        height: 2rem;
+        height: 3.125rem;
         white-space: nowrap;
         margin-top: 0.75rem;
-        padding: 0 0.75rem;
+        padding: 0.75rem 1.5rem;
         border-radius: $radius-sm;
-        background-color: $neutral-color-white;
-        color: $neutral-color-black;
+        background-color: $neutral-color-700;
+        color: $neutral-color-white;
+
     }
 
     // 상품 이미지
@@ -1880,8 +1881,8 @@ main {
         margin-top: 1.5rem;
         padding: 0 1.5rem;
         border-radius: $radius-sm;
-        background-color: $neutral-color-white;
-        color: $neutral-color-black;
+        background-color: $neutral-color-700;
+        color: $neutral-color-white;
     }
 }
 
