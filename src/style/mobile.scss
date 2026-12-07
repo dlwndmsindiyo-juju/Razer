@@ -1831,20 +1831,6 @@ $phone: 699px;
         border: 0.0625rem solid v.$neutral-color-500;
         background-color: v.$neutral-color-700;
         color: v.$neutral-color-white;
-
-        // → (::after 는 카드 전체 링크가 쓰므로 ::before 를 글자 뒤로)
-        &::before {
-          content: "";
-          order: 1;
-          width: 1.25rem;
-          height: 1.25rem;
-          background-color: currentColor;
-          mask: url("/icons/arrow-right.svg") center / contain no-repeat;
-        }
-      }
-
-      .home-pick__btn-prefix {
-        display: none;
       }
     }
 
@@ -2081,19 +2067,6 @@ $phone: 699px;
       gap: 0.5rem;
       height: 2.75rem;
       margin-top: 0.75rem;
-
-      &::before {
-        content: "";
-        order: 1;
-        width: 1.25rem;
-        height: 1.25rem;
-        background-color: currentColor;
-        mask: url("/icons/arrow-right.svg") center / contain no-repeat;
-      }
-    }
-
-    .home-setup__btn-prefix {
-      display: none;
     }
   }
 

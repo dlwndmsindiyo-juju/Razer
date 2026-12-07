@@ -60,7 +60,7 @@ const PickCard = ({ pick, isLarge = false }: { pick: ProPick; isLarge?: boolean 
                 <span className="home-pick__variant">{pick.variant}</span>
                 <span className="home-pick__price">{price}</span>
                 <Link to={to} className="home-pick__btn">
-                    <span className="home-pick__btn-prefix"></span>자세히 보기
+                    자세히 보기
                 </Link>
             </div>
 

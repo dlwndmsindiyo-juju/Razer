@@ -36,8 +36,8 @@ export const getCategoryPath = (slug: string) => `/products/${slug}`;
 
 // 헤더 아래 프로모션 바 문구
 // 모바일(360) 프로모션 바: 짧은 한 줄 (흐르지 않음)
-export const promoBarShortText = "139,900원 이상 주문 시 국내 무료 표준 배송";
-export const promoBarText = "139,900원 이상 주문 시 국내 무료 표준 배송";
+export const promoBarShortText = "139,900원 이상 주문 시 무료배송 혜택 놓치지 마세요";
+export const promoBarText = "139,900원 이상 주문 시 무료배송 혜택 놓치지 마세요";
 
 // =========================================================
 // GNB 서브 메뉴 (PC 메가 메뉴 · 모바일 메뉴 공용) · 아이콘: public/icons/ui (흰색)
