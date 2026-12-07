@@ -1855,6 +1855,8 @@ input.mypage__wishlist-select {
             flex-direction: column;
             align-items: flex-start;
             min-width: 0;
+
+            > a { @include v.body-14-r; }
         }
     }
 
@@ -4485,7 +4487,7 @@ input.mypage__wishlist-select {
 @media (min-width: 87.5rem) {
     .design-cart {
         > label { @include v.body-16-m; }
-        .design-checkout__product > div > a { @include v.heading-20-sb; }
+        .design-checkout__product > div > a { @include v.body-16-r; }
         .design-cart__price { @include v.heading-20-sb; }
         .design-cart__quantity { @include v.body-16-m; }
     }
@@ -4502,7 +4504,6 @@ input.mypage__wishlist-select {
     .pay-page {
         .pay-page__title { @include v.display-44-b; }
         .pay-panel__title { @include v.heading-32-sb; }
-        .pay-item__title,
         .pay-item__price,
         .pay-panel__subtitle { @include v.heading-24-sb; }
         .pay-total__sum :is(span, strong) { @include v.heading-24-b; }
@@ -4642,7 +4643,7 @@ input.mypage__wishlist-select {
     }
 
     h3 {
-        @include v.heading-20-sb;
+        @include v.body-16-r;
         margin-top: .25rem;
     }
 
