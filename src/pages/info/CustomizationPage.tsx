@@ -24,14 +24,14 @@ export function CustomizationPage() {
         <section className="design-page customization-page">
             <MouseCustomizationHero key={keyboard ? "keyboard" : "mouse"} keyboard={keyboard} />
             <Breadcrumb inline />
-            <nav className="customization-page__tabs" aria-label="커스터마이징 카테고리">
+            <div className="customization-page__tabs" role="navigation" aria-label="커스터마이징 카테고리">
                 {tabs.map(({ key, label }) => (
                     <Link key={key} to={`?category=${key}`} aria-current={activeTab.key === key ? "page" : undefined}>
                         <img src={`/images/customize/tab-${key}.svg`} alt="" />
                         <span>{label}</span>
                     </Link>
                 ))}
-            </nav>
+            </div>
             {activeTab.key === "keyboard" ? <KeyboardCustomization />
                 : product && <MouseCustomization product={product} productType={activeTab.key} />}
         </section>
