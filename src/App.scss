@@ -1698,7 +1698,8 @@ main {
             width: max-content;
             max-width: 100%;
 
-            h2, p {
+            h2,
+            p {
                 white-space: nowrap;
             }
         }
@@ -5833,7 +5834,7 @@ $top-green: $main-primary-color;
     --floating-actions-right: max(1rem, calc((100vw - 90rem) * 0.29 - 2.1875rem));
     --floating-actions-bottom: max(2.5rem, env(safe-area-inset-bottom));
     --floating-actions-top-size: 4.375rem;
-    --shopping-assistant-icon-size: 2.875rem;
+    --shopping-assistant-icon-size: 3.875rem;
     --floating-actions-gap: 0.625rem;
     position: fixed;
     right: var(--floating-actions-right);
