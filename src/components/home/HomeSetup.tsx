@@ -83,7 +83,7 @@ export const HomeSetup = () => {
                                     <span className="home-setup__product-price">{formatPrice(product)}</span>
                                     <span className="home-setup__product-stock">{stockLabel(product.stockStatus)}</span>
                                     <Link to={productPath} className="home-setup__product-btn">
-                                        <span className="home-setup__btn-prefix">제품 </span>자세히 보기
+                                        <span className="home-setup__btn-prefix"></span>자세히 보기
                                     </Link>
                                 </div>
                             </div>
