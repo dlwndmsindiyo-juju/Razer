@@ -1,15 +1,20 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 
-const slides = [
+const mouseSlides = [
     { label: "2XKO 컬렉션", slug: "2xko" },
     { label: "Sabaton 컬렉션", slug: "sabaton" },
     { label: "Borderlands 4 컬렉션", slug: "borderlands-4" },
     { label: "Ironmouse 컬렉션", slug: "ironmouse" },
 ];
 
-const slideCount = slides.length;
-const loopSlides = [...slides, ...slides, ...slides];
-const slideIndexAt = (position: number) => position % slideCount;
+const keyboardSlides = [
+    { label: "붕괴: 스타레일 컬렉션", slug: "honkai-star-rail" },
+    { label: "명조: 워더링 웨이브 컬렉션", slug: "wuthering-waves" },
+    { label: "BLACKPINK 컬렉션", slug: "blackpink" },
+];
+
+const mouseLoop = [...mouseSlides, ...mouseSlides, ...mouseSlides];
+const keyboardLoop = [...keyboardSlides, ...keyboardSlides, ...keyboardSlides];
 
 function scrollToSlide(track: HTMLDivElement | null, position: number, animate = true) {
     const slide = track?.children[position] as HTMLElement | undefined;
@@ -21,7 +26,11 @@ function scrollToSlide(track: HTMLDivElement | null, position: number, animate =
     });
 }
 
-export function MouseCustomizationHero() {
+export function MouseCustomizationHero({ keyboard = false }: { keyboard?: boolean }) {
+    const slides = keyboard ? keyboardSlides : mouseSlides;
+    const loopSlides = keyboard ? keyboardLoop : mouseLoop;
+    const slideCount = slides.length;
+    const imageBase = keyboard ? "/images/customize/keyboard" : "/images/customs/collections";
     const track = useRef<HTMLDivElement>(null);
     const currentPosition = useRef(slideCount);
     const [index, setIndex] = useState(0);
@@ -29,7 +38,7 @@ export function MouseCustomizationHero() {
 
     useLayoutEffect(() => {
         scrollToSlide(track.current, slideCount, false);
-    }, []);
+    }, [slideCount]);
 
     useEffect(() => {
         if (!playing) return;
@@ -47,13 +56,13 @@ export function MouseCustomizationHero() {
         const next = Math.max(0, Math.min(loopSlides.length - 1, Math.round(element.scrollLeft / step)));
         if (currentPosition.current === next) return;
         currentPosition.current = next;
-        setIndex(slideIndexAt(next));
+        setIndex(next % slideCount);
     };
 
     const resetLoopPosition = () => {
         const position = currentPosition.current;
         if (position >= slideCount && position < slideCount * 2) return;
-        currentPosition.current = slideCount + slideIndexAt(position);
+        currentPosition.current = slideCount + position % slideCount;
         scrollToSlide(track.current, currentPosition.current, false);
     };
 
@@ -69,15 +78,16 @@ export function MouseCustomizationHero() {
     };
 
     return (
-        <section className="mouse-customization-hero" aria-label="커스터마이징 배너">
+        <section className={`mouse-customization-hero${keyboard ? " is-keyboard" : ""}`} aria-label="커스터마이징 배너">
             <div ref={track} className="mouse-customization-hero__slides" onScroll={syncSlide} onScrollEnd={resetLoopPosition}
                 onPointerDown={() => setPlaying(false)} onWheel={() => setPlaying(false)}>
                 {loopSlides.map(({ label, slug }, position) => (
                     <button key={position} type="button" aria-label={label}
                         aria-hidden={position < slideCount || position >= slideCount * 2 ? true : undefined}
                         tabIndex={position < slideCount || position >= slideCount * 2 ? -1 : undefined}
-                        aria-current={slideIndexAt(position) === index ? "true" : undefined} onClick={() => selectSlide(position)}>
-                        <img src={`/images/customs/collections/hero-${slug}.webp`} alt="" width={1920} height={700} draggable={false} />
+                        aria-current={position % slideCount === index ? "true" : undefined} onClick={() => selectSlide(position)}>
+                        <img src={`${imageBase}/hero-${slug}.webp`} alt=""
+                            width={keyboard ? 1439 : 1920} height={keyboard ? 483 : 700} draggable={false} />
                     </button>
                 ))}
             </div>

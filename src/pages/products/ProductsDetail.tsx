@@ -6,7 +6,7 @@ import { InlineToast } from "../../components/common/InlineToast";
 import { Modal } from "../../components/common/Modal";
 import { getBadgeLabel, getProductById, getSeriesTitle, isInCollection, productData } from "../../data/productData";
 import { keyboardActions } from "../../data/detailData";
-import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview";
+import { getKeyboardCustomizePath } from "../../data/keyboardPreview";
 import { getKeyboardSoundSrc } from "../../data/keyboardSound";
 import { getCustomConfig, getCustomPath } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
@@ -105,12 +105,10 @@ const ProductDetails = ({ product }: { product: Product }) => {
             ? "/images/products/catalog/gigantus-v2-pro-3xl-detail-cutout.png" : image,
     );
     const recommended = useMemo(() => getRecommended(product), [product]);
-    const isKeyboard = isKeyboardProduct(product);
     const soundSrc = getKeyboardSoundSrc(product);
     // 커스터마이징: 키보드(3D) · 커스텀 가능한 마우스 · 마우스 패드 (data/customData)
     const custom = getCustomConfig(product);
-    const customizeTo = isKeyboard && getProductPreview(product)
-        ? keyboardActions.customizeTo(product.id) : custom ? getCustomPath(product) : undefined;
+    const customizeTo = getKeyboardCustomizePath(product) ?? (custom ? getCustomPath(product) : undefined);
 
     const soldOut = isSoldOut(product);
     const purchaseDisabled = soldOut || product.price == null;
