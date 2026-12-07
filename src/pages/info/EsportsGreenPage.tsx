@@ -37,7 +37,7 @@ export function EsportsGreenPage() {
                 {platforms.map((option) => <button key={option} type="button" role="tab" aria-selected={option === platform}
                     onClick={() => setPlatform(option)}>{option}</button>)}
             </div>
-            <ul className="collection-lineup__grid" role="tabpanel" aria-label={platform + " 제품"}>
+            <ul className={`collection-lineup__grid${platform === "PC" ? " collection-lineup__grid--pc" : ""}`} role="tabpanel" aria-label={platform + " 제품"}>
                 {greenLineup.tabs[platform].map((id) => <li key={id}><CollectionProduct productId={id} name={greenLineup.names[id]} /></li>)}
             </ul>
         </section>

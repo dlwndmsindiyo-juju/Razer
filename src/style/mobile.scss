@@ -1971,12 +1971,12 @@ $phone: 699px;
       white-space: nowrap;
     }
 
-    .home-features__desc {
-      display: none;
-    }
   }
 
   @media (max-width: $tablet) {
+    .home-features__desc {
+      display: none;
+    }
 
     // 셋업 이미지와 상품 정보를 위아래로 배치
     .home-setup {
@@ -2117,16 +2117,16 @@ $phone: 699px;
 
   @media ($phone < width <=$tablet) {
     .home-setup {
-      margin-top: 3.5rem;
-      --setup-thumbnail-width: clamp(5rem, 10vw, 8rem);
+      margin-top: 4.5rem;
+      --setup-thumbnail-width: clamp(7rem, 14vw, 12rem);
     }
 
     .home-setup__side {
       display: grid;
-      grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+      grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
       align-items: start;
       gap: clamp(1rem, 4vw, 3rem);
-      margin-top: 1rem;
+      margin-top: 2.25rem;
     }
 
     .home-setup__copyright,
@@ -2141,7 +2141,12 @@ $phone: 699px;
 
     .home-setup__product-img {
       width: var(--setup-thumbnail-width);
-      height: calc(var(--setup-thumbnail-width) * 1.25);
+      height: calc(var(--setup-thumbnail-width) * 1.125);
+    }
+
+    .home-setup__product .home-setup__product-btn {
+      height: 4rem;
+      margin-top: 1.25rem;
     }
 
   }
@@ -2181,6 +2186,53 @@ $phone: 699px;
 
       :is(.footer__group-title, .footer__submenu a, .footer__links a, .footer__links button) {
         line-height: 1.4;
+      }
+    }
+
+    .search-page .product-explore__categories a {
+      @include v.responsive-type-size(0.875rem);
+      word-break: keep-all;
+    }
+
+    .design-exclusive .design-hero + .design-container > .design-heading:first-child {
+      padding-bottom: 5rem;
+    }
+
+    .design-page.design-support-page .design-heading h1 {
+      @include v.heading-32-sb;
+    }
+
+    .design-about .design-about__years button,
+    .design-about .design-about__milestone .design-about__heading--light,
+    #leadership .design-about__heading.design-display {
+      @include v.responsive-type-size(2.75rem);
+      line-height: 1.2;
+    }
+
+    #leadership .design-leader--wide {
+      h3 {
+        @include v.body-16-m;
+      }
+
+      > div p {
+        @include v.responsive-type-size(1.125rem);
+        line-height: 1.35;
+      }
+
+      .design-leader__desc {
+        @include v.body-16-r;
+        line-height: 1.5;
+      }
+    }
+
+    .esports-green .collection-lineup__grid--pc {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+
+      > li {
+        flex: 0 0 calc((100% - 2.5rem) / 3);
+        min-width: 0;
       }
     }
 
