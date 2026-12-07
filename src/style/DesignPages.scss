@@ -399,7 +399,9 @@ body:has(main > :is(.design-page, .auth)) {
         scrollbar-width: none;
         scroll-snap-type: x mandatory;
 
-        &::-webkit-scrollbar { display: none; }
+        &::-webkit-scrollbar {
+            display: none;
+        }
 
         >* {
             scroll-snap-align: start;
@@ -575,7 +577,7 @@ a.design-support:hover {
 }
 
 .design-faq-page {
-    @media (700px <= width <= 1399px) {
+    @media (700px <=width <=1399px) {
         --tablet-type-scale: calc(1400px / 100vw);
         @include v.responsive-type-size(1rem);
 
@@ -594,7 +596,9 @@ a.design-support:hover {
         gap: 3.25rem;
         scrollbar-width: none;
 
-        &::-webkit-scrollbar { display: none; }
+        &::-webkit-scrollbar {
+            display: none;
+        }
 
         @media (max-width: 1399px) {
             flex-wrap: nowrap;
@@ -604,7 +608,7 @@ a.design-support:hover {
             overflow-x: auto;
             overscroll-behavior-x: contain;
 
-            > button {
+            >button {
                 flex: 0 0 auto;
                 white-space: nowrap;
             }
@@ -729,7 +733,7 @@ a.design-support:hover {
         padding-inline: 1.5rem;
     }
 
-    @media (700px <= width <= 1399px) {
+    @media (700px <=width <=1399px) {
         @include v.body-16-r;
 
         input:not([type="checkbox"]),
@@ -1552,7 +1556,9 @@ a.design-support:hover {
         overflow-x: auto;
         scrollbar-width: none;
 
-        &::-webkit-scrollbar { display: none; }
+        &::-webkit-scrollbar {
+            display: none;
+        }
     }
 
     .design-team-logos__track {
@@ -1734,8 +1740,13 @@ a.design-support:hover {
         .pay-total__sum {
             gap: 0.625rem;
 
-            span { word-break: keep-all; }
-            strong { white-space: nowrap; }
+            span {
+                word-break: keep-all;
+            }
+
+            strong {
+                white-space: nowrap;
+            }
         }
     }
 
@@ -1856,7 +1867,9 @@ input.mypage__wishlist-select {
             align-items: flex-start;
             min-width: 0;
 
-            > a { @include v.body-14-r; }
+            >a {
+                @include v.body-14-r;
+            }
         }
     }
 
@@ -2305,8 +2318,13 @@ input.mypage__wishlist-select {
         scroll-snap-type: x mandatory;
         scrollbar-width: none;
 
-        &::-webkit-scrollbar { display: none; }
-        &.is-dragging { scroll-snap-type: none; }
+        &::-webkit-scrollbar {
+            display: none;
+        }
+
+        &.is-dragging {
+            scroll-snap-type: none;
+        }
 
         button {
             flex: 0 0 var(--slide-width);
@@ -2332,7 +2350,9 @@ input.mypage__wishlist-select {
         }
 
         @media (prefers-reduced-motion: reduce) {
-            button { transition: none; }
+            button {
+                transition: none;
+            }
         }
     }
 
@@ -2358,7 +2378,9 @@ input.mypage__wishlist-select {
                 content: "";
             }
 
-            &[aria-current="true"]::before { background: v.$main-primary-color; }
+            &[aria-current="true"]::before {
+                background: v.$main-primary-color;
+            }
         }
     }
 
@@ -2394,7 +2416,9 @@ input.mypage__wishlist-select {
             @include v.body-14-m;
             padding: 0.5rem;
 
-            &[aria-pressed="true"] { color: v.$main-primary-color; }
+            &[aria-pressed="true"] {
+                color: v.$main-primary-color;
+            }
         }
     }
 
@@ -2512,16 +2536,20 @@ input.mypage__wishlist-select {
             scroll-padding-inline: 0.25rem;
             padding: 0.25rem 0.25rem 0.5rem;
 
-            &::-webkit-scrollbar { display: none; }
+            &::-webkit-scrollbar {
+                display: none;
+            }
 
-            > li {
+            >li {
                 flex: 0 0 7rem;
                 scroll-snap-align: start;
             }
         }
 
         @media (max-width: 699px) {
-            > li { flex-basis: 5rem; }
+            >li {
+                flex-basis: 5rem;
+            }
         }
 
         a {
@@ -2531,8 +2559,16 @@ input.mypage__wishlist-select {
             gap: 0.75rem;
             text-align: center;
 
-            &:hover, &:focus-visible, &[aria-current="page"] { color: v.$main-primary-color; }
-            &:focus-visible { outline: 0.125rem solid v.$main-primary-color; outline-offset: 0.25rem; }
+            &:hover,
+            &:focus-visible,
+            &[aria-current="page"] {
+                color: v.$main-primary-color;
+            }
+
+            &:focus-visible {
+                outline: 0.125rem solid v.$main-primary-color;
+                outline-offset: 0.25rem;
+            }
         }
     }
 
@@ -2545,7 +2581,11 @@ input.mypage__wishlist-select {
         background: v.$neutral-color-700;
         overflow: hidden;
 
-        img { width: 80%; height: 80%; object-fit: contain; }
+        img {
+            width: 80%;
+            height: 80%;
+            object-fit: contain;
+        }
     }
 }
 
@@ -2557,14 +2597,25 @@ input.mypage__wishlist-select {
         content: "";
     }
 
-    .design-hero__content { padding-inline: 2rem; }
+    .design-hero__content {
+        padding-inline: 2rem;
+    }
 
     &__intro {
         color: v.$neutral-color-white;
 
-        > strong { @include v.body-16-m; }
-        h1 { @include v.display-44-b; margin-block: 0.75rem 1rem; }
-        p { @include v.body-16-r; }
+        >strong {
+            @include v.body-16-m;
+        }
+
+        h1 {
+            @include v.display-44-b;
+            margin-block: 0.75rem 1rem;
+        }
+
+        p {
+            @include v.body-16-r;
+        }
     }
 
     &__body {
@@ -2576,8 +2627,14 @@ input.mypage__wishlist-select {
     &__section {
         text-align: center;
 
-        & + & { margin-top: 7.5rem; }
-        h2 { @include v.display-32-b; margin-top: 1.5rem; }
+        &+& {
+            margin-top: 7.5rem;
+        }
+
+        h2 {
+            @include v.display-32-b;
+            margin-top: 1.5rem;
+        }
     }
 
     &__label {
@@ -2614,7 +2671,7 @@ input.mypage__wishlist-select {
     }
 
     &__signup.btn {
-        @include v.heading-24-sb;
+        @include v.heading-20-sb;
         display: inline-flex;
         gap: 1.25rem;
         width: min(100%, 25.375rem);
@@ -2640,19 +2697,40 @@ input.mypage__wishlist-select {
             border-collapse: collapse;
         }
 
-        th, td {
-            @include v.heading-20-sb;
+        th,
+        td {
+            @include v.body-16-sb;
             height: 8rem;
             padding: 0.625rem;
             border: 0.0625rem solid v.$neutral-color-300;
         }
 
-        thead th { @include v.heading-24-b; height: 7rem; color: v.$neutral-color-black; }
-        tbody th { color: v.$neutral-color-100; background: v.$neutral-color-700; }
-        [data-tier="welcome"] { background: #e1e9d1; }
-        [data-tier="silver"] { background: #e0f7b4; }
-        [data-tier="gold"] { background: #c9f274; }
-        [data-tier="vip"] { background: #b4ff30; }
+        thead th {
+            @include v.heading-24-b;
+            height: 7rem;
+            color: v.$neutral-color-black;
+        }
+
+        tbody th {
+            color: v.$neutral-color-100;
+            background: v.$neutral-color-700;
+        }
+
+        [data-tier="welcome"] {
+            background: #e1e9d1;
+        }
+
+        [data-tier="silver"] {
+            background: #e0f7b4;
+        }
+
+        [data-tier="gold"] {
+            background: #c9f274;
+        }
+
+        [data-tier="vip"] {
+            background: #b4ff30;
+        }
     }
 
     &__corner {
@@ -2669,8 +2747,14 @@ input.mypage__wishlist-select {
         background: #7e8a8c;
         color: v.$neutral-color-white;
 
-        [data-tier="gold"] & { background: #ffb62f; }
-        [data-tier="vip"] & { background: v.$neutral-color-black; color: v.$main-primary-color; }
+        [data-tier="gold"] & {
+            background: #ffb62f;
+        }
+
+        [data-tier="vip"] & {
+            background: v.$neutral-color-black;
+            color: v.$main-primary-color;
+        }
     }
 
     &__notices {
@@ -2678,14 +2762,40 @@ input.mypage__wishlist-select {
         gap: 4.75rem;
         margin-top: 9.5rem;
 
-        h2 { @include v.heading-20-sb; display: flex; align-items: center; gap: 0.75rem; }
-        img { width: 1.25rem; height: 1.25rem; }
-        ul { display: grid; gap: 0.75rem; margin-top: 1.75rem; }
-        li { @include v.body-16-r; position: relative; padding-inline-start: 1rem; }
-        li::before { position: absolute; left: 0; content: "–"; }
+        h2 {
+            @include v.heading-20-sb;
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        img {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        ul {
+            display: grid;
+            gap: 0.75rem;
+            margin-top: 1.75rem;
+        }
+
+        li {
+            @include v.body-16-r;
+            position: relative;
+            padding-inline-start: 1rem;
+        }
+
+        li::before {
+            position: absolute;
+            left: 0;
+            content: "–";
+        }
     }
 
-    &__table-compact { display: none; }
+    &__table-compact {
+        display: none;
+    }
 }
 
 @media (max-width: 1640px) {
@@ -4520,27 +4630,67 @@ input.mypage__wishlist-select {
 
 @media (min-width: 87.5rem) {
     .design-cart {
-        > label { @include v.body-16-m; }
-        .design-checkout__product > div > a { @include v.body-16-r; }
-        .design-cart__price { @include v.heading-20-sb; }
-        .design-cart__quantity { @include v.body-16-m; }
+        >label {
+            @include v.body-16-m;
+        }
+
+        .design-checkout__product>div>a {
+            @include v.body-16-r;
+        }
+
+        .design-cart__price {
+            @include v.heading-20-sb;
+        }
+
+        .design-cart__quantity {
+            @include v.body-16-m;
+        }
     }
 
     .design-cart__checkout {
-        .pay-panel__title { @include v.heading-32-sb; }
-        .pay-total span { @include v.body-16-r; }
-        .pay-total b { @include v.heading-24-sb; }
-        .pay-total__sum :is(span, strong) { @include v.heading-24-b; }
-        .design-cart__submit { @include v.heading-20-sb; }
-        .design-cart__submit s { @include v.body-16-m; }
+        .pay-panel__title {
+            @include v.heading-32-sb;
+        }
+
+        .pay-total span {
+            @include v.body-16-r;
+        }
+
+        .pay-total b {
+            @include v.heading-24-sb;
+        }
+
+        .pay-total__sum :is(span, strong) {
+            @include v.heading-24-b;
+        }
+
+        .design-cart__submit {
+            @include v.heading-20-sb;
+        }
+
+        .design-cart__submit s {
+            @include v.body-16-m;
+        }
     }
 
     .pay-page {
-        .pay-page__title { @include v.display-44-b; }
-        .pay-panel__title { @include v.heading-32-sb; }
+        .pay-page__title {
+            @include v.display-44-b;
+        }
+
+        .pay-panel__title {
+            @include v.heading-32-sb;
+        }
+
         .pay-item__price,
-        .pay-panel__subtitle { @include v.heading-24-sb; }
-        .pay-total__sum :is(span, strong) { @include v.heading-24-b; }
+        .pay-panel__subtitle {
+            @include v.heading-24-sb;
+        }
+
+        .pay-total__sum :is(span, strong) {
+            @include v.heading-24-b;
+        }
+
         :is(.pay-item__summary, .pay-item__label, .pay-item__spec, .pay-info__empty, .pay-coupon-note, .pay-total span) {
             @include v.body-16-r;
         }
@@ -4587,7 +4737,7 @@ input.mypage__wishlist-select {
     border-top: 0.0625rem solid v.$neutral-color-500;
 }
 
-.pay-section > :is(.pay-panel__title, .pay-panel__subtitle) + :is(.pay-dropdown, .pay-coupon-note) {
+.pay-section> :is(.pay-panel__title, .pay-panel__subtitle)+ :is(.pay-dropdown, .pay-coupon-note) {
     margin-block-start: 1.25rem;
 }
 
@@ -4596,7 +4746,7 @@ input.mypage__wishlist-select {
     color: v.$neutral-color-100;
 }
 
-.pay-dropdown + .pay-coupon-note {
+.pay-dropdown+.pay-coupon-note {
     margin-block-start: 0.75rem;
 }
 
@@ -5139,7 +5289,7 @@ input.mypage__wishlist-select {
     color: v.$neutral-color-black;
     transition: filter .2s;
 
-    .pay__side > & {
+    .pay__side>& {
         margin-top: 0;
     }
 
