@@ -82,6 +82,8 @@ export interface CartItem extends Product {
     size: string; // 기존 코드의 옵션 식별 필드. 키보드에서는 선택한 옵션 값 저장
     count: number;
     link?: string; // 상품 링크 (커스텀 상품은 커스텀 페이지 · 없으면 상세 페이지)
+    inventoryProductId?: number;
+    customShell?: boolean;
 }
 
 // Firestore users/{uid} 문서에서 읽어오는 주문 내역
@@ -93,6 +95,9 @@ export interface Order {
     price: number;
     welcomeCouponDiscount?: number;
     firstOrderShippingDiscount?: number;
+    gradeCouponId?: string;
+    gradeCouponDiscount?: number;
+    pointsEarned?: number;
     status: string; // "배송 중" · "배송 완료" · "취소" · "반품"
     // ↓ 주문 상세에 보이는 값 (없으면 "확인 중" 으로 표시)
     deliveredAt?: string; // 배송 완료일
@@ -122,7 +127,6 @@ export interface ProductState {
     toggleHeart: (product: Product) => Promise<void>;
     removeHearts: (ids: number[]) => Promise<void>;
     orderList: Order[];
-    saveOrder: (uid: string, order: Order) => Promise<void>;
     registeredList: RegisteredProduct[];
 
     // 로그인한 계정의 찜과 주문 불러오기

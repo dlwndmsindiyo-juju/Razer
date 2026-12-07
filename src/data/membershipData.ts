@@ -17,6 +17,40 @@ export const membershipGrades = {
 } as const;
 
 export type MembershipGrade = keyof typeof membershipGrades;
+export type RewardGrade = Exclude<MembershipGrade, "welcome">;
+export const gradeRewards = {
+    silver: { rate: 5, limit: 10000 },
+    gold: { rate: 10, limit: 20000 },
+    vip: { rate: 15, limit: 50000 },
+} as const;
+
+export interface GradeCoupon {
+    id: string;
+    grade: RewardGrade;
+    usedAt?: string;
+}
+
+export interface MembershipRewards {
+    grade: MembershipGrade;
+    spend: number;
+    points: number;
+    coupons: GradeCoupon[];
+}
+
+export function gradeForSpend(spend: number): MembershipGrade {
+    if (spend >= 600000) return "vip";
+    if (spend >= 200000) return "gold";
+    return spend > 0 ? "silver" : "welcome";
+}
+
+export function gradeCouponDiscount(price: number, grade: RewardGrade) {
+    const { rate, limit } = gradeRewards[grade];
+    return Math.min(limit, Math.floor(price * rate / 100));
+}
+
+export function gradeCouponLabel(coupon: GradeCoupon) {
+    return `${membershipGrades[coupon.grade].label} ${gradeRewards[coupon.grade].rate}% 할인 쿠폰 (${coupon.id.split("-").at(-1)}번)`;
+}
 
 export function getFreeShippingBenefit(
     member: { membershipGrade?: MembershipGrade; welcomeCouponIssuedAt?: string } | null,

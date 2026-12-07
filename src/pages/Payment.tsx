@@ -3,8 +3,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useCartStore } from "../store/useCartStore";
 import { useAuthStore } from "../store/useAuthStore";
 import { useProductStore } from "../store/useProductStore";
+import { useCommerceStore } from "../store/useCommerceStore";
 import { formatOrderNumber } from "../types/mypageData";
-import { firstOrderShippingCoupon, getFreeShippingBenefit, welcomeCoupon } from "../data/membershipData";
+import { firstOrderShippingCoupon, getFreeShippingBenefit, gradeCouponDiscount, gradeCouponLabel, welcomeCoupon } from "../data/membershipData";
 import { getProductById } from "../data/productData";
 import { getShippingAmounts, subtotal } from "../data/checkoutData";
 import type { Address } from "../types/auth";
@@ -82,7 +83,9 @@ export function Payment() {
     const [selectedCoupon, setSelectedCoupon] = useState(NO_COUPON);
     const [couponUnavailable, setCouponUnavailable] = useState(false);
     const [shippingCouponUnavailable, setShippingCouponUnavailable] = useState(false);
-    const orders = useProductStore((store) => store.orderList);
+    const legacyOrders = useProductStore((store) => store.orderList);
+    const commerce = useCommerceStore((store) => store.account);
+    const orders = commerce?.orders ?? legacyOrders;
     const [error, setError] = useState("");
     const [saving, setSaving] = useState(false);
     const submitting = useRef(false);
@@ -115,17 +118,22 @@ export function Payment() {
     };
 
     const price = subtotal(selected);
-    const shippingBenefit = getFreeShippingBenefit(user, orders.length);
+    const shippingBenefit = getFreeShippingBenefit(user && { ...user, membershipGrade: commerce?.membership.grade ?? user.membershipGrade }, orders.length);
     const recurringFreeShipping = shippingBenefit === "membership";
     const canUseShippingCoupon = shippingBenefit === "first-order" && !shippingCouponUnavailable;
     const { standard: standardShipping, discount: shippingDiscount, charged: shipping } =
         getShippingAmounts(price, recurringFreeShipping || canUseShippingCoupon);
     const canUseCoupon = Boolean(user?.welcomeCouponIssuedAt) && !couponUnavailable
         && !orders.some(({ welcomeCouponDiscount }) => welcomeCouponDiscount);
-    const couponDiscount = canUseCoupon && selectedCoupon === welcomeCoupon.name ? Math.min(price, welcomeCoupon.amount) : 0;
+    const gradeCoupons = commerce?.membership.coupons.filter((coupon) => !coupon.usedAt) ?? [];
+    const gradeCoupon = gradeCoupons.find((coupon) => gradeCouponLabel(coupon) === selectedCoupon);
+    const useWelcome = canUseCoupon && selectedCoupon === welcomeCoupon.name;
+    const couponDiscount = useWelcome ? Math.min(price, welcomeCoupon.amount)
+        : gradeCoupon ? gradeCouponDiscount(price, gradeCoupon.grade) : 0;
     const couponOptions = [
         NO_COUPON,
         ...(canUseCoupon ? [welcomeCoupon.name] : []),
+        ...gradeCoupons.map(gradeCouponLabel),
     ];
     const total = price + shipping - couponDiscount;
 
@@ -147,24 +155,30 @@ export function Payment() {
         const id = attemptId.current ??= Date.now() * 1000 + crypto.getRandomValues(new Uint16Array(1))[0] % 1000;
 
         try {
-            await useProductStore.getState().saveOrder(user.uid, {
+            await useCommerceStore.getState().saveOrder({
                 id,
-                test: true,
-                date: new Date().toISOString(),
-                items: selected.map(({ id: itemId, title, category, price: itemPrice, image, size, count, link }) => ({
-                    id: itemId, title, category, price: itemPrice, image, count, size: size ?? "",
-                    ...(link ? { link } : {}),
+                items: selected.map(({ id, count, size, link, price, inventoryProductId, customShell }) => ({
+                    id, count, size, link, price, inventoryProductId, customShell,
                 })),
-                price: total,
-                ...(couponDiscount > 0 ? { welcomeCouponDiscount: couponDiscount } : {}),
-                ...(canUseShippingCoupon && shippingDiscount > 0 ? { firstOrderShippingDiscount: shippingDiscount } : {}),
-                status: "테스트 주문 완료",
+                coupon: useWelcome ? "welcome" : gradeCoupon?.id ?? "",
+                expectedTotal: total,
+                fromCart: !direct,
                 receiver: { name: address.name, phone: address.phone, address: address.address, memo: memo === DIRECT ? memoText.trim() : memo },
             });
-            if (!direct) useCartStore.getState().removeOrderedItems(user.uid, selected);
             navigate("/checkout/complete", { replace: true, state: { previewNumber: formatOrderNumber(id, true), orderId: id } });
         } catch (error) {
-            if (error instanceof Error && error.message === "welcome-coupon-unavailable") {
+            const code = error instanceof Error ? error.message : "";
+            if (code === "out-of-stock") {
+                setError("재고가 부족한 상품이 있어요. 장바구니에서 수량을 다시 확인해 주세요.");
+            } else if (code === "stock-not-configured") {
+                setError("판매 수량이 아직 등록되지 않은 상품이 있어 주문할 수 없어요.");
+            } else if (code === "cart-changed") {
+                setError("다른 기기에서 장바구니가 바뀌었어요. 장바구니에서 다시 주문해 주세요.");
+            } else if (code === "price-changed" || code === "grade-coupon-unavailable") {
+                await useCommerceStore.getState().load().catch(() => undefined);
+                setSelectedCoupon(NO_COUPON);
+                setError("주문 금액이나 쿠폰 상태가 변경됐어요. 다시 확인해 주세요.");
+            } else if (code === "welcome-coupon-unavailable") {
                 setCouponUnavailable(true);
                 setSelectedCoupon(NO_COUPON);
                 setError("WELCOME 쿠폰이 이미 사용됐어요. 변경된 결제 금액을 확인해 주세요.");
@@ -263,9 +277,9 @@ export function Payment() {
                         value={memoText} onChange={(event) => setMemoText(event.target.value)} />}
                 </section>
 
-                {(canUseCoupon || canUseShippingCoupon || recurringFreeShipping) && <section className="pay-section">
+                {(canUseCoupon || gradeCoupons.length > 0 || canUseShippingCoupon || recurringFreeShipping) && <section className="pay-section">
                     <h2 className="pay-panel__title">쿠폰</h2>
-                    {canUseCoupon && <div className="pay-dropdown pay-dropdown--filled">
+                    {(canUseCoupon || gradeCoupons.length > 0) && <div className="pay-dropdown pay-dropdown--filled">
                         <Dropdown label="사용할 쿠폰" options={couponOptions} disabled={saving}
                             value={couponOptions.includes(selectedCoupon) ? selectedCoupon : NO_COUPON}
                             onChange={setSelectedCoupon} />
@@ -286,7 +300,6 @@ export function Payment() {
                     <ul className="pay-total">
                         <li><span>상품 가격</span><b>{won(price)}</b></li>
                         <li><span>쿠폰 할인</span><b>{couponDiscount > 0 ? "−" : ""}{won(couponDiscount)}</b></li>
-                        <li><span>포인트 사용</span><b>{won(0)}</b></li>
                         <li><span>배송비</span><b>{standardShipping > 0 ? "+" : ""}{won(standardShipping)}</b></li>
                         {shippingDiscount > 0 && <li>
                             <span>{recurringFreeShipping ? "회원 등급 무료배송" : "첫 구매 무료배송"}</span>
@@ -294,6 +307,7 @@ export function Payment() {
                         </li>}
                     </ul>
                     <p className="pay-total__sum"><span>총 주문 금액</span><strong>{won(total)}</strong></p>
+                    <p className="pay-coupon-note">주문 후 {won(Math.floor((price - couponDiscount) / 100))} 적립 예정</p>
                 </section>
 
                 {/* 동의 · 결제하기 */}

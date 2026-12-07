@@ -842,26 +842,33 @@ export const ReturnModal = ({
     order: Order;
     addresses: Address[];
     onClose: () => void;
-    onSubmit: (reason: string, address: string) => Promise<void>;
+    onSubmit: (reason: string, address: string, resolution: "return" | "exchange") => Promise<void>;
 }) => {
-    const addressOptions = addresses.length
-        ? addresses.map((a) => `${a.isDefault ? "기본 배송지 · " : ""}${a.name} · ${splitAddress(a.address).base}`)
-        : ["기본 배송지"];
+    const savedAddresses = addresses.map((item) => [`${item.name} · ${item.address}`, item.address] as const);
+    const pickupAddresses = new Map([
+        ...(order.receiver?.address ? [["주문 배송지 · " + order.receiver.address, order.receiver.address] as const] : []),
+        ...savedAddresses,
+    ]);
+    const addressOptions = [...pickupAddresses.keys()];
     const [reason, setReason] = useState("");
-    const [address, setAddress] = useState(addressOptions[0]);
+    const [address, setAddress] = useState(addressOptions[0] ?? "");
+    const [resolution, setResolution] = useState("반품");
     const { busy, error, setError, run } = useSubmit();
     const item = order.items[0];
 
     const submit = () => {
-        if (!reason) return setError("반품 사유를 선택해 주세요.");
-        run(() => onSubmit(reason, address));
+        if (!reason) return setError("신청 사유를 선택해 주세요.");
+        const pickupAddress = pickupAddresses.get(address);
+        if (!pickupAddress) return setError("회수 주소를 선택해 주세요.");
+        run(() => onSubmit(reason, pickupAddress, resolution === "교환" ? "exchange" : "return"));
     };
 
     return (
-        <Modal title="반품 신청" onClose={onClose} actions={<Actions onClose={onClose} label="신청" busy={busy} onConfirm={submit} />}>
+        <Modal title="반품·교환 신청" onClose={onClose} actions={<Actions onClose={onClose} label="신청" busy={busy} onConfirm={submit} />}>
             <p className="modal__strong">{item?.title.split(" - ")[0]}</p>
+            <ModalSelect label="신청 유형" options={["반품", "교환"]} value={resolution} onChange={setResolution} />
             <ModalSelect
-                label="반품 사유"
+                label="신청 사유"
                 placeholder="사유를 선택하세요"
                 options={returnReasons}
                 value={reason}
@@ -871,7 +878,6 @@ export const ReturnModal = ({
                 }}
             />
             <ModalSelect label="회수 주소" options={addressOptions} value={address} onChange={setAddress} />
-            <p className="modal__line">환불 수단 · 기존 결제수단</p>
             <ErrorText text={error} />
         </Modal>
     );

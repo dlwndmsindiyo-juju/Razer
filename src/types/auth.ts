@@ -32,6 +32,7 @@ export interface SupportRequest {
     reason: string; // 반품 사유 · 문의 유형
     content?: string; // 문의 내용
     address?: string; // 반품 회수 주소
+    resolution?: "return" | "exchange";
 }
 
 // 배송지
@@ -95,4 +96,4 @@ export interface AuthState {
 
     // 프로필 · 계정 설정 저장 (Firestore users/{uid} 에 합쳐서 저장)
     onUpdateProfile: (changes: Partial<AppUser>) => Promise<void>;
-}
+}

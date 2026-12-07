@@ -5,7 +5,6 @@ import { productData } from "../data/productData";
 import type { Order, Product, ProductState, RegisteredProduct } from "../types/product";
 
 let heartsRevision = 0;
-let ordersRevision = 0;
 let pendingHeartWrite = Promise.resolve();
 
 const updateHearts = (update: (saved: Product[]) => Product[], apply: (hearts: Product[]) => void) => {
@@ -37,29 +36,6 @@ export const useProductStore = create<ProductState>((set) => ({
     orderList: [],
     registeredList: [],
 
-    saveOrder: async (uid, order) => {
-        if (auth.currentUser?.uid !== uid) throw new Error("로그인이 필요합니다.");
-        const userRef = doc(db, "users", uid);
-        const orderList = await runTransaction(db, async (transaction) => {
-            const snapshot = await transaction.get(userRef);
-            const data = snapshot.data();
-            const existing: Order[] = data?.orderList ?? data?.OrderList ?? [];
-            if (existing.some(({ id }) => id === order.id)) return existing;
-            if (order.welcomeCouponDiscount && (!data?.welcomeCouponIssuedAt || existing.some(({ welcomeCouponDiscount }) => welcomeCouponDiscount))) {
-                throw new Error("welcome-coupon-unavailable");
-            }
-            if (order.firstOrderShippingDiscount && (!data?.welcomeCouponIssuedAt || existing.length > 0)) {
-                throw new Error("shipping-coupon-unavailable");
-            }
-            const next = [order, ...existing];
-            transaction.set(userRef, { orderList: next }, { merge: true });
-            return next;
-        });
-        if (auth.currentUser?.uid !== uid) throw new Error("로그인 계정이 변경되었습니다.");
-        ordersRevision += 1;
-        set({ orderList });
-    },
-
     toggleHeart: (product) => updateHearts((saved) => {
         const { id, title, category, price, image, soldOut } = product;
         const entry: Product = { id, title, category, price, image, soldOut: Boolean(soldOut) };
@@ -80,7 +56,6 @@ export const useProductStore = create<ProductState>((set) => ({
         set({ hearts: [], orderList: [], registeredList: [] });
 
         const revision = heartsRevision;
-        const orderRevision = ordersRevision;
         const snapshot = await getDoc(doc(db, "users", uid));
 
         // 조회 도중 로그아웃하거나 계정이 바뀌면 결과 적용 멈추기
@@ -96,7 +71,7 @@ export const useProductStore = create<ProductState>((set) => ({
         set({
             ...(revision === heartsRevision ? { hearts: data?.likes ?? [] } : {}),
             // 이전 코드에서 대문자로 저장한 주문 필드도 읽기
-            ...(orderRevision === ordersRevision ? { orderList: data?.orderList ?? data?.OrderList ?? [] } : {}),
+            orderList: data?.orderList ?? data?.OrderList ?? [],
             registeredList: data?.registeredProducts ?? [],
         });
     },
@@ -105,4 +80,4 @@ export const useProductStore = create<ProductState>((set) => ({
         // 로그아웃 시 화면의 목록 초기화
         set({ hearts: [], orderList: [], registeredList: [] });
     },
-}));
+}));

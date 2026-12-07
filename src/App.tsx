@@ -15,6 +15,7 @@ import { DiscordCallback } from "./pages/DiscordCallback";
 import { CatalogPage, Search } from "./pages/Search";
 import { Cart } from "./pages/Cart";
 import { Payment } from "./pages/Payment";
+import { Operations } from "./pages/Operations";
 
 import { useAuthStore } from "./store/useAuthStore";
 import "./App.scss";
@@ -89,6 +90,7 @@ function App() {
           <Route path="/cart" element={<Cart />} />
           <Route element={<MemberCheckout />}>
             <Route path="/checkout" element={<Payment />} />
+            <Route path="/operations" element={<Operations />} />
             <Route path="/checkout/complete" element={<OrderComplete />} />
           </Route>
           <Route

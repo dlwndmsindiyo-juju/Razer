@@ -8,7 +8,8 @@ import { formatPrice } from "../data/searchData";
 import { formatSavedProductOptions } from "../data/detailData";
 import { bestProductIds } from "../data/homeData";
 import { supportPath } from "../data/collabData";
-import { firstOrderShippingCoupon, getFreeShippingBenefit, membershipGrades, welcomeCoupon } from "../data/membershipData";
+import { firstOrderShippingCoupon, getFreeShippingBenefit, gradeCouponLabel, gradeRewards, membershipGrades, welcomeCoupon } from "../data/membershipData";
+import { useCommerceStore } from "../store/useCommerceStore";
 import {
     RECENT_ORDER_COUNT,
     formatPayment,
@@ -402,6 +403,12 @@ const OrderDetail = ({ order }: { order: Order }) => {
                     {!!order.firstOrderShippingDiscount && <p className="mypage__sub">
                         {firstOrderShippingCoupon.name} 적용 · −{order.firstOrderShippingDiscount.toLocaleString("ko-KR")}원
                     </p>}
+                    {!!order.gradeCouponDiscount && <p className="mypage__sub">
+                        등급 할인쿠폰 적용 · −{order.gradeCouponDiscount.toLocaleString("ko-KR")}원
+                    </p>}
+                    {!!order.pointsEarned && <p className="mypage__sub">
+                        {order.status === "반품" ? "반품 적립금 차감" : "구매 적립금"} · {order.pointsEarned.toLocaleString("ko-KR")}원
+                    </p>}
                     <p className="mypage__sub">
                         {receiver ? (
                             <>
@@ -422,9 +429,9 @@ const OrderDetail = ({ order }: { order: Order }) => {
                         취소 가능 여부 문의
                     </Link>
                 )}
-                {done && (
+                {(done || order.test) && (
                     <button type="button" className="mypage__line-btn" onClick={() => open({ type: "return", order })}>
-                        반품 신청
+                        반품·교환 신청
                     </button>
                 )}
                 <Link to="/mypage?tab=orders" className="mypage__line-btn">
@@ -484,8 +491,9 @@ const RegisteredItem = ({ item }: { item: RegisteredProduct }) => {
 // - 주문 상세: /mypage?tab=orders&order=주문번호
 // - 위시리스트: /mypage?view=wishlist (탭은 마이페이지)
 export const MyPage = () => {
-    const { user, authReady, onUpdateProfile } = useAuthStore();
+    const { user, authReady } = useAuthStore();
     const { hearts, orderList, registeredList } = useProductStore();
+    const commerce = useCommerceStore((state) => state.account);
     const [searchParams, setSearchParams] = useSearchParams();
     const { pathname, search, hash, key } = useLocation();
     const tabsRef = useRef<HTMLDivElement>(null);
@@ -527,15 +535,23 @@ export const MyPage = () => {
     }, [authReady, userId, tab, hash, key]);
 
     // 로그인 확인 전에는 대기, 비로그인이면 로그인 페이지로
+    useEffect(() => {
+        if (!authReady || !userId || !["orders", "coupons", "warranty", "account"].includes(tab)) return;
+        const refresh = () => { void useCommerceStore.getState().load().catch(() => undefined); };
+        refresh();
+        window.addEventListener("focus", refresh);
+        return () => window.removeEventListener("focus", refresh);
+    }, [authReady, userId, tab, orderParam]);
+
     if (!authReady) return null;
     if (!user) return <Navigate to="/login" state={{ from: pathname + search + hash }} replace />;
 
     // 계정의 실제 주문만 (최신 주문이 위로)
-    const orders = [...orderList].sort((a, b) => b.date.localeCompare(a.date));
+    const orders = [...(commerce?.orders ?? orderList)].sort((a, b) => b.date.localeCompare(a.date));
     const name = user.nickname || user.name || "Razer 회원";
-    const grade = membershipGrades[user.membershipGrade ?? "welcome"] ?? membershipGrades.welcome;
+    const grade = membershipGrades[commerce?.membership.grade ?? user.membershipGrade ?? "welcome"] ?? membershipGrades.welcome;
     const usedWelcomeCoupon = orders.some(({ welcomeCouponDiscount }) => welcomeCouponDiscount);
-    const recurringFreeShipping = getFreeShippingBenefit(user, orders.length) === "membership";
+    const recurringFreeShipping = getFreeShippingBenefit({ ...user, membershipGrade: commerce?.membership.grade ?? user.membershipGrade }, orders.length) === "membership";
     const shippingCouponStatus = orders.some(({ firstOrderShippingDiscount }) => firstOrderShippingDiscount)
         ? "사용 완료"
         : orders.length === 0 ? "사용 가능 · 첫 주문 결제 시 자동 적용" : "첫 주문 완료 · 사용 기간 종료";
@@ -543,10 +559,8 @@ export const MyPage = () => {
     const detailOrder = tab === "orders" && orderParam ? orders.find((o) => String(o.id) === orderParam) : undefined;
     const closeModal = () => setModal(null);
 
-    // 반품 신청 · 지원 요청 접수 → 계정 문서의 requests 에 쌓음
     const addRequest = async (request: Omit<SupportRequest, "id" | "createdAt">, done: { title: string; text: string }) => {
-        const next: SupportRequest = { ...request, id: `${Date.now()}`, createdAt: formatOrderDate(new Date().toISOString()) };
-        await onUpdateProfile({ requests: [...(user.requests ?? []), next] });
+        await useCommerceStore.getState().addRequest(request);
         // 모바일 지원 요청: 팝업 대신 목록 아래 안내 상자 (시안)
         if (request.type === "support" && window.matchMedia("(max-width: 699px)").matches) {
             setModal(null);
@@ -611,6 +625,7 @@ export const MyPage = () => {
             <div className="mypage__container mypage__content">
                 {tab === "coupons" && <section className="mypage__section" id="coupon-box" tabIndex={-1} aria-label="쿠폰함">
                     <SectionHead title="쿠폰함" />
+                    {commerce && <p className="mypage__sub">누적 구매 실적 {commerce.membership.spend.toLocaleString("ko-KR")}원 · 보유 적립금 {commerce.membership.points.toLocaleString("ko-KR")}원</p>}
                     <div className="mypage-coupons">
                         {user.welcomeCouponIssuedAt ? <div className={`member-coupon${usedWelcomeCoupon ? " member-coupon--inactive" : ""}`}>
                             <img src={welcomeCoupon.image} alt="" width={205} height={122} />
@@ -623,17 +638,23 @@ export const MyPage = () => {
                         {recurringFreeShipping && <div className="member-coupon">
                             <div><h2>회원 등급 무료배송</h2><p>매 주문에 자동 적용</p></div>
                         </div>}
-                        {user.welcomeCouponIssuedAt && !recurringFreeShipping && <div className={`member-coupon${orders.length > 0 ? " member-coupon--inactive" : ""}`}>
+                        {user.welcomeCouponIssuedAt && <div className={`member-coupon${orders.length > 0 ? " member-coupon--inactive" : ""}`}>
                             <img src={firstOrderShippingCoupon.image} alt="" width={205} height={122} />
                             <div>
                                 <h2>{firstOrderShippingCoupon.name}</h2>
                                 <p>{shippingCouponStatus}</p>
                             </div>
                         </div>}
-                        {"coupon" in grade && <div className="member-coupon">
-                            <img src={grade.coupon} alt="" width={205} height={122} />
-                            <div><h2>{grade.label} 등급 혜택</h2><p>등급 혜택 안내</p></div>
-                        </div>}
+                        {commerce?.membership.coupons.map((coupon) => (
+                            <div key={coupon.id} className={`member-coupon${coupon.usedAt ? " member-coupon--inactive" : ""}`}>
+                                <img src={membershipGrades[coupon.grade].coupon} alt="" width={205} height={122} />
+                                <div>
+                                    <h2>{gradeCouponLabel(coupon)}</h2>
+                                    <p>최대 {gradeRewards[coupon.grade].limit.toLocaleString("ko-KR")}원 할인</p>
+                                    <p>{coupon.usedAt ? "사용 완료" : "사용 가능 · 결제 시 적용"}</p>
+                                </div>
+                            </div>
+                        ))}
                     </div>
                 </section>}
                 {isWishlist && <Wishlist key={user.uid} products={hearts} />}
@@ -659,7 +680,15 @@ export const MyPage = () => {
 
                 {tab === "orders" &&
                     (detailOrder ? (
-                        <OrderDetail order={detailOrder} />
+                        <>
+                            <OrderDetail order={detailOrder} />
+                            {commerce?.requests.filter(({ orderId }) => orderId === detailOrder.id).map((request) => (
+                                <Panel key={request.id} title={`${request.resolution === "exchange" ? "교환" : "반품"} 요청 · ${request.status}`}>
+                                    <p>{request.reason}</p>
+                                    {request.operatorNote && <p>{request.operatorNote}</p>}
+                                </Panel>
+                            ))}
+                        </>
                     ) : (
                         <section className="mypage__section mypage__section--orders">
                             <SectionHead title="주문 내역" />
@@ -687,12 +716,19 @@ export const MyPage = () => {
                                 )}
                             </Panel>
                         </div>
+                        {commerce?.requests.filter(({ type }) => type === "support").map((request) => (
+                            <Panel key={request.id} title={`지원 요청 · ${request.status}`}>
+                                <p>{request.product} · {request.reason}</p>
+                                {request.operatorNote && <p>{request.operatorNote}</p>}
+                            </Panel>
+                        ))}
                         <InlineToast text={toast} onClose={() => setToast("")} />
                     </section>
                 )}
 
                 {tab === "account" && (
                     <section className="mypage__section">
+                        {commerce?.operator && <Link className="mypage__line-btn" to="/operations">쇼핑몰 운영</Link>}
                         <AccountSettings section={section} onSection={(key) => setSearchParams({ tab: "account", section: key })} />
                     </section>
                 )}
@@ -706,10 +742,10 @@ export const MyPage = () => {
                 order={modal.order}
                 addresses={user.addresses ?? []}
                 onClose={closeModal}
-                onSubmit={(reason, address) =>
+                onSubmit={(reason, address, resolution) =>
                     addRequest(
-                        { type: "return", orderId: modal.order.id, product: modal.order.items[0]?.title.split(" - ")[0] ?? "", reason, address },
-                        { title: "반품 신청을 접수했어요", text: "회수 일정은 확인 후 이메일로 안내해 드려요." },
+                        { type: "return", orderId: modal.order.id, product: modal.order.items[0]?.title.split(" - ")[0] ?? "", reason, address, resolution },
+                        { title: "반품·교환 신청을 접수했어요", text: "주문 상세에서 처리 상태를 확인할 수 있어요." },
                     )
                 }
             />
@@ -724,7 +760,7 @@ export const MyPage = () => {
                 onSubmit={(type, content) =>
                     addRequest(
                         { type: "support", product: modal.item.title.split(" - ")[0], reason: type, content },
-                        { title: "지원 요청을 접수했어요", text: "답변은 가입한 이메일로 보내드려요." },
+                        { title: "지원 요청을 접수했어요", text: "등록 제품·보증에서 처리 상태를 확인할 수 있어요." },
                     )
                 }
             />

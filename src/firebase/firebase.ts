@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider, OAuthProvider } from "firebase/auth";
-import { getFirestore } from "firebase/firestore";
+import { connectAuthEmulator, getAuth, GoogleAuthProvider, OAuthProvider } from "firebase/auth";
+import { connectFirestoreEmulator, getFirestore } from "firebase/firestore";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
@@ -31,4 +31,9 @@ twitchProvider.setCustomParameters({
     force_verify: "true",
 });
 // 쇼핑 리스트, 찜 리스트 정보 저장(파이어스토어 사용 필요)
-export const db = getFirestore(app);
+export const db = getFirestore(app);
+if (import.meta.env.DEV && firebaseConfig.projectId?.startsWith("demo-")
+    && import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_PORT && import.meta.env.VITE_FIRESTORE_EMULATOR_PORT) {
+    connectAuthEmulator(auth, `http://127.0.0.1:${import.meta.env.VITE_FIREBASE_AUTH_EMULATOR_PORT}`);
+    connectFirestoreEmulator(db, "127.0.0.1", Number(import.meta.env.VITE_FIRESTORE_EMULATOR_PORT));
+}
