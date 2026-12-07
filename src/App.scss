@@ -1210,7 +1210,7 @@ main {
     align-items: center;
     justify-content: flex-end;
     gap: 2.5rem;
-    height: 47.5rem;
+    height: 62.5rem;
     padding-bottom: 3.6875rem;
     background: $neutral-color-700 center / cover no-repeat; // 이미지는 homeData.homeImages.hero 에서 연결
     overflow: hidden;
@@ -1675,7 +1675,7 @@ main {
         }
     }
 
-    @media (mobile.$phone < width <= mobile.$tablet) {
+    @media (mobile.$phone < width <=mobile.$tablet) {
         &__content p {
             white-space: nowrap;
         }
