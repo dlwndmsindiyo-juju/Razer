@@ -6950,10 +6950,19 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
     user-select: none;
 }
 
-// "제품 자세히 보기" 의 "제품" (버튼이 flex 라 띄어쓰기 대신 여백 · 모바일은 숨김)
-.home-pick__btn-prefix,
-.home-setup__btn-prefix {
-    margin-right: 0.25em;
+.home-promo__content .btn,
+.home-pick__btn,
+.home-setup__product-btn {
+    gap: 0.5rem;
+
+    &::before {
+        content: "";
+        order: 1;
+        flex: 0 0 1rem;
+        height: 1rem;
+        background-color: currentColor;
+        mask: url("/icons/arrow-right.svg") center / contain no-repeat;
+    }
 }
 
 // 경로 표시 (예: 제품 > 키보드 > 제품명) · 컨테이너 왼쪽 · 히어로가 있으면 히어로 아래
