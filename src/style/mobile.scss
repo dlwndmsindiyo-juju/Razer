@@ -6185,15 +6185,29 @@ $phone: 699px;
       min-width: 0;
     }
 
-    .pay-page {
-      --tablet-type-scale: calc(var(--tablet-type-base-scale) * 0.85);
+    .pay-page,
+    .design-checkout {
+      --tablet-type-scale: calc(var(--tablet-type-base-scale) / 0.875);
 
-      .pay__main {
-        --tablet-type-scale: calc(var(--tablet-type-base-scale) * 0.8);
+      .pay-total__sum {
+        flex-wrap: wrap;
+        gap: 0.5rem;
       }
+    }
 
-      .pay__side {
-        --tablet-type-scale: calc(var(--tablet-type-base-scale) * 0.7);
+    .design-cart__checkout {
+      .pay-panel__title { @include v.heading-20-sb; }
+      .pay-total span { @include v.body-14-r; }
+      .pay-total b,
+      .pay-total__sum :is(span, strong) { @include v.body-16-sb; }
+      .design-cart__submit {
+        @include v.body-14-m;
+        flex-wrap: wrap;
+        gap: 0.25rem 0.5rem;
+        height: auto;
+        min-height: 4.125rem;
+        padding: 0.5rem;
+        text-align: center;
       }
     }
 
@@ -6206,9 +6220,6 @@ $phone: 699px;
         @include v.responsive-type-size(1rem);
       }
 
-      > div > a {
-        @include v.heading-20-sb;
-      }
     }
 
     .product-detail__title {
