@@ -1553,7 +1553,7 @@ main {
     }
 
     &__name {
-        @include display-32-b;
+        @include heading-24-sb;
         position: relative;
         color: $neutral-color-white;
     }
@@ -1770,7 +1770,7 @@ main {
     }
 
     &__collection {
-        @include display-44-b;
+        @include display-32-b;
         white-space: pre-line; // 데이터의 줄바꿈(\n) 그대로
         word-break: keep-all;
     }

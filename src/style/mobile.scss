@@ -2901,7 +2901,7 @@ $phone: 699px;
       --header-scale: calc(#{$tablet + 1px} / 100vw);
 
       .header__inner {
-        width: calc(100% - 3rem);
+        width: calc(100% - 4rem);
       }
 
       .header__gnb {
@@ -6732,6 +6732,7 @@ $phone: 699px;
 // =========================================================
 @mixin moved-breakpoints {
   @media (max-width: $tablet) {
+
     // (App.scss에서 옮김)
     .home-promo {
       align-items: center;
@@ -6804,7 +6805,8 @@ $phone: 699px;
     }
   }
 
-  @media ($phone < width <= $tablet) {
+  @media ($phone < width <=$tablet) {
+
     // (App.scss에서 옮김)
     .inline-toast {
       --toast-min-height: 3.25rem;
@@ -6883,6 +6885,7 @@ $phone: 699px;
   }
 
   @media (max-width: $phone) {
+
     // (App.scss에서 옮김)
     .inline-toast {
       --toast-min-height: 2.75rem;
