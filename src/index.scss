@@ -91,6 +91,29 @@ button {
     cursor: pointer;
 }
 
+@media (prefers-reduced-motion: no-preference) {
+    :where(a[href], button:enabled) {
+        transition: color 0.18s ease, background-color 0.18s ease, border-color 0.18s ease,
+            opacity 0.18s ease, box-shadow 0.18s ease, filter 0.18s ease, transform 0.18s ease, scale 0.16s ease;
+    }
+}
+
+@media (hover: hover) and (pointer: fine) {
+    :where(button:enabled, a.btn[href]):hover {
+        filter: brightness(1.07);
+    }
+}
+
+:where(button:enabled, a.btn[href]):active {
+    filter: brightness(0.9);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    :where(button:enabled, a.btn[href]):active {
+        scale: 0.98;
+    }
+}
+
 img {
     display: block;
     max-width: 100%;

@@ -254,6 +254,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
                                 <button type="button" className="product-detail__cart" aria-label="장바구니에 추가" aria-pressed={inCart}
                                     disabled={purchaseDisabled && !inCart} onClick={toggleCart}>
                                     <img src="/icons/cart-mobile.svg" alt="" />
+                                    <span className="product-detail__cart-label">장바구니</span>
                                 </button>
                                 <button type="button" className="product-detail__purchase" disabled={purchaseDisabled} onClick={buyNow}>
                                     {soldOut ? "품절" : product.price == null ? "구매 불가" : product.stockStatus === "preOrderStock" ? "예약 구매하기" : "구매하기"}
