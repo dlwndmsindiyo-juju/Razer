@@ -4,7 +4,8 @@ import { Collapse } from "../../components/common/Collapse";
 import { SafeImage } from "../../components/common/SafeImage";
 import { greenAxon, greenColorways, greenFaq, greenHero, greenLineup, greenSections } from "../../data/esportsCollectionData";
 import { faqImages } from "../../data/pageImages";
-import { AwardSeal, CollectionProduct, FeatureList, productPath } from "./CollectionParts";
+import { AwardSeal, CollectionProduct, FeatureList } from "./CollectionParts";
+import { productPath } from "../../data/esportsCollectionData";
 import { Breadcrumb } from "../../components/common/Breadcrumb";
 
 type Platform = keyof typeof greenLineup.tabs;

@@ -27,11 +27,12 @@ import {
     type OrderFilter,
 } from "../types/mypageData";
 import { ImageOrText } from "../components/common/ImageOrText";
-import { AccountSettings, accountSections, type AccountSection } from "../components/mypage/AccountSettings";
+import { AccountSettings } from "../components/mypage/AccountSettings";
+import { accountSections, type AccountSection } from "../data/accountSections";
 import { BoxIcon, CartIcon, ChevronIcon, HeartIcon, TruckIcon } from "../components/mypage/MypageIcons";
 import type { Order, Product, RegisteredProduct } from "../types/product";
 import type { SupportRequest } from "../types/auth";
-import { ConfirmModal, RegisterModal, ReturnModal, SupportModal, TrackingModal, today } from "../components/mypage/MypageModals";
+import { ConfirmModal, RegisterModal, ReturnModal, SupportModal, TrackingModal } from "../components/mypage/MypageModals";
 import { registerProductNames, useRegisterProduct, type RegisterValues } from "../types/useRegisterProduct";
 import { InlineToast } from "../components/common/InlineToast";
 import { SortDropdown } from "../components/search/SortDropdown";
@@ -544,7 +545,7 @@ export const MyPage = () => {
 
     // 반품 신청 · 지원 요청 접수 → 계정 문서의 requests 에 쌓음
     const addRequest = async (request: Omit<SupportRequest, "id" | "createdAt">, done: { title: string; text: string }) => {
-        const next: SupportRequest = { ...request, id: `${Date.now()}`, createdAt: today() };
+        const next: SupportRequest = { ...request, id: `${Date.now()}`, createdAt: formatOrderDate(new Date().toISOString()) };
         await onUpdateProfile({ requests: [...(user.requests ?? []), next] });
         // 모바일 지원 요청: 팝업 대신 목록 아래 안내 상자 (시안)
         if (request.type === "support" && window.matchMedia("(max-width: 699px)").matches) {

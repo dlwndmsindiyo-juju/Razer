@@ -2,7 +2,8 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { SafeImage } from "../../components/common/SafeImage";
 import { nikoProfile as niko } from "../../data/esportsCollectionData";
-import { CollectionProduct, productPath } from "./CollectionParts";
+import { CollectionProduct } from "./CollectionParts";
+import { productPath } from "../../data/esportsCollectionData";
 import { Breadcrumb } from "../../components/common/Breadcrumb";
 
 function PlaybackIcon({ playing }: { playing: boolean }) {

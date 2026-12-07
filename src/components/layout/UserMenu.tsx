@@ -24,10 +24,11 @@ export const UserMenu = () => {
     const [confirmLogout, setConfirmLogout] = useState(false); // 로그아웃할까요? 팝업
     const ref = useRef<HTMLDivElement>(null);
 
-    // 페이지 이동하면 닫기
-    useEffect(() => {
+    const [previousPath, setPreviousPath] = useState(pathname);
+    if (previousPath !== pathname) {
+        setPreviousPath(pathname);
         setIsOpen(false);
-    }, [pathname]);
+    }
 
     // 바깥 클릭 · Esc로 닫기
     useEffect(() => {

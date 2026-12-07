@@ -14,24 +14,22 @@ const errorMessages: Record<string, string> = {
 export const DiscordCallback = () => {
     const navigate = useNavigate();
     const completeDiscordLogin = useAuthStore((state) => state.completeDiscordLogin);
-    const [error, setError] = useState("");
+    const [{ token, initialError }] = useState(() => {
+        const params = new URLSearchParams(window.location.hash.slice(1));
+        const token = params.get("token");
+        return { token, initialError: token ? "" : errorMessages[params.get("error") ?? ""] ?? errorMessages.server };
+    });
+    const [error, setError] = useState(initialError);
     const started = useRef(false); // StrictMode 두 번 실행 방지
 
     useEffect(() => {
         if (started.current) return;
         started.current = true;
 
-        const params = new URLSearchParams(window.location.hash.slice(1));
-        const token = params.get("token");
-        const reason = params.get("error");
-
         // 토큰이 주소창·방문 기록에 남지 않도록 # 제거
         window.history.replaceState(null, "", window.location.pathname);
 
-        if (!token) {
-            setError(errorMessages[reason ?? ""] ?? errorMessages.server);
-            return;
-        }
+        if (!token) return;
 
         completeDiscordLogin(token).then((ok) => {
             if (!ok) {
@@ -42,7 +40,7 @@ export const DiscordCallback = () => {
             sessionStorage.removeItem(DISCORD_REDIRECT_KEY);
             navigate(redirectTo, { replace: true });
         });
-    }, [completeDiscordLogin, navigate]);
+    }, [completeDiscordLogin, navigate, token]);
 
     return (
         <section className="auth">

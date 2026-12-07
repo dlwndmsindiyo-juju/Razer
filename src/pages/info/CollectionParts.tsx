@@ -1,16 +1,11 @@
 import { Link, useNavigate } from "react-router-dom";
 import { SafeImage } from "../../components/common/SafeImage";
 import { getProductById } from "../../data/productData";
-import type { AwardBadge, Feature } from "../../data/esportsCollectionData";
+import { productPath, type AwardBadge, type Feature } from "../../data/esportsCollectionData";
 import { useCartStore } from "../../store/useCartStore";
 import { useRequireMember } from "../../types/useRequireMember";
 
 // e스포츠 컬렉션 페이지 (Esports Green · NiKo) 공용 조각
-
-export const productPath = (id: number) => {
-    const product = getProductById(id);
-    return product ? "/products/" + product.category + "/" + product.id : "/";
-};
 
 // ProSettings.net 순위 배지 + 출처
 export function AwardSeal({ award }: { award: AwardBadge }) {

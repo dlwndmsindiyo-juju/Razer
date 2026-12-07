@@ -123,9 +123,13 @@ function App() {
           <Route path="/info/company/zventures" element={<ZVenturesPage />} />
           <Route path="/info/service/razercare" element={<RazerCarePage />} />
           <Route path="/promotion/collab/:collabSlug" element={<CollabPage />} />
-          {/* 그룹 주소 (/info/promotion 등) · 없는 안내 주소 → 홈 (그룹 메뉴 페이지는 안 씀) */}
-          <Route path="/info/:group" element={<Navigate to="/" replace />} />
-          <Route path="/info/:group/:page" element={<Navigate to="/" replace />} />
+          <Route path="*" element={
+            <section className="design-page not-found" aria-labelledby="not-found-title">
+              <h1 id="not-found-title">페이지를 찾을 수 없어요.</h1>
+              <p>주소를 확인하거나 홈으로 돌아가 주세요.</p>
+              <Link className="btn btn--primary btn--sm" to="/">홈으로 돌아가기</Link>
+            </section>
+          } />
         </Routes>
       </main>
 

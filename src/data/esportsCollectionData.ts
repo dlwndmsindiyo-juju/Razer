@@ -1,3 +1,4 @@
+import { getProductById } from "./productData";
 // e스포츠 컬렉션 페이지 내용 (Razer 공식 페이지 구성 그대로)
 // · Esports Green 컬렉션 (/info/promotion/esports/green)
 // · NiKo 프로필 (/info/promotion/esports/niko)
@@ -240,4 +241,9 @@ export const nikoProfile = {
         { title: "TEAM RAZER", body: "세계 최고의 무대에서 Razer와 함께 승리하는 선수들을 만나보세요.", image: niko("team-razer.webp"), to: "/info/promotion/esports" },
         { title: "신뢰할 수 있는 기술", body: "프로들이 믿고 쓰는 Razer의 핵심 기술을 살펴보세요.", image: niko("trusted-technology.webp"), to: "/info/promotion/technology" },
     ],
+};
+
+export const productPath = (id: number) => {
+    const product = getProductById(id);
+    return product ? "/products/" + product.category + "/" + product.id : "/";
 };

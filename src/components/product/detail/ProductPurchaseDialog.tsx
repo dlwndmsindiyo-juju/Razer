@@ -4,7 +4,7 @@ import { hiddenOptionLabels, optionLabelNames, optionValueNames } from "../../..
 import { money } from "../../../data/checkoutData";
 import { findVariant } from "../../../data/productData";
 import type { Product } from "../../../types/product";
-import { getVisibleProductOptions } from "./ProductOptions";
+import { getVisibleProductOptions } from "./productOptionsData";
 
 export function ProductPurchaseDialog({ product, quantity, onClose, onPurchase }: {
     product: Product;

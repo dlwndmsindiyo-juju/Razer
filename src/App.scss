@@ -1583,6 +1583,23 @@ main {
     }
 }
 
+.not-found {
+    display: grid;
+    justify-items: center;
+    gap: 1rem;
+    padding: clamp(4rem, 12vw, 9rem) 1rem;
+    text-align: center;
+
+    h1 {
+        @include display-32-b;
+    }
+
+    p {
+        @include body-16-r;
+        color: $neutral-color-100;
+    }
+}
+
 // ---------- 6. 풀폭 홍보배너 (풀폭 x 476) ----------
 .home-promo {
     --promo-height: 29.75rem;
@@ -1677,8 +1694,13 @@ main {
     }
 
     @media (mobile.$phone < width <=mobile.$tablet) {
-        &__content p {
-            white-space: nowrap;
+        &__content {
+            width: max-content;
+            max-width: 100%;
+
+            h2, p {
+                white-space: nowrap;
+            }
         }
     }
 
@@ -1847,12 +1869,14 @@ main {
         display: flex;
         flex-direction: column;
         align-items: flex-start;
+        min-width: 0;
     }
 
     &__product-name {
         @include heading-20-sb;
         font-size: 1.125rem;
         word-break: keep-all;
+        overflow-wrap: anywhere;
     }
 
     &__product-variant {
@@ -1883,6 +1907,12 @@ main {
         border-radius: $radius-sm;
         background-color: $neutral-color-700;
         color: $neutral-color-white;
+    }
+
+    @media (width > mobile.$tablet) {
+        &__product-img {
+            width: min(40%, 16.5rem);
+        }
     }
 }
 
