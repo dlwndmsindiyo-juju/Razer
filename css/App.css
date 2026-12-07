@@ -86,7 +86,7 @@ main {
   color: #ffffff;
 }
 .header__gnb {
-  height: 4rem;
+  height: 5rem;
   background-color: #171717;
 }
 .header__inner {
@@ -155,8 +155,8 @@ main {
 }
 .header__icon {
   display: block;
-  width: 1.5rem;
-  height: 1.5rem;
+  width: 2rem;
+  height: 2rem;
 }
 .header__icon img {
   width: 100%;
@@ -407,7 +407,7 @@ main {
 }
 .mega-menu {
   position: absolute;
-  top: 4rem;
+  top: 5rem;
   left: 0;
   z-index: 2;
   width: 100%;
@@ -687,7 +687,7 @@ main {
 
 .search-overlay {
   position: absolute;
-  top: 4rem;
+  top: 5rem;
   left: 0;
   z-index: 2;
   width: 100%;

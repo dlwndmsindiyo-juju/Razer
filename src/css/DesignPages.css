@@ -1574,7 +1574,7 @@ a.design-support:hover {
 @media (min-width: 87.5rem) {
   .design-cart__checkout {
     position: sticky;
-    top: 7rem;
+    top: 8rem;
     align-self: start;
   }
 }
@@ -4355,7 +4355,7 @@ input.mypage__wishlist-select:disabled {
 }
 @media (min-width: 87.5rem) {
   .pay__side {
-    top: 7rem;
+    top: 8rem;
   }
 }
 
