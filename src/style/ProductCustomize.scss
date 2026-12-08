@@ -50,6 +50,23 @@
 
     }
 
+    &--product {
+        padding-block: clamp(0.75rem, 2vh, 1.5rem);
+
+        .keyboard-customize__heading {
+            margin-bottom: clamp(0.75rem, 2vh, 1.5rem);
+        }
+
+        .keyboard-customize__workspace {
+            height: clamp(10rem, calc(var(--keyboard-workspace-height, 55svh) - 1rem), 42rem);
+            min-height: 0;
+        }
+
+        .keyboard-customize__stage {
+            min-height: 0;
+        }
+    }
+
     &__viewer {
         overflow: hidden;
         border: 0.0625rem solid $neutral-color-500;

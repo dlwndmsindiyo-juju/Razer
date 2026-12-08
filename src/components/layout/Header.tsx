@@ -25,6 +25,7 @@ export const Header = () => {
     const [menuOpen, setMenuOpen] = useState(false);
     const isMenuOpen = Boolean(openGroup) && menuOpen;
     const closeOverlay = () => setOverlay(undefined);
+    const [promoVisible, setPromoVisible] = useState(true);
     const [mobileOpen, setMobileOpen] = useState(false); // 태블릿 · 모바일 햄버거 메뉴
     const closeMobile = useCallback(() => setMobileOpen(false), []);
     const toggleOverlay = (id: string) => {
@@ -113,13 +114,17 @@ export const Header = () => {
             </div>
 
             {/* 프로모션 바 (GNB 아래) · 좁은 화면에서는 글자가 옆으로 흘러감 */}
-            <div className="header__promo">
+            {promoVisible && <div className="header__promo">
                 <div className="header__promo-track">
                     <p className="header__promo-text">{promoBarText}</p>
                     <p className="header__promo-text header__promo-copy" aria-hidden="true">{promoBarText}</p>
                 </div>
                 <p className="header__promo-short">{promoBarShortText}</p>
-            </div>
+                <button type="button" className="header__promo-close" aria-label="무료배송 안내 닫기"
+                    onClick={() => setPromoVisible(false)}>
+                    <img src="/icons/ui/close.svg" alt="" />
+                </button>
+            </div>}
             <MobileMenu open={mobileOpen} onClose={closeMobile} />
 
             {/* GNB 서브 메뉴 (열고 닫을 때 아래로 스르륵) */}

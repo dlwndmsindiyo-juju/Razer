@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { getProductById, getSeriesProducts } from "../../data/productData";
 import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview";
@@ -91,6 +91,7 @@ function ProductViewer({ product }: { product: Product }) {
         return variantFeel ? [{ variant, feel: variantFeel }] : [];
     });
     const stage = useRef<HTMLDivElement>(null);
+    const toolbar = useRef<HTMLDivElement>(null);
     const captureButton = useRef<HTMLButtonElement>(null);
     const scene = useRef<SceneControls | null>(null);
     const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("switch");
@@ -163,11 +164,38 @@ function ProductViewer({ product }: { product: Product }) {
         setPanelOpen(false);
         setLastKey("");
     }
+    useLayoutEffect(() => {
+        const workspace = stage.current?.parentElement;
+        const controls = toolbar.current;
+        if (!workspace || !controls) return;
+
+        const fitWorkspace = () => {
+            const top = workspace.getBoundingClientRect().top + window.scrollY;
+            const available = window.innerHeight - top - controls.offsetHeight;
+            workspace.style.setProperty("--keyboard-workspace-height", `${available}px`);
+        };
+
+        const observer = new ResizeObserver(fitWorkspace);
+        observer.observe(controls);
+        if (workspace.parentElement?.previousElementSibling) {
+            observer.observe(workspace.parentElement.previousElementSibling);
+        }
+        const header = document.querySelector(".header");
+        if (header) observer.observe(header);
+        window.addEventListener("resize", fitWorkspace);
+        fitWorkspace();
+        return () => {
+            observer.disconnect();
+            window.removeEventListener("resize", fitWorkspace);
+            workspace.style.removeProperty("--keyboard-workspace-height");
+        };
+    }, []);
+
     const status = error || (!preview ? "이 상품의 3D 모델을 준비 중이에요." : !ready ? "3D 모델을 불러오는 중이에요." : "");
     const canChangeLighting = ready && canLight;
 
     return (
-        <section className="keyboard-customize">
+        <section className="keyboard-customize keyboard-customize--product">
             <div className="keyboard-customize__heading">
                 <div>
                     <h2>{product.title}</h2>
@@ -259,7 +287,7 @@ function ProductViewer({ product }: { product: Product }) {
                         </aside>
                     </div>}
                 </div>
-                <div className="keyboard-customize__toolbar">
+                <div className="keyboard-customize__toolbar" ref={toolbar}>
                     <div className="keyboard-customize__views" aria-label="보기 각도">
                         {views.map(angle => (
                             <button key={angle.id} type="button" disabled={!ready} aria-pressed={view === angle.id} onClick={() => changeView(angle.id)}>

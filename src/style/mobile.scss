@@ -2243,18 +2243,6 @@ $phone: 699px;
 // App.scss 맨 아래에서 @include mobile.app-tablet-phone($reveal-duration, $reveal-ease)
 // =========================================================
 @mixin app-tablet-phone($reveal-duration, $reveal-ease) {
-  @media (max-width: $tablet) {
-    #root {
-      display: flex;
-      flex-direction: column;
-      min-height: 100dvh;
-
-      >main {
-        flex: 1 0 auto;
-      }
-    }
-  }
-
   @media ($phone < width <=$tablet) {
     .footer {
       .footer__group-title {

@@ -204,12 +204,23 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
         controls.minDistance = span * .46;
         controls.maxDistance = span * 4;
         controls.maxPolarAngle = Math.PI * .51;
+        const corners = [bounds.min.x, bounds.max.x].flatMap(x =>
+            [bounds.min.y, bounds.max.y].flatMap(y =>
+                [bounds.min.z, bounds.max.z].map(z => new Vector3(x, y, z).sub(center))));
         let currentView = "hero";
         function setView(view) {
             currentView = view;
             controls.target.copy(center);
-            const distance = span * Math.max(view === "hero" ? 1.25 : 1.4, 1.65 / camera.aspect);
-            camera.position.copy(center).add(new Vector3(...angles[view]).normalize().multiplyScalar(distance));
+            const direction = new Vector3(...angles[view]).normalize();
+            const right = new Vector3().crossVectors(camera.up, direction).normalize();
+            const up = new Vector3().crossVectors(direction, right);
+            const vertical = Math.tan(MathUtils.degToRad(camera.fov / 2));
+            const horizontal = vertical * camera.aspect;
+            const distance = Math.max(...corners.map(corner => corner.dot(direction) + Math.max(
+                Math.abs(corner.dot(right)) / (horizontal * .72),
+                Math.abs(corner.dot(up)) / (vertical * .76),
+            )));
+            camera.position.copy(center).addScaledVector(direction, distance);
             controls.update();
             needsRender = true;
         }
