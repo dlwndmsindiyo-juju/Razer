@@ -4349,10 +4349,13 @@ input.mypage__wishlist-select {
             color: v.$neutral-color-white;
             color-scheme: dark;
             font: inherit;
+            transition: border-color 0.2s;
 
+            // 선택(포커스)하면 바깥 링 없이 원래 테두리 색만 바뀜
+            &:focus,
             &:focus-visible {
-                outline: 0.125rem solid v.$main-primary-color;
-                outline-offset: 0.125rem;
+                outline: none;
+                border-color: v.$main-primary-color;
             }
         }
 
@@ -4365,10 +4368,8 @@ input.mypage__wishlist-select {
             padding-right: 2.25rem;
             background: v.$body-bg url('/icons/down-arrow.svg') right 0.75rem center / 1.25rem no-repeat;
             cursor: pointer;
-            transition: border-color 0.2s;
 
-            &:hover,
-            &:focus {
+            &:hover:not(:focus, [aria-expanded='true']) {
                 border-color: v.$neutral-color-100;
             }
 

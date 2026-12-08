@@ -309,6 +309,50 @@ $phone: 699px;
       &__reset {
         justify-self: start;
       }
+
+      // 위치 · 직무 분야: 선택 칸 글자 14 · 펼친 목록 글자 12 (반쪽 폭이라 작게)
+      &__location-toggle {
+        @include v.body-14-r;
+      }
+
+      &__location-panel {
+        padding: 0.75rem;
+
+        >label,
+        legend {
+          @include v.caption-12-r;
+        }
+
+        input[type='search'] {
+          @include v.caption-12-r;
+          height: 2rem;
+        }
+
+        fieldset {
+          margin: 0.625rem 0;
+        }
+      }
+
+      &__location-options {
+        label,
+        p {
+          @include v.caption-12-r;
+          gap: 0.5rem;
+          padding: 0.5rem 0.25rem;
+        }
+
+        input {
+          flex: none;
+          width: 0.875rem;
+          height: 0.875rem;
+        }
+      }
+
+      &__location-actions button {
+        @include v.caption-12-r;
+        min-height: 2.25rem;
+        padding-inline: 0.625rem;
+      }
     }
   }
 
