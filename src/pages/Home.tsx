@@ -3,6 +3,7 @@ import { HomeNewArrivals } from "../components/home/HomeNewArrivals";
 import { HomeProPick } from "../components/home/HomeProPick";
 import { HomeBest } from "../components/home/HomeBest";
 import { HomeCategory } from "../components/home/HomeCategory";
+import { HomeCustomBanner } from "../components/home/HomeCustomBanner";
 import { HomePromoBanner } from "../components/home/HomePromoBanner";
 import { HomeSetup } from "../components/home/HomeSetup";
 import { HomeFeatures } from "../components/home/HomeFeatures";
@@ -15,6 +16,7 @@ export const Home = () => {
             <HomeNewArrivals />
             <HomeProPick />
             <HomeBest />
+            <HomeCustomBanner />
             <HomeCategory />
             <HomePromoBanner />
             <HomeSetup />

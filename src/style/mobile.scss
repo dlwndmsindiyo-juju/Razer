@@ -1175,13 +1175,53 @@ $phone: 699px;
     }
 
     .design-cart__row {
-      grid-template-columns: auto minmax(0, 1fr);
+      grid-template-columns: auto minmax(0, 1fr) auto;
+      gap: 0.75rem;
     }
 
+    // 삭제 X: 상품 줄 오른쪽 위 (상품명과 같은 높이)
     .design-cart__end {
-      grid-column: 2;
-      grid-template-columns: 1fr auto;
-      align-items: center;
+      grid-column: 3;
+      grid-row: 1;
+      align-self: start;
+    }
+
+    // 주문 금액 박스 · 주문하기 버튼: 한 단계씩 작게
+    .design-checkout .design-cart__checkout {
+      .pay-panel {
+        padding: 1.5rem;
+      }
+
+      .pay-panel__title {
+        @include v.heading-20-sb; // 24 → 20
+      }
+
+      .pay-total span {
+        @include v.caption-12-r; // 14 → 12
+      }
+
+      .pay-total b {
+        @include v.body-16-sb; // 20 → 16
+      }
+
+      .pay-total__sum :is(span, strong) {
+        @include v.heading-20-sb; // 24 → 20
+      }
+
+      .design-cart__submit {
+        @include v.body-16-sb; // 20 → 16
+        height: 3.5rem; // 66 → 56
+      }
+    }
+
+    // 체크박스 (전체선택 · 상품별) 살짝 작게: 20 → 16
+    .design-cart input[type="checkbox"] {
+      width: 1rem;
+      height: 1rem;
+
+      &:checked {
+        background-size: 0.6875rem;
+      }
     }
   }
 
@@ -2137,6 +2177,22 @@ $phone: 699px;
       --promo-height: 8.625rem;
       margin-top: 1.5rem;
 
+    }
+
+    // ---------- 커스터마이징 배너: 높이를 키워 가운데 위주로 · 버튼 작게 ----------
+    .home-custom {
+      margin-top: 1.5rem;
+
+      &__image {
+        aspect-ratio: 328 / 180;
+      }
+
+      &__cta {
+        @include v.label-12-sb;
+        bottom: 1rem;
+        width: 10rem;
+        height: 2.25rem;
+      }
     }
 
     // ---------- 서비스 안내: 4개 한 줄 (아이콘 칸 + 이름) ----------

@@ -1315,7 +1315,8 @@ main {
 @media (prefers-reduced-motion: reduce) {
 
     .home-hero__btn,
-    .pd-gallery__customize {
+    .pd-gallery__customize,
+    .home-custom__cta {
         animation: none;
     }
 }
@@ -1546,6 +1547,34 @@ main {
 // ---------- 4. 가장 많이 사용하는 제품 ----------
 .home-best {
     margin-top: 6.0625rem;
+}
+
+// ---------- 커스터마이징 배너 (1680 x 569 · 아래 가운데 그라데이션 버튼 326 x 50) ----------
+.home-custom {
+    @include container;
+    position: relative;
+    margin-top: 5.875rem;
+    overflow: hidden;
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1680 / 569;
+        object-fit: cover;
+    }
+
+    // 커스터마이징 버튼 공용 (그라데이션 흐름 + 은은한 빛) · 크기 · 글자만 시안대로
+    &__cta {
+        @include customize-btn;
+        @include label-14-sb;
+        position: absolute;
+        left: 50%;
+        bottom: 2.5rem;
+        width: 20.375rem;
+        height: 3.125rem;
+        transform: translateX(-50%);
+    }
 }
 
 // ---------- 5. 카테고리 (좌 686 x 653 / 우 2x2 472 x 316) · 누끼 이미지 ----------

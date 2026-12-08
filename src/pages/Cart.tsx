@@ -20,6 +20,7 @@ export function Cart() {
     const [excluded, setExcluded] = useState<number[]>([]);
     const [showSummary, setShowSummary] = useState(true);
     const [removeId, setRemoveId] = useState<number | null>(null);
+    const [removeSelected, setRemoveSelected] = useState(false); // 선택 삭제 확인 창
     const [toast, setToast] = useState("");
     const pendingRemoval = items.find(({ id }) => id === removeId);
     const summaryId = useId();
@@ -57,8 +58,13 @@ export function Cart() {
         <section className="design-panel design-cart">
             <h1 className="design-visually-hidden">장바구니</h1>
             {syncNotice}
-            <label><input type="checkbox" checked={available.length > 0 && selection.length === available.length}
-                disabled={!available.length} onChange={(event) => setExcluded(event.target.checked ? [] : items.map(({ id }) => id))} /> 전체선택</label>
+            {/* 전체선택 · 선택 삭제 */}
+            <div className="design-cart__toolbar">
+                <label><input type="checkbox" checked={available.length > 0 && selection.length === available.length}
+                    disabled={!available.length} onChange={(event) => setExcluded(event.target.checked ? [] : items.map(({ id }) => id))} /> 전체선택</label>
+                <button type="button" className="design-cart__remove-selected" disabled={!selection.length}
+                    onClick={() => setRemoveSelected(true)}>선택 삭제</button>
+            </div>
             {items.map((item) => <div className="design-cart__row" key={item.id}>
                 <input type="checkbox" aria-label={item.title + " 선택"} disabled={item.price === null}
                     checked={item.price !== null && !excluded.includes(item.id)}
@@ -119,6 +125,18 @@ export function Cart() {
                 setExcluded((previous) => previous.filter((id) => id !== pendingRemoval.id));
                 setRemoveId(null);
                 setToast("장바구니에서 제품을 삭제했습니다.");
+            }} />}
+        {removeSelected && <ConfirmModal title="선택한 상품을 삭제할까요?"
+            text={selection.length === 1 ? selection[0].title : `${selection[0]?.title} 외 ${selection.length - 1}개`}
+            confirmLabel="삭제" danger onClose={() => {
+                setRemoveSelected(false);
+                setToast("상품 삭제를 취소했습니다.");
+            }} onConfirm={() => {
+                const ids = selection.map(({ id }) => id);
+                ids.forEach(removeItem);
+                setExcluded((previous) => previous.filter((id) => !ids.includes(id)));
+                setRemoveSelected(false);
+                setToast(`장바구니에서 제품 ${ids.length}개를 삭제했습니다.`);
             }} />}
         {removalToast}
     </div>;
