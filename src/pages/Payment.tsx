@@ -35,6 +35,7 @@ const orderErrorMessages: Readonly<Record<string, string>> = {
     "commerce-network": "주문 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.",
     "commerce-invalid-response": "주문 서버의 응답을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.",
     "commerce-unavailable": "주문 저장 서버를 일시적으로 이용할 수 없어요. 잠시 후 다시 시도해 주세요.",
+    "commerce-not-configured": "주문 서버 설정(관리자 키)이 아직 준비되지 않았어요. 관리자에게 문의해 주세요.",
 };
 
 const won = (value: number) => value.toLocaleString("ko-KR") + " 원";

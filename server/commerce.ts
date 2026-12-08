@@ -1,5 +1,8 @@
 import process from "node:process";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
+import type { ServiceAccount } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import type { Firestore } from "firebase-admin/firestore";
@@ -23,14 +26,32 @@ class CommerceError extends Error {
     }
 }
 
-function services() {
+// 관리자 키: FIREBASE_SERVICE_ACCOUNT_JSON(키 내용) → FIREBASE_SERVICE_ACCOUNT_PATH(파일 경로) → server/serviceAccountKey.json 순서로 찾는다.
+// 키가 없으면 예전에는 cert({})가 이름 없는 Error를 던져 원인이 숨겨졌으므로, 무엇이 빠졌는지 서버 로그에 남긴다.
+function serviceAccount() {
+    const inline = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+    const path = resolve(process.env.FIREBASE_SERVICE_ACCOUNT_PATH?.trim() || "server/serviceAccountKey.json");
+    const source = inline ? "FIREBASE_SERVICE_ACCOUNT_JSON" : existsSync(path) ? path : "";
+    if (!source) {
+        console.error(`Commerce not configured: FIREBASE_SERVICE_ACCOUNT_JSON 이 비어 있고 ${path} 파일도 없습니다.`);
+        throw new CommerceError("commerce-not-configured", 503);
+    }
+    try {
+        const key = JSON.parse(inline || readFileSync(path, "utf8")) as ServiceAccount & Record<string, unknown>;
+        if (typeof key.project_id !== "string" || typeof key.client_email !== "string" || typeof key.private_key !== "string") throw new Error("missing fields");
+        return key;
+    } catch (error) {
+        console.error(`Commerce not configured: ${source} 의 관리자 키를 읽을 수 없습니다 (${error instanceof Error ? error.message : "unknown"}).`);
+        throw new CommerceError("commerce-not-configured", 503);
+    }
+}
+
+export function services() {
     const name = "commerce";
     const projectId = process.env.GCLOUD_PROJECT;
     const emulator = process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST && projectId?.startsWith("demo-");
     const app = getApps().find((entry) => entry.name === name) ??
-        initializeApp(emulator ? { projectId } : {
-            credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "{}")),
-        }, name);
+        initializeApp(emulator ? { projectId } : { credential: cert(serviceAccount()) }, name);
     return { auth: getAuth(app), db: getFirestore(app) };
 }
 
@@ -342,7 +363,8 @@ export async function commerce(request: Request) {
     } catch (error) {
         if (error instanceof CommerceError) return respond({ error: error.code }, error.status);
         if (error instanceof SyntaxError) return respond({ error: "invalid-request" }, 400);
-        console.error("Commerce request failed", error instanceof Error ? error.name : "unknown");
+        // 이름만 남기면 원인을 알 수 없으므로 메시지 · 코드 · 위치까지 남긴다 (응답에는 여전히 내보내지 않음)
+        console.error("Commerce request failed", error);
         return respond({ error: "commerce-unavailable" }, 503);
     }
 }
