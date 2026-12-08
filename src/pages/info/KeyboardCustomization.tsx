@@ -2,9 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { findCollab, getCollabPath, isCollabOpen } from "../../data/collabData";
 import { customizationDesignFilters } from "../../data/customData";
-import { heroCustomizeProductId } from "../../data/homeData";
-import { getKeyboardCustomizePath } from "../../data/keyboardPreview";
-import { getProductById, productData } from "../../data/productData";
+import { keyboardBuilderPath } from "../../data/keyboardPreview";
 
 const assetPath = "/images/customize/keyboard";
 type Filter = typeof customizationDesignFilters[number];
@@ -32,9 +30,6 @@ const collections: readonly KeyboardCollection[] = [
 ];
 
 const thumbnail = ({ slug }: KeyboardCollection) => assetPath + "/" + slug + (slug === "zenless-zone-zero" ? ".svg" : ".webp");
-const editorProduct = getProductById(heroCustomizeProductId);
-const editorPath = (editorProduct && getKeyboardCustomizePath(editorProduct))
-    ?? productData.map(getKeyboardCustomizePath).find(Boolean);
 
 export function KeyboardCustomization() {
     const [filter, setFilter] = useState<Filter>("전체");
@@ -63,7 +58,7 @@ export function KeyboardCustomization() {
             {building ? (
                 <div className="mouse-customization__featured">
                     <img src={assetPath + "/create-background.webp"} alt="여러 색상과 키캡으로 꾸민 키보드" width={1439} height={694} />
-                    {editorPath && <Link className="btn btn--primary" to={editorPath}>커스터마이징</Link>}
+                    <Link className="btn btn--primary" to={keyboardBuilderPath}>커스터마이징</Link>
                 </div>
             ) : selected && preview && collectionPath ? (
                 <>

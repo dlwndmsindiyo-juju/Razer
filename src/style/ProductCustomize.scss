@@ -728,3 +728,725 @@
 
 // 태블릿 · 모바일 (style/mobile.scss product-customize) · 기본 규칙 뒤에 두어 덮어쓰게
 @include mobile.product-customize;
+
+@media (width > mobile.$phone) {
+    @media (max-width: mobile.$tablet) {
+    .keyboard-customize--integrated {
+        .keyboard-customize__viewer {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            overflow: visible;
+        }
+
+        .keyboard-customize__workspace {
+            display: contents;
+        }
+
+        .keyboard-customize__stage {
+            order: 1;
+            height: clamp(10rem, calc(var(--keyboard-workspace-height, 55svh) - 1rem), 36.9rem);
+            background: radial-gradient(ellipse at center, $neutral-color-canvas, $body-bg 85%);
+        }
+
+        .keyboard-customize__toolbar {
+            order: 2;
+        }
+
+        .keyboard-customize__aside {
+            position: static;
+            display: block;
+            order: 3;
+        }
+
+        .keyboard-customize__toggle {
+            position: absolute;
+            z-index: 3;
+            inset: 1rem 1rem auto auto;
+        }
+
+        .keyboard-customize__panel {
+            width: 100%;
+            padding: 0;
+            margin-top: 1.5rem;
+            background: $neutral-color-canvas;
+        }
+
+        .keyboard-customize__panel[hidden] {
+            display: none;
+        }
+    }
+
+    }
+
+    @media (max-width: mobile.$tablet) {
+        .keyboard-customize--integrated,
+        .keyboard-customize.custom-studio.custom-studio--integrated {
+            width: calc(100% - 2 * clamp(1rem, 2vw, 2rem));
+        }
+    }
+
+    .studio-editor,
+    .keyboard-customize.custom-studio.custom-studio--mouse-editor .keyboard-customize__panel {
+        --editor-unit: 1rem;
+
+        @media (max-width: mobile.$tablet) {
+            --editor-unit: calc(1rem * #{mobile.$tablet + 1px} / 100vw);
+        }
+        --editor-control-height: calc(2.75 * var(--editor-unit));
+    }
+
+    .studio-editor {
+        display: grid;
+        grid-template-columns: minmax(5.25rem, 15%) minmax(0, 1fr);
+        grid-template-rows: 1fr auto;
+        column-gap: calc(0.75 * var(--editor-unit));
+        min-height: calc(35 * var(--editor-unit));
+        padding: calc(2.25 * var(--editor-unit)) calc(3 * var(--editor-unit)) calc(1.5 * var(--editor-unit));
+    }
+
+    .studio-editor__nav {
+        display: grid;
+        align-content: start;
+        gap: calc(0.5 * var(--editor-unit));
+    }
+
+    .studio-device-label {
+        display: block;
+        margin-bottom: calc(1.25 * var(--editor-unit));
+        color: $neutral-color-100;
+        font-size: var(--editor-unit);
+        text-align: center;
+    }
+
+    .studio-editor .studio-editor__nav button {
+        min-height: calc(3.5 * var(--editor-unit));
+        color: $neutral-color-100;
+        background: transparent;
+
+        &[aria-pressed="true"] {
+            color: $neutral-color-white;
+            background: $neutral-color-700;
+        }
+    }
+
+    .keyboard-customize.custom-studio.custom-studio--integrated .keyboard-customize__panel {
+        min-height: calc(35 * var(--editor-unit));
+        grid-template-rows: repeat(19, min-content) minmax(0, 1fr) auto;
+        background: $neutral-color-canvas;
+
+        .custom-studio__step-actions {
+            grid-row: 21;
+            margin-top: calc(1.5 * var(--editor-unit));
+        }
+    }
+
+    .studio-editor__body > h2 {
+        margin: 0 0 calc(1.75 * var(--editor-unit));
+        font-size: calc(1.25 * var(--editor-unit));
+        font-weight: $font-weight-semibold;
+    }
+
+    .studio-editor__body p,
+    .studio-lettering label,
+    .studio-option-title,
+    .studio-option-block > p {
+        font-size: calc(0.875 * var(--editor-unit));
+        margin-bottom: calc(0.5 * var(--editor-unit));
+    }
+
+    .studio-option-block + .studio-option-block,
+    .studio-option-block + .studio-editor__split,
+    .studio-option-block + .studio-option-title {
+        margin-top: calc(1.5 * var(--editor-unit));
+    }
+
+    .studio-editor button,
+    .studio-editor button[aria-pressed="true"],
+    .studio-lettering button,
+    .keyboard-customize.custom-studio.custom-studio--mouse-editor .studio-option-row button {
+        font-size: calc(0.875 * var(--editor-unit));
+    }
+
+    .studio-editor__line,
+    .studio-option-row,
+    .studio-selection {
+        display: flex;
+        gap: calc(0.75 * var(--editor-unit));
+        align-items: center;
+    }
+
+    .studio-editor__line {
+        justify-content: space-between;
+    }
+
+    .studio-option-row {
+        align-items: stretch;
+    }
+
+    .studio-editor .studio-option-row button,
+    .studio-lettering .studio-option-row button,
+    .keyboard-customize.custom-studio.custom-studio--mouse-editor .studio-option-row button {
+        flex: 1;
+        min-width: 0;
+        min-height: var(--editor-control-height);
+        padding: calc(0.25 * var(--editor-unit));
+        color: $neutral-color-white;
+        background: transparent;
+        text-align: center;
+
+        &[aria-pressed="true"] {
+            border-color: $neutral-color-white;
+        }
+    }
+
+    .studio-editor .studio-key-layouts button,
+    .studio-editor .studio-key-switches button {
+        min-height: calc(5 * var(--editor-unit));
+        background: $neutral-color-700;
+
+        img {
+            object-fit: contain;
+        }
+    }
+
+    .studio-key-layouts button {
+        flex-direction: column;
+
+        img {
+            max-width: 90%;
+            max-height: calc(2 * var(--editor-unit));
+        }
+    }
+
+    .studio-key-switches {
+        button {
+            gap: calc(0.75 * var(--editor-unit));
+        }
+
+        img {
+            width: calc(2.5 * var(--editor-unit));
+            height: calc(2.5 * var(--editor-unit));
+        }
+
+        small {
+            display: block;
+        }
+    }
+
+    .studio-editor__split,
+    .studio-lettering__controls {
+        display: grid;
+        grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+        gap: calc(0.75 * var(--editor-unit));
+    }
+
+    .studio-lettering__controls {
+        grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    }
+
+    .studio-editor__line button {
+        background: transparent;
+    }
+
+    .studio-color-grid {
+        display: grid;
+        grid-template-columns: repeat(9, minmax(0, 1fr));
+        gap: calc(0.5 * var(--editor-unit));
+
+        button {
+            padding: 0;
+            aspect-ratio: 1;
+            max-width: calc(2.75 * var(--editor-unit));
+            border: 0.125rem solid transparent;
+            background: var(--swatch, transparent);
+
+            &:hover:not(:disabled) {
+                background: var(--swatch, $neutral-color-700);
+                filter: brightness(1.15);
+            }
+
+            &[aria-pressed="true"] {
+                border-color: $neutral-color-white;
+            }
+        }
+
+        img {
+            display: block;
+            max-width: 100%;
+        }
+    }
+
+    .studio-lettering label {
+        display: grid;
+        gap: calc(0.5 * var(--editor-unit));
+    }
+
+    .studio-lettering input:not([type="color"]) {
+        min-width: 0;
+        width: 100%;
+        min-height: var(--editor-control-height);
+        padding: calc(0.5 * var(--editor-unit));
+        border: 0.0625rem solid $neutral-color-300;
+        border-radius: $radius-sm;
+        color: $neutral-color-white;
+        background: $neutral-color-500;
+    }
+
+    .studio-lettering .studio-color-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+        margin-top: calc(0.75 * var(--editor-unit));
+    }
+
+    .studio-lettering .studio-upload {
+        position: relative;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: calc(0.75 * var(--editor-unit));
+        min-height: calc(7.25 * var(--editor-unit));
+        border: 0.0625rem dashed $neutral-color-300;
+        color: $neutral-color-100;
+        cursor: pointer;
+
+        small { display: block; }
+
+        input {
+            position: absolute;
+            inset: 0;
+            opacity: 0;
+            cursor: pointer;
+        }
+
+        &:focus-within {
+            outline: 0.125rem solid $main-primary-color;
+        }
+    }
+
+    .studio-editor .studio-upload__actions {
+        gap: calc(0.25 * var(--editor-unit));
+
+        button {
+            background: $neutral-color-700;
+            border-color: $neutral-color-500;
+        }
+
+        img { max-width: 90%; }
+    }
+
+    .studio-lettering__controls {
+        margin-top: calc(1 * var(--editor-unit));
+    }
+
+    .keyboard-customize.custom-studio .studio-lettering__controls .custom-studio__sticker-actions {
+        display: grid;
+        width: 100%;
+        max-width: calc(12 * var(--editor-unit));
+        justify-self: stretch;
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+        gap: calc(0.375 * var(--editor-unit));
+        margin: 0;
+    }
+
+    .keyboard-customize.custom-studio.custom-studio--integrated .custom-studio__sticker-actions button {
+        width: var(--editor-control-height);
+        height: var(--editor-control-height);
+        max-width: 100%;
+        padding: 0;
+        border: 0.0625rem solid $neutral-color-500;
+        background: $neutral-color-700;
+    }
+
+    .custom-studio__sticker-actions button img {
+        max-width: 100%;
+        width: calc(1.25 * var(--editor-unit));
+        height: auto;
+
+        &[data-transform="2"] { transform: scaleX(-1); }
+        &[data-transform="4"] { transform: rotate(90deg); }
+        &[data-transform="5"] { transform: rotate(180deg); }
+        &[data-transform="6"] { transform: rotate(-90deg); }
+    }
+
+    .studio-selection {
+        margin-block: calc(0.75 * var(--editor-unit));
+
+        img {
+            width: calc(2.5 * var(--editor-unit));
+            height: calc(2.5 * var(--editor-unit));
+            object-fit: contain;
+        }
+
+        button {
+            margin-inline-start: auto;
+        }
+    }
+
+    .studio-editor .studio-light-effects button {
+        flex-direction: column;
+        min-height: calc(4.5 * var(--editor-unit));
+        font-size: calc(0.75 * var(--editor-unit));
+
+        span {
+            width: 100%;
+            height: calc(1.5 * var(--editor-unit));
+            border-radius: $radius-sm;
+            background: linear-gradient(90deg, $main-primary-color, #04b9da, #ab39cf);
+            mask: repeating-linear-gradient(90deg, #000 0 11%, transparent 11% 14%);
+        }
+
+        &[data-effect="Static"] span { background: $main-primary-color; }
+        &[data-effect="Off"] span { background: $neutral-color-500; }
+    }
+
+    .studio-editor__color {
+        display: grid;
+        align-content: start;
+        gap: calc(0.5 * var(--editor-unit));
+        margin-block: calc(0.5 * var(--editor-unit));
+
+        input {
+            width: 100%;
+            min-height: calc(3 * var(--editor-unit));
+        }
+    }
+
+    .studio-editor__ranges label {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        margin-bottom: calc(0.75 * var(--editor-unit));
+
+        input {
+            grid-column: 1 / -1;
+            width: 100%;
+            accent-color: $main-primary-color;
+        }
+    }
+
+    .studio-editor__footer {
+        grid-column: 1 / -1;
+        display: flex;
+        align-items: center;
+        gap: calc(0.75 * var(--editor-unit));
+        margin-top: calc(1.5 * var(--editor-unit));
+        padding-top: calc(0.625 * var(--editor-unit));
+        border-top: 0.0625rem solid $neutral-color-500;
+
+        span {
+            margin-inline-end: auto;
+            color: $neutral-color-100;
+            font-size: calc(0.75 * var(--editor-unit));
+
+            small { display: block; }
+        }
+
+        button {
+            min-height: var(--editor-control-height);
+        }
+    }
+
+    .studio-editor__footer button:not(.studio-editor__primary) {
+        background: transparent;
+        color: $neutral-color-100;
+    }
+
+    .studio-editor .studio-editor__primary {
+        width: min(35%, calc(12.1875 * var(--editor-unit)));
+        background: $main-primary-color;
+        color: $neutral-color-black;
+        font-weight: $font-weight-semibold;
+
+        &:hover:not(:disabled) {
+            background: $main-primary-color;
+            filter: brightness(0.9);
+        }
+    }
+}
+
+
+@media (width > mobile.$tablet) {
+    .keyboard-customize--integrated {
+        .keyboard-customize__panel {
+            width: min(44rem, 75%);
+            padding: 0;
+            background: $neutral-color-canvas;
+        }
+    }
+
+    .keyboard-customize.custom-studio.custom-studio--integrated {
+        .keyboard-customize__aside {
+            width: min(44rem, 48%);
+            justify-content: flex-start;
+        }
+
+        .keyboard-customize__panel {
+            display: grid;
+            grid-template-columns: minmax(5.25rem, 15%) minmax(0, 1fr);
+            grid-auto-rows: min-content;
+            width: 100%;
+            min-height: 0;
+            max-height: 100%;
+            column-gap: 0.75rem;
+            padding: 2rem;
+            background: $neutral-color-canvas;
+
+            > * { grid-column: 2; }
+
+            h2 {
+                font-size: 1.25rem;
+            }
+        }
+
+        .custom-studio__step-nav {
+            display: grid;
+            grid-column: 1;
+            grid-row: 1 / span 20;
+            align-content: start;
+            gap: 0.5rem;
+            min-width: 0;
+
+            button {
+                background: transparent;
+                color: $neutral-color-100;
+
+                &[aria-pressed="true"] {
+                    color: $neutral-color-white;
+                    background: $neutral-color-700;
+                }
+            }
+        }
+
+        .custom-studio__swatches,
+        .custom-studio__tiles,
+        .custom-studio__stickers {
+            width: 100%;
+            max-width: none;
+        }
+
+        .custom-studio__swatches {
+            grid-template-columns: repeat(9, minmax(0, 1fr));
+        }
+
+        .custom-studio__tiles,
+        .custom-studio__stickers {
+            grid-template-columns: repeat(8, minmax(0, 1fr));
+        }
+
+        .custom-studio__step-actions {
+            grid-column: 1 / -1;
+            margin-top: 1rem;
+
+            .custom-studio__step-current,
+            .custom-studio__step-reset {
+                display: initial;
+            }
+        }
+    }
+}
+
+@media (width > mobile.$phone) {
+    .keyboard-customize--builder,
+    main:has(> .keyboard-customize--builder) > .breadcrumb {
+        --builder-unit: 1rem;
+        width: min(60rem, calc(100% - 4 * var(--builder-unit)));
+
+        @media (max-width: mobile.$tablet) {
+            --builder-unit: calc(1rem * #{mobile.$tablet + 1px} / 100vw);
+            width: calc(100% - 4 * var(--builder-unit));
+        }
+    }
+
+    main:has(> .keyboard-customize--builder) > .breadcrumb {
+        margin-block: calc(2 * var(--builder-unit)) calc(2.5 * var(--builder-unit));
+        font-size: calc(.625 * var(--builder-unit));
+        line-height: calc(var(--builder-unit));
+    }
+
+    .keyboard-customize--builder {
+        padding: 0;
+
+        .keyboard-customize__heading {
+            margin-bottom: calc(2.5 * var(--builder-unit));
+
+            h1 {
+                margin: 0;
+                font-size: calc(2 * var(--builder-unit));
+                line-height: 1.25;
+            }
+        }
+
+        .keyboard-customize__viewer {
+            display: flex;
+            flex-direction: column;
+            border: 0;
+            overflow: visible;
+        }
+
+        .keyboard-customize__banner {
+            height: calc(2.375 * var(--builder-unit));
+            border-radius: $radius-md $radius-md 0 0;
+            background: url('/images/customs/editor-tools/keyboard-builder-banner.png') center / 114.22% 100% no-repeat;
+        }
+
+        .keyboard-customize__workspace {
+            display: contents;
+        }
+
+        .keyboard-customize__stage {
+            order: 1;
+            height: auto;
+            aspect-ratio: 704 / 322;
+            background: $body-bg url('/images/customs/editor-tools/keyboard-builder-backdrop.png') center bottom / 127.7% 111.8% no-repeat;
+        }
+
+        .keyboard-customize__toolbar {
+            order: 2;
+            min-height: calc(4 * var(--builder-unit));
+            padding: calc(.625 * var(--builder-unit)) var(--builder-unit);
+            border-radius: 0 0 $radius-md $radius-md;
+        }
+
+        .keyboard-customize__views,
+        .keyboard-customize__actions {
+            gap: calc(.5 * var(--builder-unit));
+
+            button {
+                min-height: calc(2.75 * var(--builder-unit));
+                font-size: calc(.875 * var(--builder-unit));
+
+                &[aria-pressed="true"] {
+                    background: $main-primary-color;
+                    color: $neutral-color-black;
+                }
+            }
+        }
+
+        .keyboard-customize__views button {
+            min-width: calc(5.375 * var(--builder-unit));
+        }
+
+        .keyboard-customize__actions button {
+            min-width: calc(8 * var(--builder-unit));
+        }
+
+        .keyboard-customize__aside {
+            order: 3;
+            position: static;
+            display: block;
+            margin-top: calc(3.25 * var(--builder-unit));
+        }
+
+        .keyboard-customize__panel {
+            width: 100%;
+            margin: 0;
+            padding: 0;
+            background: $neutral-color-700;
+            border-radius: $radius-md $radius-md 0 0;
+        }
+
+        .studio-editor .studio-option-row button[aria-pressed="true"] {
+            border-color: transparent;
+            background: linear-gradient($neutral-color-700, $neutral-color-700) padding-box,
+                linear-gradient(110deg, $main-primary-color, #00ffce) border-box;
+        }
+    }
+}
+
+.keyboard-customize--builder .keyboard-customize__model {
+    display: grid;
+    gap: .375rem;
+    min-width: 0;
+    max-width: 55%;
+    font-size: calc(.875 * var(--builder-unit));
+
+    details {
+        position: relative;
+        z-index: 4;
+        border: 0.0625rem solid $neutral-color-500;
+        border-radius: $radius-sm;
+        background: $neutral-color-panel;
+
+        &[open] summary::after {
+            transform: rotate(180deg);
+        }
+    }
+
+    summary,
+    button {
+        display: flex;
+        align-items: center;
+        justify-content: flex-start;
+        min-height: calc(2.75 * var(--builder-unit));
+        padding: calc(.625 * var(--builder-unit)) calc(.875 * var(--builder-unit));
+        font: inherit;
+        cursor: pointer;
+    }
+
+    summary {
+        gap: calc(.625 * var(--builder-unit));
+        list-style: none;
+
+        &::-webkit-details-marker {
+            display: none;
+        }
+
+        span {
+            min-width: 0;
+            overflow: hidden;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+        }
+
+        &::after {
+            content: "";
+            flex: none;
+            width: var(--builder-unit);
+            height: var(--builder-unit);
+            margin-inline-start: auto;
+            background: url("/icons/chevron-down.svg") center / contain no-repeat;
+        }
+    }
+
+    ul {
+        position: absolute;
+        inset: 100% -0.0625rem auto;
+        max-height: min(22rem, 50vh);
+        overflow: auto;
+        margin: 0;
+        padding: 0;
+        list-style: none;
+        border: 0.0625rem solid $neutral-color-500;
+        border-radius: 0 0 $radius-sm $radius-sm;
+        background: $neutral-color-panel;
+    }
+
+    button {
+        width: 100%;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        text-align: start;
+
+        &:hover:not(:disabled),
+        &[aria-pressed="true"] {
+            background: $neutral-color-canvas;
+            font: inherit;
+        }
+    }
+}
+
+.studio-light-settings {
+    min-inline-size: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    transition: opacity .2s ease;
+
+    &:disabled {
+        opacity: .4;
+
+        button:disabled {
+            opacity: 1;
+        }
+    }
+}

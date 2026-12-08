@@ -224,7 +224,7 @@ function mouseModel(bodyColor, shell, shellOnly, redraw) {
     return model;
 }
 
-function compositeArtwork(image, baseColor, finish, sticker, stickerImage) {
+function compositeArtwork(image, baseColor, finish, sticker, stickerImage, lettering) {
     const canvas = document.createElement("canvas");
     const scale = image ? Math.min(1, 2048 / Math.max(image.width, image.height)) : 1;
     canvas.width = image ? Math.round(image.width * scale) : 512;
@@ -249,9 +249,29 @@ function compositeArtwork(image, baseColor, finish, sticker, stickerImage) {
     if (sticker && stickerImage) {
         const width = canvas.width * sticker.scale;
         const height = width * stickerImage.height / stickerImage.width;
+        context.save();
         context.translate(canvas.width * sticker.x, canvas.height * sticker.y);
         context.rotate(sticker.rotation * Math.PI / 180);
         context.drawImage(stickerImage, -width / 2, -height / 2, width, height);
+        context.restore();
+    }
+    if (lettering?.text.trim()) {
+        context.save();
+        context.translate(canvas.width * lettering.x, canvas.height * lettering.y);
+        context.rotate(lettering.rotation * Math.PI / 180);
+        const fontSize = Math.round(canvas.width * lettering.scale * 0.34);
+        context.font = `700 ${fontSize}px sans-serif`;
+        context.textAlign = "center";
+        context.textBaseline = "middle";
+        context.fillStyle = lettering.color;
+        if (lettering.outline) {
+            context.strokeStyle = lettering.outline;
+            context.lineWidth = Math.max(2, fontSize * 0.12);
+            context.lineJoin = "round";
+            context.strokeText(lettering.text.trim(), 0, 0, canvas.width * 0.84);
+        }
+        context.fillText(lettering.text.trim(), 0, 0, canvas.width * 0.84);
+        context.restore();
     }
     return canvas;
 }
@@ -326,10 +346,10 @@ export function mountCustomStudio(host, options) {
     let disposed = false;
     let textureRequest = 0;
     const draw = () => { if (!disposed) renderer.render(scene, camera); };
-    const setTexture = async (url, design, notify, finish, sticker) => {
+    const setTexture = async (url, design, notify, finish, sticker, lettering) => {
         const current = ++textureRequest;
         const base = isMouse ? mouseColors[design] ?? mouseColors.black : 0x242527;
-        if (!url && !finish && !sticker) {
+        if (!url && !finish && !sticker && !lettering?.text.trim()) {
             surface.map?.dispose();
             surface.map = null;
             surface.color.setHex(base);
@@ -338,12 +358,14 @@ export function mountCustomStudio(host, options) {
             return;
         }
         try {
-            const [image, stickerImage] = await Promise.all([
+            const [artworkResult, stickerResult] = await Promise.allSettled([
                 url ? loadArtwork(url) : undefined,
                 sticker ? loadArtwork(sticker.src) : undefined,
             ]);
             if (disposed || current !== textureRequest) return;
-            const texture = new THREE.CanvasTexture(compositeArtwork(image, base, finish, sticker, stickerImage));
+            const image = artworkResult.status === "fulfilled" ? artworkResult.value : undefined;
+            const stickerImage = stickerResult.status === "fulfilled" ? stickerResult.value : undefined;
+            const texture = new THREE.CanvasTexture(compositeArtwork(image, base, finish, sticker, stickerImage, lettering));
             texture.colorSpace = THREE.SRGBColorSpace;
             texture.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy());
             surface.map?.dispose();
@@ -351,7 +373,7 @@ export function mountCustomStudio(host, options) {
             surface.color.setHex(0xffffff);
             surface.needsUpdate = true;
             draw();
-            notify("ready");
+            notify(artworkResult.status === "rejected" || stickerResult.status === "rejected" ? "error" : "ready");
         } catch {
             if (!disposed && current === textureRequest) notify("error");
         }

@@ -51,3 +51,7 @@ export function getKeyboardCustomizePath(product: Product) {
         ? keyboardActions.customizeTo(product.id)
         : undefined;
 }
+// Razer Korea Huntsman line page, "제품군 소개".
+export const keyboardBuilderProductIds = [1021, 1025, 1027, 1010, 1006, 1011, 1053, 1055, 1057, 1017, 1013, 1015] as const;
+export const getKeyboardBuilderPath = (productId: number) => `/info/promotion/custom/editor/keyboards/${productId}`;
+export const keyboardBuilderPath = getKeyboardBuilderPath(keyboardBuilderProductIds[0]);

@@ -1,39 +1,26 @@
-import { useEffect, useLayoutEffect, useRef, useState } from "react";
-import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
-import { getProductById, getSeriesProducts } from "../../data/productData";
-import { getProductPreview, isKeyboardProduct } from "../../data/keyboardPreview";
-import { keyboardActions } from "../../data/detailData";
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
+import { Link, Navigate, useMatch, useNavigate, useParams } from "react-router-dom";
+import { getProductById } from "../../data/productData";
+import { getKeyboardSoundSrc } from "../../data/keyboardSound";
+import { getKeyboardBuilderPath, getProductPreview, isKeyboardProduct, keyboardBuilderPath, keyboardBuilderProductIds } from "../../data/keyboardPreview";
 import { getCustomConfig } from "../../data/customData";
 import { CustomStudio } from "./CustomStudio";
 import { customizeImages } from "../../data/pageImages";
 import { useMediaQuery } from "../../types/useMediaQuery";
 import type { Product } from "../../types/product";
-import type { mountKeyboardScene, SwitchFeel, ViewAngle } from "./keyboardScene";
+import { KeyboardEditorOptions } from "./KeyboardEditorOptions";
+import { useRequireMember } from "../../types/useRequireMember";
+import { useCartStore } from "../../store/useCartStore";
+import { InlineToast } from "../../components/common/InlineToast";
+import type { KeyboardAppearance, KeyboardLighting, mountKeyboardScene, SwitchFeel, ViewAngle } from "./keyboardScene";
 import "../../style/ProductCustomize.scss";
 
-const tabs = [
-    { id: "size", label: "사이즈", icon: "keyboard" },
-    { id: "switch", label: "스위치", icon: "switch" },
-    { id: "connection", label: "연결", icon: "plug" },
-    { id: "rgb", label: "Chroma RGB", icon: "spark" },
-    { id: "media", label: "미디어 키", icon: "media" },
-] as const;
 const views: { id: ViewAngle; label: string }[] = [
     { id: "hero", label: "기본 각도" },
     { id: "top", label: "상단" },
     { id: "left", label: "왼쪽" },
     { id: "right", label: "오른쪽" },
 ];
-const feelLabels = { clicky: "클릭키", tactile: "택타일", linear: "리니어" };
-const compatibleOptionLabels = ["색상 / 디자인", "키보드 레이아웃"];
-const iconPaths = {
-    keyboard: "M10 8H10.01M12 12H12.01M14 8H14.01M16 12H16.01M18 8H18.01M6 8H6.01M7 16H17M8 12H8.01M4 4H20C20.5304 4 21.0391 4.21071 21.4142 4.58579C21.7893 4.96086 22 5.46957 22 6V18C22 18.5304 21.7893 19.0391 21.4142 19.4142C21.0391 19.7893 20.5304 20 20 20H4C3.46957 20 2.96086 19.7893 2.58579 19.4142C2.21071 19.0391 2 18.5304 2 18V6C2 5.46957 2.21071 4.96086 2.58579 4.58579C2.96086 4.21071 3.46957 4 4 4Z", // public/icons/ui/keyboard.svg
-    switch: "M4 4h16v16H4zM10 7h4v3h3v4h-3v3h-4v-3H7v-4h3z",
-    plug: "M8 3v5m8-5v5M6 8h12v3a6 6 0 0 1-6 6v4m0-4a6 6 0 0 1-6-6z",
-    spark: "m12 2 2.8 7.2L22 12l-7.2 2.8L12 22l-2.8-7.2L2 12l7.2-2.8z",
-    media: "M4 4h16v16H4zM10 8l6 4-6 4z",
-};
-
 function getSpecs(product: Product) {
     const read = (code: string) => (product.technicalSpecifications ?? [])
         .flatMap(group => group.features).find(feature => feature.code === code)?.values ?? [];
@@ -64,44 +51,51 @@ function getSpecs(product: Product) {
 
 type SceneControls = Parameters<Parameters<typeof mountKeyboardScene>[2]["onReady"]>[0];
 
-function ProductViewer({ product }: { product: Product }) {
+const builderViews: typeof views = [views[0], views[1], { id: "left", label: "측면" }];
+const builderLayoutModels = [1025, 1027, 1006];
+const switchSample: Record<SwitchFeel, string> = {
+    clicky: "/sounds/keyboards/mechanical-gen3-green.wav",
+    linear: "/sounds/keyboards/mechanical-gen3-yellow.wav",
+    tactile: "/sounds/keyboards/mechanical-gen3-orange.wav",
+};
+
+function ProductViewer({ product, builder }: { product: Product; builder: boolean }) {
     const navigate = useNavigate();
-    const { state } = useLocation();
     const isKeyboard = product.category === "keyboards";
     const preview = getProductPreview(product);
     const modelUrl = preview?.src;
+    const soundSrc = builder ? getKeyboardSoundSrc(product) : undefined;
     const specs = getSpecs(product);
-    const feel = specs.feel;
+    const feel = specs.feel ?? (builder ? "linear" : undefined);
+    const requireMember = useRequireMember();
+    const previewFeel = useRef<SwitchFeel | undefined>(undefined);
+    const appearanceRef = useRef<KeyboardAppearance | null>(null);
+    const lightingRef = useRef<KeyboardLighting | null>(null);
+    const [editorToast, setEditorToast] = useState("");
+    const [editorReset, setEditorReset] = useState(0);
+    useEffect(() => {
+        if (!editorToast) return;
+        const timeout = window.setTimeout(() => setEditorToast(""), 2500);
+        return () => window.clearTimeout(timeout);
+    }, [editorToast]);
+    const layoutName = [product.title, ...specs.values.size].join(" ");
+    const layout = product.id === 1021 || /tenkeyless|\bTKL\b|텐키리스/i.test(layoutName) ? 1
+        : product.series === "joro" || /compact|mini|\b[67]5%/i.test(layoutName) ? 2 : 0;
+    const compactLayout = builder && layout === 2 ? (/65%/.test(layoutName) ? "65% Compact" : "60% Compact") : undefined;
     const supportsLighting = product.specs?.chroma ?? specs.values.rgb.some(value => /chroma/i.test(value));
     const lightingFallback = product.id === 1091 ? "lavender" : (isKeyboard && supportsLighting) || product.id === 1090 ? "rainbow" : undefined;
     const edgeLighting = product.series === "blackwidow-v4-pro";
     const lightColor = product.series === "joro" ? "#44d62c" : undefined;
-    const visibleOptions = compatibleOptionLabels.flatMap(label => {
-        const option = product.selectedOptions?.find(item => item.label === label);
-        return option ? [option] : [];
-    });
-    const originalId = typeof state?.originalId === "number" ? state.originalId : product.id;
-    const choices = (isKeyboard ? getSeriesProducts(product) : []).flatMap(variant => {
-        const model = getProductPreview(variant);
-        if (variant.id !== product.id && (!model || model.sample || !compatibleOptionLabels.every(label => {
-            const selected = product.selectedOptions?.find(option => option.label === label)?.value;
-            return selected && variant.selectedOptions?.some(option => option.label === label && option.value === selected);
-        }))) return [];
-        const variantFeel = getSpecs(variant).feel;
-        return variantFeel ? [{ variant, feel: variantFeel }] : [];
-    });
     const stage = useRef<HTMLDivElement>(null);
     const toolbar = useRef<HTMLDivElement>(null);
     const captureButton = useRef<HTMLButtonElement>(null);
     const scene = useRef<SceneControls | null>(null);
-    const [tab, setTab] = useState<(typeof tabs)[number]["id"]>("switch");
     const [view, setView] = useState<ViewAngle>("hero");
-    const [panelOpen, setPanelOpen] = useState(false);
+    const [panelOpen, setPanelOpen] = useState(builder);
     const [ready, setReady] = useState(false);
     const [canType, setCanType] = useState(false);
     const [canLight, setCanLight] = useState(false);
     const [capture, setCapture] = useState(false);
-    const [lighting, setLighting] = useState(true);
     const [lastKey, setLastKey] = useState("");
     const [error, setError] = useState("");
 
@@ -119,12 +113,17 @@ function ProductViewer({ product }: { product: Product }) {
         };
         void import("./keyboardScene").then(({ mountKeyboardScene }) => mountKeyboardScene(container, modelUrl, {
             signal: controller.signal,
-            getFeel: () => feel,
+            getFeel: () => previewFeel.current ?? feel,
             lightingFallback,
             edgeLighting,
             lightColor,
+            builder,
+            modelId: builder ? product.id : undefined,
+            getSoundSrc: builder ? () => previewFeel.current ? switchSample[previewFeel.current] : soundSrc : undefined,
             onReady: controls => {
                 scene.current = controls;
+                if (appearanceRef.current) controls.setAppearance(appearanceRef.current);
+                if (lightingRef.current) controls.setLightingOptions(lightingRef.current);
                 setCanType(controls.canType);
                 setCanLight(controls.canLight);
                 setReady(true);
@@ -142,35 +141,49 @@ function ProductViewer({ product }: { product: Product }) {
             controller.abort();
             scene.current = null;
         };
-    }, [modelUrl, feel, lightingFallback, edgeLighting, lightColor]);
+    }, [modelUrl, feel, lightingFallback, edgeLighting, lightColor, builder, soundSrc, product.id]);
+
+    const applyAppearance = useCallback((value: KeyboardAppearance) => {
+        appearanceRef.current = value;
+        scene.current?.setAppearance(value);
+    }, []);
+    const applyLighting = (value: KeyboardLighting | null) => {
+        lightingRef.current = value;
+        scene.current?.setLightingOptions(value);
+    };
+    const addKeyboard = () => {
+        if (!requireMember("장바구니는 로그인 후 이용할 수 있어요.")) return;
+        const cart = useCartStore.getState();
+        if (cart.items.some(item => item.id === product.id)) {
+            cart.removeItem(product.id);
+            setEditorToast("장바구니 담기를 취소했습니다.");
+            return;
+        }
+        cart.addItem(product);
+        setEditorToast("장바구니에 제품을 담았습니다.");
+    };
 
     function changeView(next: ViewAngle) {
         scene.current?.setView(next);
         setView(next);
     }
-    function updateLighting(enabled: boolean) {
-        scene.current?.setLighting(enabled);
-        setLighting(enabled);
-    }
     function reset() {
-        if (originalId !== product.id) {
-            navigate(keyboardActions.customizeTo(originalId), { replace: true });
-            return;
-        }
         scene.current?.setCapture(false);
+        previewFeel.current = undefined;
+        applyLighting(null);
+        setEditorReset(version => version + 1);
         changeView("hero");
-        updateLighting(true);
-        setTab("switch");
-        setPanelOpen(false);
+        setPanelOpen(builder);
         setLastKey("");
     }
     useLayoutEffect(() => {
+        if (builder) return;
         const workspace = stage.current?.parentElement;
         const controls = toolbar.current;
         if (!workspace || !controls) return;
 
         const fitWorkspace = () => {
-            const top = workspace.getBoundingClientRect().top + window.scrollY;
+            const top = (stage.current ?? workspace).getBoundingClientRect().top + window.scrollY;
             const available = window.innerHeight - top - controls.offsetHeight;
             workspace.style.setProperty("--keyboard-workspace-height", `${available}px`);
         };
@@ -189,19 +202,44 @@ function ProductViewer({ product }: { product: Product }) {
             window.removeEventListener("resize", fitWorkspace);
             workspace.style.removeProperty("--keyboard-workspace-height");
         };
-    }, []);
+    }, [builder]);
 
     const status = error || (!preview ? "이 상품의 3D 모델을 준비 중이에요." : !ready ? "3D 모델을 불러오는 중이에요." : "");
     const canChangeLighting = ready && canLight;
 
     return (
-        <section className="keyboard-customize keyboard-customize--product">
+        <section className={`keyboard-customize keyboard-customize--product keyboard-customize--integrated${builder ? " keyboard-customize--builder" : ""}`}>
             <div className="keyboard-customize__heading">
                 <div>
-                    <h2>{product.title}</h2>
+                    {builder ? <h1>키보드 직접 만들기</h1> : <h2>{product.title}</h2>}
                 </div>
+                {builder && <div className="keyboard-customize__model">
+                    <span id="keyboard-builder-model-label">모델 선택</span>
+                    <details onBlur={event => {
+                        if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
+                    }} onKeyDown={event => {
+                        if (event.key !== "Escape" || !event.currentTarget.open) return;
+                        event.currentTarget.open = false;
+                        event.currentTarget.querySelector("summary")?.focus();
+                    }}>
+                        <summary aria-labelledby="keyboard-builder-model-label keyboard-builder-model-value">
+                            <span id="keyboard-builder-model-value">{product.title}</span>
+                        </summary>
+                        <ul aria-labelledby="keyboard-builder-model-label">
+                            {keyboardBuilderProductIds.map(id => <li key={id}>
+                                <button type="button" aria-pressed={id === product.id} onClick={event => {
+                                    const dropdown = event.currentTarget.closest("details");
+                                    if (dropdown) dropdown.open = false;
+                                    dropdown?.querySelector("summary")?.focus({ preventScroll: true });
+                                    if (id !== product.id) void navigate(getKeyboardBuilderPath(id), { state: { keepScroll: true } });
+                                }}>{getProductById(id)?.title}</button>
+                            </li>)}
+                        </ul>
+                    </details>
+                </div>}
             </div>
             <div className="keyboard-customize__viewer">
+                {builder && <div className="keyboard-customize__banner" aria-hidden="true" />}
                 <div className="keyboard-customize__workspace">
                     <div
                         className="keyboard-customize__stage"
@@ -221,7 +259,7 @@ function ProductViewer({ product }: { product: Product }) {
                         {preview?.sample && <p className="keyboard-customize__sample">BlackWidow V4 Pro 샘플 모델</p>}
                     </div>
                     {isKeyboard && <div className="keyboard-customize__aside">
-                        <button
+                        {!builder && <button
                             type="button"
                             className="keyboard-customize__toggle"
                             aria-expanded={panelOpen}
@@ -229,67 +267,21 @@ function ProductViewer({ product }: { product: Product }) {
                             onClick={() => setPanelOpen(open => !open)}
                         >
                             {panelOpen ? "옵션 닫기" : "커스텀하기"}
-                        </button>
+                        </button>}
                         <aside className="keyboard-customize__panel" id="keyboard-product-panel" hidden={!panelOpen}>
-                            <h2>제품 필터</h2>
-                            <div className="keyboard-customize__tabs" aria-label="제품 정보">
-                                {tabs.map(item => (
-                                    <button key={item.id} type="button" aria-pressed={tab === item.id} onClick={() => setTab(item.id)}>
-                                        <svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" aria-hidden="true">
-                                            <path d={iconPaths[item.icon]} />
-                                        </svg>
-                                        {item.label}
-                                    </button>
-                                ))}
-                            </div>
-                            <ul className="keyboard-customize__values">
-                                {(specs.values[tab].length ? specs.values[tab] : ["확인된 사양이 없어요."]).map(value => (
-                                    <li key={value}>{value}</li>
-                                ))}
-                            </ul>
-                            {tab === "switch" && choices.length > 0 && (
-                                <>
-                                    <div className="keyboard-customize__switches" aria-label="스위치 옵션">
-                                        {choices.map(choice => (
-                                            <button
-                                                key={choice.variant.id}
-                                                type="button"
-                                                className={`keyboard-customize__feel keyboard-customize__feel--${choice.feel}`}
-                                                aria-pressed={choice.variant.id === product.id}
-                                                onClick={() => {
-                                                    if (choice.variant.id !== product.id) {
-                                                        navigate(keyboardActions.customizeTo(choice.variant.id), { state: { originalId } });
-                                                    }
-                                                }}
-                                            >
-                                                <span aria-hidden="true" />{feelLabels[choice.feel]}
-                                            </button>
-                                        ))}
-                                    </div>
-                                    {canType && <p className="keyboard-customize__sound-note">체험용 합성 타건음</p>}
-                                </>
-                            )}
-                            {tab === "rgb" && canChangeLighting && (
-                                <button type="button" aria-pressed={lighting} onClick={() => updateLighting(!lighting)}>
-                                    {lighting ? "조명 끄기" : "조명 켜기"}
-                                </button>
-                            )}
-                            {visibleOptions.length > 0 && (
-                                <ul className="keyboard-customize__selected">
-                                    {visibleOptions.map(option => (
-                                        <li key={option.label}>
-                                            <span className="keyboard-customize__selected-label">{option.label}</span>
-                                            <span className="keyboard-customize__selected-value">{option.value}</span>
-                                        </li>
-                                    ))}
-                                </ul>
-                            )}
+                            <KeyboardEditorOptions key={editorReset} layout={layout} compactLayout={compactLayout} initialFeel={feel ?? "tactile"}
+                                onLayout={builder ? index => {
+                                    if (index !== layout) void navigate(getKeyboardBuilderPath(builderLayoutModels[index]), { state: { keepScroll: true } });
+                                } : undefined}
+                                canLight={canChangeLighting} onFeel={value => { previewFeel.current = value; }}
+                                onSound={() => scene.current?.previewSound()} onAppearance={applyAppearance} onLighting={applyLighting}
+                                onReset={reset} onAdd={addKeyboard} />
                         </aside>
                     </div>}
                 </div>
                 <div className="keyboard-customize__toolbar" ref={toolbar}>
                     <div className="keyboard-customize__views" aria-label="보기 각도">
-                        {views.map(angle => (
+                        {(builder ? builderViews : views).map(angle => (
                             <button key={angle.id} type="button" disabled={!ready} aria-pressed={view === angle.id} onClick={() => changeView(angle.id)}>
                                 {angle.label}
                             </button>
@@ -299,13 +291,16 @@ function ProductViewer({ product }: { product: Product }) {
                         {lastKey ? `입력 · ${lastKey}` : ""}
                     </span>
                     <div className="keyboard-customize__actions">
-                        <button type="button" onClick={reset}>초기화</button>
+                        {!builder && <button type="button" onClick={reset}>초기화</button>}
+                        {builder && <button type="button" disabled={!ready} onClick={() => scene.current?.previewSound()}>타건음 듣기</button>}
                         {isKeyboard && <button type="button" ref={captureButton} disabled={!canType} aria-pressed={capture} onClick={() => scene.current?.setCapture(!capture)}>
                             {capture ? "입력 체험 종료" : "키 입력 체험"}
                         </button>}
                     </div>
                 </div>
             </div>
+            {editorToast && <InlineToast floating text={editorToast} onClose={() => setEditorToast("")}
+                action={editorToast.includes("담았습니다") ? <Link to="/cart">장바구니 보기</Link> : undefined} />}
         </section>
     );
 }
@@ -324,14 +319,18 @@ function CustomizeUnavailable() {
 
 export function ProductCustomize() {
     const { category, productId } = useParams();
+    const builder = Boolean(useMatch("/info/promotion/custom/editor/keyboards/:productId"));
     const isPhone = useMediaQuery("(max-width: 699px)");
     if (isPhone) return <CustomizeUnavailable />;
     const product = /^\d+$/.test(productId ?? "") ? getProductById(Number(productId)) : undefined;
+    if (builder && !keyboardBuilderProductIds.some(id => id === product?.id)) {
+        return <Navigate to={keyboardBuilderPath} replace />;
+    }
     // 마우스 · 마우스 패드 커스텀 (Razer Customs · Orochi V2 · Gigantus V2)
     const custom = product && product.category === category ? getCustomConfig(product) : undefined;
-    if (product && custom) return <CustomStudio key={product.id} product={product} config={custom} />;
+    if (!builder && product && custom) return <CustomStudio key={product.id} product={product} config={custom} />;
     if (!product || product.category !== category || !isKeyboardProduct(product) || !getProductPreview(product)) {
         return <section className="keyboard-customize"><h1>3D로 볼 수 있는 상품을 찾을 수 없어요.</h1><Link to="/search">전체 상품 보기</Link></section>;
     }
-    return <ProductViewer key={product.id} product={product} />;
+    return <ProductViewer key={`${product.id}:${builder}`} product={product} builder={builder} />;
 }
