@@ -801,6 +801,10 @@ a.design-support:hover {
 }
 
 // 왜 제품을 등록해야할까요? (아이콘 왼쪽 · 2열)
+.design-warranty__pagination {
+    display: none;
+}
+
 .design-warranty__benefits {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));

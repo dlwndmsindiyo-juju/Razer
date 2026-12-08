@@ -738,6 +738,37 @@ $phone: 699px;
       .design-warranty__benefits {
         grid-template-columns: 1fr;
         gap: 1.5rem;
+        padding-bottom: 0;
+        scroll-behavior: smooth;
+
+        @media (prefers-reduced-motion: reduce) {
+          scroll-behavior: auto;
+        }
+      }
+
+      .design-warranty__pagination {
+        display: flex;
+        justify-content: center;
+        margin-top: 0.75rem;
+
+        button {
+          display: grid;
+          place-items: center;
+          width: 2rem;
+          height: 2rem;
+
+          &::before {
+            width: 0.4375rem;
+            height: 0.4375rem;
+            border-radius: v.$radius-pill;
+            background: v.$neutral-color-300;
+            content: "";
+          }
+
+          &[aria-current="true"]::before {
+            background: v.$main-primary-color;
+          }
+        }
       }
 
       .design-warranty__benefits>div {
@@ -1184,6 +1215,7 @@ $phone: 699px;
     }
 
     .design-warranty__field {
+      height: 2.125rem;
       padding: 0.125rem;
     }
 
