@@ -545,11 +545,6 @@ a.design-support:hover {
     }
 }
 
-// 지원 페이지 모바일 고정 탭 → PC · 태블릿에서는 숨김 (style/mobile.scss support-phone)
-.support-tabs {
-    display: none;
-}
-
 .design-search {
     display: block;
     width: min(100% - 3rem, 58rem);
