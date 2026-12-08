@@ -8,12 +8,14 @@ import { MobileMenu } from "./MobileMenu";
 import { promoBarShortText, promoBarText } from "../../data/navData";
 import { useCartStore } from "../../store/useCartStore";
 import { useAuthStore } from "../../store/useAuthStore";
+import { useLoginNotice } from "../../store/useLoginNotice";
 
 export const Header = () => {
     const { pathname, key } = useLocation();
     const signedIn = useAuthStore((state) => Boolean(state.user));
     const cartCount = useCartStore((state) => state.items.reduce((total, item) => total + item.count, 0));
     const hasCartCount = signedIn && cartCount > 0;
+    const showLoginNotice = useLoginNotice((state) => state.show);
     const [overlay, setOverlay] = useState<{ location: string; id: string }>();
     const openId = overlay?.location === key ? overlay.id : undefined;
     const openGroup = gnbMenus.find(({ slug }) => slug === openId);
@@ -104,7 +106,13 @@ export const Header = () => {
                             <img src="/icons/search.svg" alt="" />
                         </button>
                         <Link to="/cart" className="header__icon header__icon--cart"
-                            aria-label={hasCartCount ? `장바구니 ${cartCount}개` : "장바구니"}>
+                            aria-label={hasCartCount ? `장바구니 ${cartCount}개` : "장바구니"}
+                            onClick={(event) => {
+                                // 로그인 전에는 장바구니로 가지 않고 안내만
+                                if (signedIn) return;
+                                event.preventDefault();
+                                showLoginNotice("장바구니는 로그인 후 이용할 수 있어요.", "/cart");
+                            }}>
                             <img src="/icons/cart.svg" alt="" />
                             {hasCartCount && <span className="header__cart-count" aria-hidden="true">{cartCount > 99 ? "99+" : cartCount}</span>}
                         </Link>

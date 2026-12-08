@@ -23,7 +23,7 @@ export function BuyButton({ productId, label = "구입", className = "collection
     const product = getProductById(productId);
     if (!product) return null;
     return <button type="button" className={className} onClick={() => {
-        if (!requireMember()) return;
+        if (!requireMember("구매는 로그인 후 이용할 수 있어요.")) return;
         addItem(product);
         navigate("/cart");
     }}>{label}</button>;

@@ -131,6 +131,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
     }, [toast]);
 
     const toggleCart = () => {
+        if (!requireMember("장바구니는 로그인 후 이용할 수 있어요.")) return;
         const cart = useCartStore.getState();
         if (cart.items.some(({ id }) => id === product.id)) {
             cart.removeItem(product.id);
@@ -142,6 +143,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
     };
 
     const buyNow = () => {
+        if (!requireMember("구매는 로그인 후 이용할 수 있어요.")) return;
         setPurchaseOpen(true);
     };
 
@@ -166,7 +168,7 @@ const ProductDetails = ({ product }: { product: Product }) => {
     };
 
     async function changeHeart() {
-        if (savingHeart || !requireMember()) return;
+        if (savingHeart || !requireMember("찜하기는 로그인 후 이용할 수 있어요.")) return;
         setSavingHeart(true);
         try {
             await toggleHeart(product);

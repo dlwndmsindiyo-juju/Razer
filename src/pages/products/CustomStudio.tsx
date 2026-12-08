@@ -4,6 +4,7 @@ import { InlineToast } from "../../components/common/InlineToast";
 import { getProductById } from "../../data/productData";
 import { choiceImage, customCartId, customCollections, getCustomArtwork, mouseFinishes, type CustomArtwork, type CustomChoice, type CustomConfig, type MouseSticker } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
+import { useRequireMember } from "../../types/useRequireMember";
 import type { Product } from "../../types/product";
 import { MouseFinishOptions, MouseStickerOptions } from "./MouseEditorOptions";
 
@@ -68,6 +69,7 @@ function ChoiceTile({ artwork, selected, onSelect }: {
 
 export function CustomStudio({ product, config }: { product: Product; config: CustomConfig }) {
     const addCustomItem = useCartStore((state) => state.addCustomItem);
+    const requireMember = useRequireMember();
     const isMouse = config.kind === "mouse";
     const { pathname, search } = useLocation();
     const [searchParams, setSearchParams] = useSearchParams();
@@ -251,6 +253,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     };
 
     const addToCart = () => {
+        if (!requireMember("장바구니는 로그인 후 이용할 수 있어요.")) return;
         const keys = isMouse ? [config.key, color?.key ?? "", bodyPrint?.key ?? "none", shell?.key ?? "none"] : [config.key, size?.key ?? "", design?.key ?? ""];
         if (finishIndex !== undefined) keys.push(`finish-${finishIndex}`);
         if (sticker) keys.push([sticker.id, sticker.x, sticker.y, sticker.scale, sticker.rotation].join(":"));
