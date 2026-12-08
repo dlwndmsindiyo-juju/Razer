@@ -3,12 +3,12 @@ import { cert, getApps, initializeApp } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import type { Firestore } from "firebase-admin/firestore";
-import { getProductById } from "../src/data/productData";
-import { getCustomConfig } from "../src/data/customData";
-import { getFreeShippingBenefit, gradeCouponDiscount, gradeForSpend, welcomeCoupon } from "../src/data/membershipData";
+import { getProductById } from "../src/data/productData.js";
+import { getCustomConfig } from "../src/data/customData.js";
+import { getFreeShippingBenefit, gradeCouponDiscount, gradeForSpend, welcomeCoupon } from "../src/data/membershipData.js";
 import type { MembershipRewards } from "../src/data/membershipData";
-import { getShippingAmounts, subtotal } from "../src/data/checkoutData";
-import { requestTransitions } from "../src/data/commerceData";
+import { getShippingAmounts, subtotal } from "../src/data/checkoutData.js";
+import { requestTransitions } from "../src/data/commerceData.js";
 import type { CommerceRequest, PlaceOrder, RequestStatus } from "../src/data/commerceData";
 import type { CartItem, Order } from "../src/types/product";
 

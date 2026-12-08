@@ -24,6 +24,19 @@ const addressLines = (address: string) => {
     return [zip ? base.slice(zip[0].length) : base, rest.join(", "), zip ? `(${zip[1]})` : ""].filter(Boolean);
 };
 
+const orderErrorMessages: Readonly<Record<string, string>> = {
+    "login-required": "로그인 세션을 확인할 수 없어요. 다시 로그인한 뒤 주문해 주세요.",
+    "invalid-address": "배송지의 받는 분 이름, 연락처, 주소를 확인해 주세요.",
+    "invalid-items": "주문 상품의 정보나 수량이 올바르지 않아요. 장바구니에서 상품을 다시 선택해 주세요.",
+    "invalid-order": "주문 번호 또는 금액이 올바르지 않아요. 주문 화면을 다시 열어 주세요.",
+    "invalid-request": "서버가 주문 요청을 처리할 수 없어요. 주문 화면을 새로고침해 주세요.",
+    "request-too-large": "주문 요청의 크기 제한을 넘었어요. 상품을 나눠 주문해 주세요.",
+    "commerce-timeout": "주문 서버의 응답이 지연됐어요. 잠시 후 같은 화면에서 다시 시도해 주세요.",
+    "commerce-network": "주문 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.",
+    "commerce-invalid-response": "주문 서버의 응답을 확인할 수 없어요. 잠시 후 다시 시도해 주세요.",
+    "commerce-unavailable": "주문 저장 서버를 일시적으로 이용할 수 없어요. 잠시 후 다시 시도해 주세요.",
+};
+
 const won = (value: number) => value.toLocaleString("ko-KR") + " 원";
 const digits = (value: string) => value.replace(/\D/g, "");
 const formatPhone = (value: string) => {
@@ -94,8 +107,8 @@ export function Payment() {
     const defaultAddress = addresses.find((item) => item.isDefault) ?? addresses[0];
     const address = addresses.find((item) => item.id === addressId) ?? defaultAddress;
     const buyer = buyerInput ?? {
-        name: defaultAddress?.name ?? "",
-        phone: digits(user?.phone || defaultAddress?.phone || ""),
+        name: address?.name ?? "",
+        phone: digits(address?.phone ?? user?.phone ?? ""),
     };
     const buyerValid = !!buyer.name.trim() && digits(buyer.phone).length >= 10;
 
@@ -149,6 +162,9 @@ export function Payment() {
         setError("");
         if (!buyerValid) return setError("주문자 정보를 정확히 입력해 주세요.");
         if (!address) return setError("배송지를 추가해 주세요.");
+        if (!address.name.trim() || digits(address.phone).length < 10 || !address.address.trim()) {
+            return setError(orderErrorMessages["invalid-address"]);
+        }
         if (!agreed) return setError("주문 진행에 동의해 주세요.");
         submitting.current = true;
         setSaving(true);
@@ -182,11 +198,13 @@ export function Payment() {
                 setCouponUnavailable(true);
                 setSelectedCoupon(NO_COUPON);
                 setError("WELCOME 쿠폰이 이미 사용됐어요. 변경된 결제 금액을 확인해 주세요.");
-            } else if (error instanceof Error && error.message === "shipping-coupon-unavailable") {
+            } else if (code === "shipping-coupon-unavailable") {
                 setShippingCouponUnavailable(true);
                 setError("첫 주문 무료배송 혜택을 적용할 수 없어요. 변경된 결제 금액을 확인해 주세요.");
             } else {
-                setError("주문을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
+                setError(Object.hasOwn(orderErrorMessages, code)
+                    ? orderErrorMessages[code]
+                    : "주문 처리 중 확인되지 않은 오류가 발생했어요. 문제가 계속되면 고객지원에 문의해 주세요.");
             }
         } finally {
             submitting.current = false;
