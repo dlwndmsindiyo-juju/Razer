@@ -1,5 +1,18 @@
 import { auth } from "../firebase/firebase";
 
+// 주문 서버 오류: message 는 오류 코드, detail 은 서버가 알려준 원인 (상품명 · 남은 수량 등), status 는 HTTP 상태
+export type CommerceErrorDetail = { title?: string; remaining?: number; requested?: number };
+export class CommerceRequestError extends Error {
+    readonly detail?: CommerceErrorDetail;
+    readonly status?: number;
+
+    constructor(code: string, detail?: CommerceErrorDetail, status?: number) {
+        super(code);
+        this.detail = detail;
+        this.status = status;
+    }
+}
+
 export async function commerceRequest<T>(action: string, payload: object = {}): Promise<T> {
     const user = auth.currentUser;
     if (!user) throw new Error("login-required");
@@ -23,10 +36,10 @@ export async function commerceRequest<T>(action: string, payload: object = {}): 
     const result = await response.json().catch(() => null);
     if (!result && signal.aborted) throw new Error("commerce-timeout");
     if (!response.ok) {
-        if (typeof result?.error === "string") throw new Error(result.error);
-        if (response.status === 401) throw new Error("login-required");
-        if (response.status >= 500) throw new Error("commerce-unavailable");
-        throw new Error("commerce-invalid-response");
+        if (typeof result?.error === "string") throw new CommerceRequestError(result.error, result.detail, response.status);
+        if (response.status === 401) throw new CommerceRequestError("login-required", undefined, 401);
+        if (response.status >= 500) throw new CommerceRequestError("commerce-unavailable", undefined, response.status);
+        throw new CommerceRequestError("commerce-invalid-response", undefined, response.status);
     }
     if (!result) throw new Error("commerce-invalid-response");
     return result as T;

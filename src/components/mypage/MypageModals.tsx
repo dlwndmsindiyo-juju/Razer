@@ -608,10 +608,13 @@ export const AddressModal = ({
     initial,
     onClose,
     onSave,
+    allowOnce = false,
 }: {
     initial?: Address;
     onClose: () => void;
-    onSave: (address: Address) => Promise<void>;
+    // keep: 내 배송지 목록에 저장할지 (allowOnce 가 아니면 항상 true)
+    onSave: (address: Address, keep: boolean) => Promise<void>;
+    allowOnce?: boolean; // 결제 화면: 선물처럼 이번 주문에만 쓰는 배송지 허용
 }) => {
     const split = splitAddress(initial?.address);
     const [name, setName] = useState(initial?.name ?? "");
@@ -619,6 +622,7 @@ export const AddressModal = ({
     const [base, setBase] = useState(split.base ?? "");
     const [detail, setDetail] = useState(split.detail);
     const [isDefault, setIsDefault] = useState(initial?.isDefault ?? false);
+    const [keep, setKeep] = useState(true);
     const [manual, setManual] = useState(false); // 주소 검색을 못 불러오면 직접 입력
     const { busy, error, setError, run } = useSubmit();
 
@@ -639,14 +643,15 @@ export const AddressModal = ({
         if (phone.replace(/\D/g, "").length < 10) return setError("연락처를 정확히 입력해 주세요.");
         if (!base.trim()) return setError("주소를 검색해 주세요.");
         const address = [base.trim(), detail.trim()].filter(Boolean).join(", ");
-        run(() => onSave({ id: initial?.id ?? newId(), name: name.trim(), phone, address, isDefault }));
+        const saved = !allowOnce || keep;
+        run(() => onSave({ id: initial?.id ?? newId(), name: name.trim(), phone, address, isDefault: saved && isDefault }, saved));
     };
 
     return (
         <Modal
             title={initial ? "배송지 수정" : "배송지 추가"}
             onClose={onClose}
-            actions={<Actions onClose={onClose} label="저장" busy={busy} onConfirm={submit} />}
+            actions={<Actions onClose={onClose} label={allowOnce ? "적용" : "저장"} busy={busy} onConfirm={submit} />}
         >
             <ModalField label="받는 사람" placeholder="홍길동" autoFocus value={name} onChange={(e) => setName(e.target.value)} />
             <ModalField
@@ -667,7 +672,8 @@ export const AddressModal = ({
                 onChange={(e) => setBase(e.target.value)}
             />
             <ModalField label="상세 주소" placeholder="입력해 주세요" value={detail} onChange={(e) => setDetail(e.target.value)} />
-            <ModalCheck label="기본 배송지로 사용" checked={isDefault} onChange={setIsDefault} />
+            {allowOnce && <ModalCheck label="내 배송지 목록에 저장 (선물처럼 이번에만 보낼 곳이면 해제)" checked={keep} onChange={setKeep} />}
+            {(!allowOnce || keep) && <ModalCheck label="기본 배송지로 사용" checked={isDefault} onChange={setIsDefault} />}
             <ErrorText text={error} />
         </Modal>
     );

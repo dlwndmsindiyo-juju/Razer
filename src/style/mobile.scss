@@ -302,6 +302,10 @@ $phone: 699px;
         display: inline-block;
       }
 
+      .pay-panel__actions {
+        gap: 0.25rem;
+      }
+
       .pay-items {
         margin-top: 0.75rem;
         gap: 1rem;
@@ -1254,6 +1258,10 @@ $phone: 699px;
 
     .design-order-complete>p {
       @include v.caption-12-r;
+    }
+
+    .design-order-complete>small+a {
+      margin-top: 1rem;
     }
 
     .design-order-complete+section .design-rail {

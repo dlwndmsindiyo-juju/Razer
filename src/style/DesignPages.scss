@@ -1988,6 +1988,11 @@ input.mypage__wishlist-select {
         margin-top: 0.75rem;
         color: v.$neutral-color-100;
     }
+
+    // 안내 문구와 "주문 내역 보기" 사이 간격
+    >small+a {
+        margin-top: 1.5rem;
+    }
 }
 
 .design-order-confirmation__recommendations {
@@ -4682,6 +4687,13 @@ input.mypage__wishlist-select {
         gap: 1rem;
     }
 
+    // 배송 정보: 변경 · 배송지 추가 버튼 묶음
+    &__actions {
+        display: flex;
+        flex-shrink: 0;
+        gap: 0.5rem;
+    }
+
     &__title {
         @include v.heading-24-sb;
         color: v.$neutral-color-white;
@@ -4905,6 +4917,12 @@ input.mypage__wishlist-select {
         @include v.body-16-r;
         color: v.$neutral-color-white;
         overflow-wrap: anywhere;
+
+        // 선물 등 이번 주문에만 쓰는 배송지 표시
+        .pay-rows__note {
+            @include v.caption-12-r;
+            color: v.$main-primary-color;
+        }
 
         &.is-empty {
             color: v.$neutral-color-200;
