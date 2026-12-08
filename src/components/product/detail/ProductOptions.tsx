@@ -10,8 +10,8 @@ import { getVisibleProductOptions, layoutLabel } from "./productOptionsData";
 const switchLabel = "키보드 스위치";
 const switchCards: Record<string, { name: string; feel: string; image?: string }> = {
     "Razer™ 그린 스위치 - 택타일, 클릭키": { name: "그린 스위치", feel: "뚜렷한 걸림과 클릭음", image: "green" },
-    "Razer™ 오렌지 스위치 - 택타일함 및 조용함": { name: "오렌지 스위치", feel: "뚜렷한 걸림과 조용한 타건음", image: "orange" },
-    "Razer™ 옐로우 스위치 - 부드럽고 조용함": { name: "옐로우 스위치", feel: "부드럽고 조용한 타건감", image: "yellow" },
+    "Razer™ 오렌지 스위치 - 택타일함 및 조용함": { name: "오렌지 스위치", feel: "뚜렷한 걸림과 조용한 타건음", image: "switch-orange" },
+    "Razer™ 옐로우 스위치 - 부드럽고 조용함": { name: "옐로우 스위치", feel: "부드럽고 조용한 타건감", image: "switch-yellow" },
     "리니어 옵티컬 스위치 (빨간색)": { name: "리니어 옵티컬 스위치", feel: "걸림 없이 부드러운 타건감" },
     "클릭 방식 옵티컬 스위치 (보라색)": { name: "클릭 방식 옵티컬 스위치", feel: "뚜렷한 클릭감과 클릭음" },
 };
@@ -41,6 +41,12 @@ function DesignSwatch({ value }: { value: string }) {
     return <span className="pd-option-select__swatch" aria-hidden="true" style={color ? { backgroundColor: color } : undefined}>
         {artwork && <img src={artwork} alt="" loading="lazy" />}
     </span>;
+}
+
+function SwitchOptionIcon({ value }: { value: string }) {
+    const image = Object.values(switchCards).find((card) => card.image && value.includes(card.name))?.image;
+    return image ? <img className="pd-option-select__switch-icon"
+        src={`/images/products/switches/${image}.webp`} alt="" /> : null;
 }
 
 export const ProductOptions = ({ product, selectOptions = false }: { product: Product; selectOptions?: boolean }) => {
@@ -93,6 +99,7 @@ export const ProductOptions = ({ product, selectOptions = false }: { product: Pr
                                         {selectOptions ? (
                                             <>
                                                 {isSwatch && <DesignSwatch value={value} />}
+                                                {isSwitch && <SwitchOptionIcon value={value} />}
                                                 <span className="pd-option-select__label">{switchCard?.name ?? optionValueNames[value] ?? value}{unavailable && " · 품절"}</span>
                                                 {isSwatch && diff && <span className="pd-option-select__price">{diff}</span>}
                                             </>
@@ -128,6 +135,7 @@ export const ProductOptions = ({ product, selectOptions = false }: { product: Pr
                         {selectOptions ? <details className="pd-option-select">
                             <summary>
                                 {isSwatch && currentValue && <DesignSwatch value={currentValue} />}
+                                {isSwitch && currentValue && <SwitchOptionIcon value={currentValue} />}
                                 <span className="pd-option-select__label">{currentValue ? (isSwitch ? switchCards[currentValue]?.name : undefined) ?? optionValueNames[currentValue] ?? currentValue : "옵션 선택"}</span>
                             </summary>
                             {options}

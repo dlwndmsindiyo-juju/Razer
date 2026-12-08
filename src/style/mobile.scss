@@ -6501,6 +6501,13 @@ $phone: 699px;
         }
       }
 
+      .pd-option-select__switch-icon {
+        flex: none;
+        width: 1.5rem;
+        height: 1.5rem;
+        object-fit: contain;
+      }
+
       .pd-option-select__price {
         flex: none;
         margin-inline-start: auto;
