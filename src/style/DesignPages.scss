@@ -1147,7 +1147,7 @@ a.design-support:hover {
         }
 
         p {
-            @include v.heading-20-sb;
+            @include v.heading-24-sb;
             color: v.$neutral-color-100;
             word-break: keep-all;
         }
@@ -1157,8 +1157,9 @@ a.design-support:hover {
         padding-top: 3.25rem;
     }
 
+    // RAZER 소개: 80 (RAZER 는 Stalinist · 소개는 Pretendard)
     &__title {
-        @include v.display-60-r;
+        @include v.display-80-r;
         color: v.$main-primary-color;
         margin-bottom: 2.5rem;
 
@@ -1167,7 +1168,7 @@ a.design-support:hover {
     }
 
     p.design-about__lead {
-        @include v.heading-20-sb;
+        @include v.heading-24-sb;
         margin-bottom: 1.75rem;
         color: v.$neutral-color-white;
     }
@@ -1184,22 +1185,38 @@ a.design-support:hover {
         object-fit: cover;
     }
 
-    // 제목 (지속가능성 · 수상 · 채용 = Pretendard 44 / LEADERSHIP · zVENTURES = Stalinist 60)
+    // 제목 80 (지속가능성 · 수상 · 채용 = Pretendard Regular / LEADERSHIP · zVENTURES = Stalinist)
     &__heading {
-        @include v.display-44-b;
-        font-weight: v.$font-weight-regular;
+        @include v.display-80-r;
+        font-family: v.$font-family-base;
         color: v.$main-primary-color;
         word-break: keep-all;
 
         &.design-display {
-            @include v.display-60-r;
+            @include v.display-80-r;
         }
     }
 
+    // 연도별 성과 제목: Display/44_B · 44/52 (연도 · Razer 도 Stalinist 가 아닌 Pretendard Bold)
     &__heading--light {
-        @include v.display-60-r;
-        font-family: v.$font-family-base;
+        @include v.display-44-b;
         color: v.$neutral-color-white;
+
+        .design-display {
+            font-family: inherit;
+            font-weight: inherit;
+        }
+    }
+
+    // 본문 (지속가능성 · 채용 · zVENTURES · 수상): 24 / 32
+    .design-display-text {
+        font-size: 1.5rem;
+        line-height: 2rem;
+    }
+
+    // 자세히 보기 · 지원하기 버튼 글자 24 (다른 페이지의 같은 버튼은 그대로)
+    .design-about__button {
+        @include v.heading-24-sb;
     }
 
     // ---------- 연도 타임라인 ----------
@@ -1212,7 +1229,7 @@ a.design-support:hover {
         display: flex;
         gap: 2.5rem;
         overflow-x: auto;
-        padding: 0 50% 0 clamp(1.5rem, 4.4vw, 5.3125rem); // 2023 은 왼쪽(시안 85) · 나머지는 가운데 · 마지막 연도도 가운데까지
+        padding: 0 50%; // 처음(2023)부터 마지막 연도까지 선택한 연도는 항상 화면 가운데
         scrollbar-width: none; // 드래그로 넘김 (스크롤바 없음)
         cursor: grab;
 
@@ -1244,9 +1261,15 @@ a.design-support:hover {
         margin-top: 5rem;
         min-height: 30rem;
 
+        // 본문: Heading/24_SB · 24 / 32 (영문 · 숫자도 Pretendard) · 시안 폭 819
         .design-display-text {
-            max-width: 50rem;
-            margin-top: 5rem;
+            @include v.heading-24-sb;
+            max-width: 51.25rem;
+            margin-top: 6.25rem;
+
+            p+p {
+                margin-top: 6rem;
+            }
         }
 
         img {
@@ -1310,14 +1333,9 @@ a.design-support:hover {
 
         h3 {
             margin: 2.75rem 0 1rem;
-            font-size: 1.25rem;
-            line-height: 1.5rem;
+            font-size: 1.5rem;
+            line-height: 2rem;
             color: v.$main-primary-color;
-        }
-
-        .design-display-text {
-            font-size: 1rem;
-            line-height: 1.625rem;
         }
     }
 
@@ -1353,6 +1371,22 @@ a.design-support:hover {
             background-color: v.$main-primary-color;
             color: v.$body-bg;
         }
+    }
+}
+
+// .design-page h2 · p 기본 줄간격(1.25 · 1.55)보다 시안 줄간격이 우선 (태블릿 · 모바일은 mobile.scss 가 다시 덮음)
+.design-page.design-about {
+    .design-about__title,
+    .design-about__heading {
+        line-height: calc(5.0625rem * var(--tablet-type-scale, 1));
+    }
+
+    .design-about__heading--light {
+        line-height: calc(3.25rem * var(--tablet-type-scale, 1));
+    }
+
+    .design-display-text p {
+        line-height: inherit;
     }
 }
 
@@ -1425,16 +1459,15 @@ a.design-support:hover {
         object-fit: cover;
     }
 
+    // 이름 · 직책 · 소개 모두 32 / 40
     h3 {
-        font-size: 1.5rem;
+        @include v.heading-32-sb;
         font-weight: v.$font-weight-medium;
-        line-height: 2rem;
     }
 
     p {
-        @include v.heading-24-sb;
+        @include v.heading-32-sb;
         margin-top: .75rem;
-        line-height: 2rem;
         color: v.$main-primary-color;
     }
 

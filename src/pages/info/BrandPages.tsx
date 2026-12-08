@@ -102,6 +102,8 @@ export function AboutPage() {
 const getMilestone = (year: number) => {
     if (year === 2023) return { paragraphs: [aboutCopy[6], aboutCopy[15]], image: aboutImages.milestones2023, isProduct: false };
     const milestone = aboutMilestones.find((item) => item.year === year);
+    const event = aboutImages.milestoneEvents[year];
+    if (event) return { paragraphs: milestone?.paragraphs ?? [], image: event.src, isProduct: false, alt: event.alt };
     const family = milestone?.product;
     const matches = family ? productData.filter((item) => item.title.startsWith(family) && item.image) : [];
     const product = matches.length ? matches[year % matches.length] : undefined; // 같은 계열이 두 해에 나와도 다른 사진
@@ -162,7 +164,7 @@ function YearTimeline() {
             </div>
             {/* 사진: 2023 은 행사 사진 · 나머지는 그 해 제품 · 없으면 연도 글자 */}
             {milestone.image
-                ? <img key={milestone.image} src={milestone.image} alt={milestone.isProduct ? milestone.alt : ""} loading="lazy" className={milestone.isProduct ? "is-product" : undefined} />
+                ? <img key={milestone.image} src={milestone.image} alt={milestone.alt ?? ""} loading="lazy" className={milestone.isProduct ? "is-product" : undefined} />
                 : <div className="design-about__milestone-fallback" aria-hidden="true"><span className="design-display">{year}</span></div>}
         </div>
     </section>;

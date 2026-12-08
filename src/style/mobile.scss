@@ -4354,7 +4354,7 @@ $phone: 699px;
 
       .design-about__years {
         gap: 2.75rem;
-        padding: 0 50% 0 1.5rem;
+        padding: 0 50%; // 처음 연도도 가운데에서 시작
 
         button {
           @include v.label-16-sb;
@@ -7139,6 +7139,218 @@ $phone: 699px;
     .mypage {
       &__wishlist-grid {
         grid-template-columns: repeat(2, minmax(0, 8.75rem));
+      }
+    }
+  }
+}
+
+// =========================================================
+// 채용 · 채용 공고 (태블릿 768 시안 글자 크기) · App.scss 맨 아래에서 @include mobile.careers-tablet
+// 태블릿은 html 글자 크기가 100vw / 87.5 라서 768 에서 1rem = 8.78px → 시안 px × 0.1139 = rem
+// =========================================================
+@mixin careers-tablet {
+  @media ($phone < width <= $tablet) {
+    // 경로 10 (페이지 위 · 히어로 아래 어디에 있든)
+    main:has(.design-careers, .design-openings) {
+      .breadcrumb {
+        font-size: 1.139rem;
+      }
+    }
+
+    .design-page.design-careers {
+      // 히어로: Razer 채용 10 · 제목 44/48 · 버튼 10
+      // 시안처럼 제목 두 줄 (커진 글자에 맞게 폭 제한 해제)
+      .design-careers__hero-copy {
+        max-width: none;
+
+        p {
+          font-size: 1.139rem;
+          line-height: 1.367rem;
+        }
+
+        h1 {
+          font-size: 5.013rem;
+          line-height: 5.469rem;
+        }
+      }
+
+      .design-careers__cta {
+        font-size: 1.139rem;
+      }
+
+      // 섹션 제목 32/40 (탁월한 사람이 되세요 · 글로벌 네트워크 · 일한다는 것 · 회사 소개 · 오피스)
+      .design-careers__band h2,
+      .design-company__heading {
+        font-size: 3.646rem;
+        line-height: 4.557rem;
+      }
+
+      // 탁월한 사람이 되세요: 시안처럼 제목 · 본문을 한 줄로 쌓아 가운데 정렬
+      .design-careers__intro {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 2.734rem;
+        text-align: center;
+      }
+
+      // 본문 10/16
+      .design-careers__intro p {
+        font-size: 1.139rem;
+        line-height: 1.823rem;
+      }
+
+      // 15 · 3 (20.8) / 전 세계 오피스 (8.8)
+      .design-careers__facts {
+        strong {
+          font-size: 2.37rem;
+          line-height: 2.37rem;
+        }
+
+        span {
+          font-size: 1.003rem;
+        }
+      }
+
+      // 일한다는 것 카드: 제목 16 · 본문 10/16
+      .design-company__card {
+        h3 {
+          font-size: 1.823rem;
+          line-height: 2.279rem;
+        }
+
+        p {
+          font-size: 1.139rem;
+          line-height: 1.823rem;
+        }
+      }
+
+      // 회사 소개: 본문 12/16 · 기회균등 고용주 16
+      .design-careers__company {
+        p {
+          font-size: 1.367rem;
+          line-height: 1.823rem;
+        }
+
+        h3 {
+          font-size: 1.823rem;
+          line-height: 2.279rem;
+        }
+      }
+
+      // 오피스: 본사 주소 10 · 국가·지역별 사무소 20 · 나라 이름 9.5
+      .design-careers__headquarters {
+        font-size: 1.139rem;
+        line-height: 1.594rem;
+      }
+
+      .design-careers__office-heading {
+        font-size: 2.279rem;
+        line-height: 2.734rem;
+      }
+
+      .design-careers__office-toggle {
+        font-size: 1.082rem;
+      }
+    }
+
+    .design-page.design-openings {
+      // 채용 공고 32 · 설명 10
+      .design-openings__heading {
+        h1 {
+          font-size: 3.646rem;
+          line-height: 4.557rem;
+        }
+
+        p {
+          font-size: 1.139rem;
+          line-height: 1.823rem;
+        }
+      }
+
+      // 검색 줄: 이름 10 · 입력 · 선택 8.6 · 초기화 10
+      .design-openings__search,
+      .design-openings__location > label,
+      .design-openings__reset {
+        font-size: 1.139rem;
+      }
+
+      .design-openings__search input,
+      .design-openings__location-toggle {
+        font-size: 0.98rem;
+      }
+
+      // 위치 · 직무 분야 펼침: 검색 12 · 항목 10 · 지우기 8.2 · 채용 정보 보기 7.6
+      .design-openings__location-panel {
+        > label,
+        legend {
+          font-size: 1.367rem;
+        }
+
+        .design-openings__location-options label {
+          font-size: 1.139rem;
+        }
+
+        .design-openings__location-actions button:first-child {
+          font-size: 0.934rem;
+        }
+
+        .design-openings__location-actions button:last-child {
+          font-size: 0.866rem;
+        }
+      }
+
+      // 전체 공고 16 · 공고 수 12
+      .design-openings__list-title {
+        font-size: 1.823rem;
+        line-height: 2.279rem;
+      }
+
+      .design-openings__count {
+        font-size: 1.367rem;
+        line-height: 1.823rem;
+      }
+
+      // 공고: 직무 14 · 위치 12 · 공고 번호 11.4
+      .design-openings__list {
+        h3 {
+          font-size: 1.595rem;
+          line-height: 2.051rem;
+        }
+
+        p {
+          font-size: 1.367rem;
+          line-height: 1.823rem;
+        }
+
+        span {
+          font-size: 1.299rem;
+        }
+      }
+
+      // 이전 · 1 / 13 · 다음 13.3
+      .design-openings__paging {
+        font-size: 1.515rem;
+
+        button,
+        span {
+          font-size: inherit;
+        }
+      }
+
+      // 오른쪽 안내: 제목 14 · 설명 10 · 링크 11.5
+      .design-openings__aside {
+        h2 {
+          font-size: 1.595rem;
+          line-height: 2.051rem;
+        }
+
+        p {
+          font-size: 1.139rem;
+          line-height: 1.823rem;
+        }
+
+        a {
+          font-size: 1.31rem;
+        }
       }
     }
   }
