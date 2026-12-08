@@ -231,6 +231,28 @@ function WarrantyAccordion() {
 }
 
 export function WarrantyPage() {
+    const benefitsRef = useRef<HTMLDivElement>(null);
+    const [activeBenefit, setActiveBenefit] = useState(0);
+
+    const benefitOffset = (rail: HTMLDivElement, slide: Element) =>
+        Math.min(
+            rail.scrollWidth - rail.clientWidth,
+            rail.scrollLeft + slide.getBoundingClientRect().left - rail.getBoundingClientRect().left,
+        );
+
+    const syncBenefit = (rail: HTMLDivElement) => {
+        const offsets = Array.from(rail.children, (slide) => benefitOffset(rail, slide));
+        const active = offsets.reduce((closest, offset, index) =>
+            Math.abs(offset - rail.scrollLeft) < Math.abs(offsets[closest] - rail.scrollLeft) ? index : closest, 0);
+        setActiveBenefit(active);
+    };
+
+    const showBenefit = (index: number) => {
+        const rail = benefitsRef.current;
+        const slide = rail?.children[index];
+        if (rail && slide) rail.scrollTo({ left: benefitOffset(rail, slide) });
+    };
+
     return <div className="design-page design-warranty">
         <PageHero src={warrantyImages.hero}>
             <PinRegister />
@@ -238,7 +260,8 @@ export function WarrantyPage() {
         <div className="design-container">
             <section className="design-warranty__section">
                 <h2>왜 제품을 등록해야할까요?</h2>
-                <div className="design-warranty__benefits">
+                <div className="design-warranty__benefits" id="warranty-benefits" ref={benefitsRef}
+                    onScroll={(event) => syncBenefit(event.currentTarget)}>
                     {warrantyBenefits.map(([title, lines], index) => <div key={title}>
                         <img src={warrantyImages.benefits[index]} alt="" />
                         <div>
@@ -246,6 +269,12 @@ export function WarrantyPage() {
                             {lines.map((line) => <p key={line}>{line}</p>)}
                         </div>
                     </div>)}
+                </div>
+                <div className="design-warranty__pagination" role="group" aria-label="제품 등록 혜택 페이지">
+                    {warrantyBenefits.map(([title], index) => <button key={title} type="button"
+                        aria-label={title} aria-controls="warranty-benefits"
+                        aria-current={index === activeBenefit ? "true" : undefined}
+                        onClick={() => showBenefit(index)} />)}
                 </div>
             </section>
             <section className="design-warranty__section">
