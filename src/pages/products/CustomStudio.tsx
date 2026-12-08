@@ -361,6 +361,12 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                         )}
 
                         <aside className="keyboard-customize__panel" id="custom-studio-panel" hidden={!panelOpen}>
+                            {/* 태블릿: 왼쪽 단계 목록 (PC 에서는 숨김 · 이전 / 다음으로 이동) */}
+                            {isMouse && <div className="custom-studio__step-nav" role="group" aria-label="커스텀 단계">
+                                {steps.map((item) => (
+                                    <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{stepLabels[item]}</button>
+                                ))}
+                            </div>}
                             <h2>{isMouse ? stepLabels[tab] : "제품 필터"}</h2>
                             {!isMouse && (
                             <div className="keyboard-customize__tabs custom-studio__tabs" role="group" aria-label="커스텀 항목">
@@ -480,6 +486,9 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                             </ul>}
                             {isMouse && (
                                 <div className="custom-studio__step-actions">
+                                    {/* 태블릿: 아래 줄 왼쪽 현재 단계 · 초기화 (PC 에서는 숨김) */}
+                                    <span className="custom-studio__step-current">{stepLabels[tab]}</span>
+                                    <button type="button" className="custom-studio__step-reset" onClick={reset}>초기화</button>
                                     {tab === "info" && <strong className="custom-studio__price">{won(price)}</strong>}
                                     <button type="button" disabled={stepIndex <= 0} onClick={() => setTab(steps[stepIndex - 1])}>이전</button>
                                     {stepIndex < steps.length - 1

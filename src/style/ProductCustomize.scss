@@ -452,6 +452,11 @@
 
         .keyboard-customize__toolbar { background: $neutral-color-700; }
 
+        // 태블릿 전용 (단계 목록 · 아래 줄 현재 단계 · 초기화) · PC 에서는 숨김
+        .custom-studio__step-nav,
+        .custom-studio__step-current,
+        .custom-studio__step-reset { display: none; }
+
         @media (max-width: 52rem) {
             .keyboard-customize__workspace { display: block; }
             .keyboard-customize__aside {

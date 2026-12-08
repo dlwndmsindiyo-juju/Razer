@@ -38,7 +38,8 @@ const editorPath = (editorProduct && getKeyboardCustomizePath(editorProduct))
 
 export function KeyboardCustomization() {
     const [filter, setFilter] = useState<Filter>("전체");
-    const [selectedSlug, setSelectedSlug] = useState("zenless-zone-zero");
+    // 처음 · 필터를 바꿀 때는 목록 맨 처음 콜라보가 선택됨
+    const [selectedSlug, setSelectedSlug] = useState(collections[0].slug);
     const building = filter === "직접 만들기";
     const visible = collections.filter((collection) => filter === "전체" || collection.category === filter);
     const selected = visible.find(({ slug }) => slug === selectedSlug) ?? visible[0];
@@ -53,7 +54,10 @@ export function KeyboardCustomization() {
             <h1 className="design-heading">나만의 디자인을 찾아보세요</h1>
             <div className="mouse-customization__filters" role="group" aria-label="키보드 디자인 카테고리">
                 {customizationDesignFilters.map((item) => (
-                    <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>
+                    <button key={item} type="button" aria-pressed={filter === item} onClick={() => {
+                        setFilter(item);
+                        setSelectedSlug(collections.find((collection) => item === "전체" || collection.category === item)?.slug ?? "");
+                    }}>{item}</button>
                 ))}
             </div>
             {building ? (

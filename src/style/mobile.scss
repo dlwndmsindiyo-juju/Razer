@@ -54,6 +54,237 @@ $phone: 699px;
     }
   }
 
+  // =========================================================
+  // 커스터마이징 태블릿 (768 시안 · 마우스 커스터마이징) · 메인 화면은 아래 customization-tablet
+  // 태블릿은 1rem = 100vw / 87.5 → 768 에서 8.78px · 시안 px × 0.1139 = rem
+  // =========================================================
+  @media ($phone < width <= $tablet) {
+
+    // ---------- 마우스 커스터마이징: 사진 · 보기 버튼 → 아래에 옵션 창 (왼쪽 단계 · 오른쪽 선택) ----------
+    .keyboard-customize.custom-studio.custom-studio--mouse-editor {
+      width: calc(100% - 7.292rem);
+
+      .keyboard-customize__heading {
+        margin-bottom: 6.2rem;
+
+        h1 {
+          font-size: 3.646rem;
+          line-height: 4.557rem;
+        }
+
+        // 초기화는 옵션 창 아래 줄로
+        >button {
+          display: none;
+        }
+      }
+
+      // 사진 칸 · 보기 버튼 줄 · 옵션 창을 위에서부터 차례로
+      .keyboard-customize__viewer {
+        display: flex;
+        flex-direction: column;
+        overflow: visible;
+      }
+
+      .keyboard-customize__workspace {
+        display: contents;
+      }
+
+      .custom-studio__collection-banner,
+      .custom-studio__collection-strip {
+        order: 0;
+        border-radius: v.$radius-md v.$radius-md 0 0;
+      }
+
+      .custom-studio__collection-banner {
+        height: 4.1rem;
+      }
+
+      .keyboard-customize__stage {
+        order: 1;
+        height: 36.9rem;
+        min-height: 0;
+        padding: 0;
+      }
+
+      // 테마 배경은 사진 칸에 (원래 감싸는 칸이 없어지므로)
+      .keyboard-customize__workspace[data-theme="pochacco"] .keyboard-customize__stage {
+        background: #777 url("/images/customs/editor-pochacco-pattern.webp") repeat center / auto 100%;
+      }
+
+      .keyboard-customize__workspace[data-theme="razer"] .keyboard-customize__stage {
+        background: url("/images/customs/editor-razer-edge.webp") left center / auto 100% no-repeat,
+          url("/images/customs/editor-razer-edge-right.webp") right center / auto 100% no-repeat, #0b0a12;
+      }
+
+      .keyboard-customize__workspace[data-collection-background] .keyboard-customize__stage {
+        background: linear-gradient(rgb(0 0 0 / 20%), rgb(0 0 0 / 20%)), var(--editor-background) center / cover no-repeat, v.$body-bg;
+      }
+
+      // 보기 버튼 줄: 86 x 44 · 글자 14 · 선택은 초록
+      .keyboard-customize__toolbar {
+        order: 2;
+        padding: 1.14rem 1.37rem;
+        border-radius: 0 0 v.$radius-md v.$radius-md;
+
+        button {
+          min-width: 9.8rem;
+          height: 5rem;
+          font-size: 1.595rem;
+          font-weight: v.$font-weight-semibold;
+          background: v.$neutral-color-500;
+
+          &[aria-pressed="true"] {
+            border-color: transparent;
+            background: v.$main-primary-color;
+            color: v.$neutral-color-black;
+          }
+        }
+
+        .keyboard-customize__actions button {
+          min-width: 14.6rem;
+        }
+      }
+
+      // 옵션 창: 사진 아래 704 폭 · 왼쪽 단계 92 · 오른쪽 선택
+      .keyboard-customize__aside {
+        order: 3;
+        position: static;
+        inset: auto;
+        width: auto;
+        margin-top: 5.7rem;
+        padding: 0;
+      }
+
+      .keyboard-customize__panel {
+        display: grid;
+        grid-template-columns: 10.5rem minmax(0, 1fr);
+        grid-auto-rows: min-content;
+        column-gap: 1.37rem;
+        height: auto;
+        min-height: 0;
+        padding: 4.1rem 5.47rem 2.8rem;
+        border-radius: 0;
+
+        >* {
+          grid-column: 2;
+        }
+
+        h2 {
+          font-size: 2.279rem;
+          line-height: 2.85rem;
+          font-weight: v.$font-weight-semibold;
+          margin-bottom: 2.6rem;
+        }
+      }
+
+      .custom-studio__step-nav {
+        display: grid;
+        grid-column: 1;
+        grid-row: 1 / span 20;
+        align-content: start;
+        gap: 0.46rem;
+
+        button {
+          height: 6.38rem;
+          padding: 0 0.5rem;
+          border: 0;
+          background: transparent;
+          font-size: 1.595rem;
+          color: v.$neutral-color-100;
+
+          &[aria-pressed="true"] {
+            background: v.$neutral-color-canvas;
+            color: v.$neutral-color-white;
+            font-weight: v.$font-weight-semibold;
+          }
+        }
+      }
+
+      // 색상 44 x 44 · 9개씩 · 간격 12
+      .custom-studio__swatches {
+        grid-template-columns: repeat(9, 5rem);
+        gap: 1.37rem;
+        max-width: none;
+        margin: 0;
+        justify-self: start;
+        align-self: start;
+      }
+
+      // 디자인 52 x 52 · 8개씩
+      .custom-studio__tiles {
+        grid-template-columns: repeat(8, minmax(0, 5.92rem));
+        gap: 1.37rem;
+        margin: 0;
+      }
+
+      .custom-studio__tile {
+        padding: 0;
+        background: transparent;
+        font-size: 1.14rem;
+      }
+
+      .custom-studio__tile-img {
+        aspect-ratio: 1;
+      }
+
+      .custom-studio__stickers {
+        grid-template-columns: repeat(8, minmax(0, 5.92rem));
+        max-width: none;
+        justify-self: start;
+      }
+
+      .custom-studio__sticker-actions {
+        justify-self: start;
+      }
+
+      // 아래 줄: 현재 단계 (12) · 초기화 · 다음 / 장바구니 담기 (195 x 44 · 초록)
+      .custom-studio__step-actions {
+        display: flex;
+        grid-column: 1 / -1;
+        align-items: center;
+        gap: 1.37rem;
+        margin-top: 8.2rem;
+        padding-top: 1.37rem;
+        border-top: 0.0625rem solid v.$neutral-color-500;
+
+        strong {
+          margin-left: auto;
+        }
+
+        button {
+          height: 5rem;
+          font-size: 1.595rem;
+        }
+
+        // 이전은 왼쪽 단계 목록으로 대신
+        button:not(.custom-studio__step-reset, :last-child) {
+          display: none;
+        }
+
+        button:last-child {
+          width: 22.2rem;
+          background: v.$main-primary-color;
+          color: v.$neutral-color-black;
+          font-weight: v.$font-weight-semibold;
+        }
+      }
+
+      .custom-studio__step-current {
+        display: block;
+        margin-right: auto;
+        font-size: 1.367rem;
+        color: v.$neutral-color-100;
+      }
+
+      .custom-studio__step-actions .custom-studio__step-reset {
+        display: flex;
+        width: 9rem;
+        background: transparent;
+        color: v.$neutral-color-white;
+      }
+    }
+  }
+
   // ---------- 마우스 · 마우스 패드 커스터마이징 (custom-studio) ----------
   // 틀은 키보드 커스텀(.keyboard-customize)과 같음 · 사진 자리만 조정
   @media (max-width: $phone) {
@@ -7542,6 +7773,87 @@ $phone: 699px;
 
         a {
           font-size: 1.31rem;
+        }
+      }
+    }
+  }
+}
+
+// =========================================================
+// 커스터마이징 메인 (콜라보 전체 보기) 태블릿 768 시안 · App.scss 맨 아래에서 @include mobile.customization-tablet
+// (ProductCustomize.scss 는 편집 화면을 열 때만 불러오므로 메인 화면 규칙은 여기)
+// =========================================================
+@mixin customization-tablet {
+  @media ($phone < width <= $tablet) {
+    // ---------- 커스터마이징 메인: 4개 탭 · 제목 · 필터 · 콜라보 카드 3칸 ----------
+    .customization-page__tabs {
+      gap: 3.646rem;
+      padding-top: 2.4rem;
+
+      a {
+        @include v.caption-12-r;
+        font-size: 1.435rem;
+        gap: 0.9rem;
+        width: 12.53rem;
+      }
+
+      img {
+        width: 5.7rem;
+        height: 5.7rem;
+      }
+    }
+
+    .design-container.customization-design-grid {
+      width: calc(100% - 7.292rem);
+
+      .design-heading {
+        font-size: 3.646rem;
+        line-height: 4.557rem;
+        padding-block: 4.5rem 2.6rem;
+      }
+
+      // 필터: 회색 칩 (글자 21.5 · 높이 55) · 가로 스크롤
+      .mouse-customization__filters {
+        gap: 1.48rem;
+
+        button {
+          height: 6.27rem;
+          padding: 0 2.73rem;
+          border-radius: v.$radius-sm;
+          background: v.$neutral-color-700;
+          font-size: 2.45rem;
+          font-weight: v.$font-weight-semibold;
+          color: v.$neutral-color-50;
+
+          &[aria-pressed="true"] {
+            color: v.$main-primary-color;
+          }
+        }
+      }
+
+      .mouse-customization__collections {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2.28rem 1.82rem;
+        margin-top: 4.5rem;
+      }
+
+      // 큰 배너 704 x 340 · 아래 버튼 167 x 22
+      .mouse-customization__featured {
+        margin-top: 4.5rem;
+
+        img {
+          aspect-ratio: 704 / 340;
+          object-fit: cover;
+        }
+
+        .btn {
+          min-width: 0;
+          width: 19rem;
+          height: 2.5rem;
+          min-height: 0;
+          margin-top: 1.14rem;
+          padding: 0;
+          font-size: 0.89rem;
         }
       }
     }
