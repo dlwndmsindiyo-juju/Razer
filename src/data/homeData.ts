@@ -40,6 +40,7 @@ export const homeImages: {
     hero?: string;
     heroVideo?: string;
 } = {
+    hero: "/images/home/hero-poster.webp",
     heroVideo: "/videos/hero-video.mp4",
 };
 

@@ -1220,6 +1220,10 @@ main {
         object-fit: cover;
     }
 
+    &__video[data-playing="false"] {
+        opacity: 0;
+    }
+
     // 제목 · 버튼은 영상 위로
     &__title,
     &__btn {
