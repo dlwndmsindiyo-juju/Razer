@@ -6782,6 +6782,18 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
 }
 
 // 드롭다운 · 팝업 메뉴: 열릴 때 위에서 살짝 내려오며 나타남
+// 스크롤 등장 (types/useScrollReveal.ts) · 화면 90% 선에 닿으면 아래에서 떠오름 · 카드는 --reveal-delay 로 하나씩
+.scroll-reveal {
+    opacity: 0;
+    transform: translateY(3rem);
+    transition: opacity 0.8s ease var(--reveal-delay, 0s), transform 0.8s $reveal-ease var(--reveal-delay, 0s);
+
+    &.is-revealed {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 @keyframes reveal-drop {
     from {
         opacity: 0;

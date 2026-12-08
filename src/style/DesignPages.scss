@@ -3169,6 +3169,18 @@ input.mypage__wishlist-select {
 }
 
 // 같은 줄 상품은 가장 긴 칸 높이에 맞추고 버튼(자세한 정보 · 구입)은 맨 아래 한 줄로
+// e스포츠 그린 PC 제품 5개: 세 개 · 두 개 (가운데) 나열 · PC · 태블릿 공통 (모바일은 슬라이드)
+.esports-green .collection-lineup__grid--pc {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+
+    >li {
+        flex: 0 0 calc((100% - 2.5rem) / 3);
+        min-width: 0;
+    }
+}
+
 .collection-lineup__grid>li {
     display: flex;
 }
