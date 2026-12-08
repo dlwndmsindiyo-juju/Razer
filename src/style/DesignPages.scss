@@ -719,13 +719,13 @@ a.design-support:hover {
     gap: .5rem;
     height: 3.25rem;
     padding: 0 .5rem 0 1.25rem;
+    border: 0.0625rem solid v.$neutral-color-500;
     border-radius: v.$radius-pill;
     background: v.$neutral-color-700;
-    box-shadow: 0 0 0 0.0625rem transparent;
-    transition: box-shadow .2s;
+    transition: border-color .2s;
 
     &:focus-within {
-        box-shadow: 0 0 0 0.0625rem v.$neutral-color-300;
+        border-color: v.$main-primary-color;
     }
 
     input {
@@ -738,6 +738,10 @@ a.design-support:hover {
         outline: 0;
         color: v.$neutral-color-white;
         background: transparent;
+    }
+
+    input:focus-visible {
+        outline: none;
     }
 
     input::placeholder {
@@ -840,13 +844,14 @@ a.design-support:hover {
         gap: 1.5rem;
         width: 100%;
         min-height: 7.5rem;
-        padding: 1.5rem 5.625rem 1.5rem 7.5rem;
+        padding: 1.5rem 5.625rem 1.5rem 4.5rem;
         border-radius: v.$radius-sm;
         background: v.$neutral-color-panel;
         color: v.$neutral-color-white;
         text-align: left;
         cursor: pointer;
-        @include v.heading-24-sb;
+        @include v.heading-20-sb;
+        font-weight: v.$font-weight-regular;
         word-break: keep-all;
         transition: background-color .2s;
 

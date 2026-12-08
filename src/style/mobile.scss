@@ -508,6 +508,37 @@ $phone: 699px;
     }
   }
 
+  @media ($phone < width <= $tablet) {
+    .design-warranty {
+      .design-warranty__register {
+        width: min(45%, 33.3125rem);
+        margin-inline: auto 0;
+      }
+
+      .design-warranty__field {
+        height: 4rem;
+
+        .btn {
+          width: 6rem;
+          height: 3rem;
+        }
+      }
+    }
+  }
+
+  @media (max-width: $phone) {
+    .design-warranty {
+      .design-hero__content {
+        position: static;
+        padding-top: 1rem;
+      }
+
+      .design-warranty__register {
+        margin-inline: auto;
+      }
+    }
+  }
+
   @media (max-width: $phone) {
     .design-buying {
       padding-bottom: 3rem;
@@ -698,15 +729,6 @@ $phone: 699px;
       .design-hero img {
         aspect-ratio: 360 / 138;
         object-position: left center;
-      }
-
-      .design-hero__content {
-        position: static;
-        padding-top: 1rem;
-      }
-
-      .design-warranty__register {
-        margin-inline: auto;
       }
 
       .design-warranty__field {
