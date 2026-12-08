@@ -5706,9 +5706,64 @@ $phone: 699px;
 // =========================================================
 // 지원 (모바일 360) · 위에 고정되는 메뉴 탭 + 카드 한 줄씩
 // 탭을 누르면 그 카드로 이동 · 스크롤하면 지금 카드가 초록 테두리 + 탭도 따라 바뀜
-// App.scss 맨 아래에서 @include mobile.support-phone
-// =========================================================
-@mixin support-phone {
+@mixin support-responsive {
+  @media (max-width: $tablet) {
+    .design-page.design-support-page {
+      > .design-grid {
+        margin-block-start: 1.5rem;
+      }
+
+      .design-support {
+        display: block;
+        align-content: start;
+        justify-items: stretch;
+        border-radius: v.$radius-sm;
+        background-color: v.$neutral-color-panel;
+        text-align: left;
+        transition: outline-color 0.25s, background-color 0.25s;
+
+        h2 {
+          @include v.heading-24-sb;
+          margin: 0 0 0.75rem;
+          text-align: center;
+        }
+
+        p {
+          padding-inline-end: 2.5rem;
+          @include v.body-14-r;
+          color: v.$neutral-color-100;
+          word-break: keep-all;
+        }
+      }
+
+      a.design-support:is(:hover, :focus-visible) {
+        background-color: v.$neutral-color-700;
+
+        .design-support__arrow {
+          transform: none;
+
+          img {
+            filter: brightness(0);
+          }
+        }
+      }
+
+      .design-support__arrow {
+        top: auto;
+        right: 0.625rem;
+        bottom: 0.75rem;
+        width: 2.25rem;
+        height: 2.25rem;
+
+        img {
+          width: 1.25rem;
+          height: 1.25rem;
+          filter: none;
+        }
+      }
+    }
+  }
+
   @media (max-width: $phone) {
     .design-page.design-support-page {
       width: calc(100% - 2.5rem);
@@ -5719,44 +5774,6 @@ $phone: 699px;
 
         h1 {
           @include v.heading-24-b;
-        }
-      }
-
-      // ---------- 고정 탭 (헤더 바로 아래로 따라 내려옴) ----------
-      .support-tabs {
-        position: sticky;
-        top: 5.25rem; // 모바일 헤더 3rem + 프로모션 바 2.25rem
-        z-index: 20;
-        display: flex;
-        gap: 0.75rem;
-        margin: 0 0.1875rem 0.625rem;
-        padding: 0.5rem 0.65rem;
-        overflow-x: auto;
-        border-radius: v.$radius-sm;
-        background-color: v.$neutral-color-canvas;
-        box-shadow: 0 0 0 0.375rem v.$body-bg; // 고정됐을 때 뒤 카드가 비치지 않게
-        scrollbar-width: none;
-
-        &::-webkit-scrollbar {
-          display: none;
-        }
-
-        button {
-          @include v.caption-12-r;
-          flex-shrink: 0;
-          padding: 0.1875rem 0.375rem;
-          border-radius: v.$radius-sm;
-          color: v.$neutral-color-100;
-          white-space: nowrap;
-          transition:
-            background-color 0.25s,
-            color 0.25s;
-
-          &[aria-current="true"] {
-            @include v.label-12-sb;
-            background-color: v.$neutral-color-50;
-            color: v.$neutral-color-black;
-          }
         }
       }
 
@@ -5771,19 +5788,8 @@ $phone: 699px;
 
       .design-support {
         order: var(--mobile-order);
-        display: block;
         min-height: 6rem;
-        padding: 0.875rem 2.5rem 1.25rem 0.625rem;
-        border: 0.0625rem solid transparent;
-        border-radius: v.$radius-sm;
-        background-color: v.$neutral-color-panel;
-        text-align: left;
-        // 고정 탭에 가려지지 않게 (헤더 + 탭 높이만큼)
-        scroll-margin-top: 8.5rem;
-        transition:
-          border-color 0.25s,
-          background-color 0.25s;
-
+        padding: 0.875rem 0.625rem 1.25rem;
         h2 {
           @include v.body-14-r;
           color: v.$neutral-color-white;
@@ -5791,44 +5797,12 @@ $phone: 699px;
         }
 
         p {
-          @include v.caption-12-r;
+          @include v.body-14-r;
           margin-top: 0.5rem;
           color: v.$neutral-color-100;
           word-break: keep-all;
         }
 
-        &.is-active {
-          border-color: v.$main-primary-color;
-          background-color: v.$neutral-color-700;
-
-          h2 {
-            color: v.$main-primary-color;
-          }
-
-          .design-support__arrow {
-            background-color: v.$main-primary-color;
-
-            img {
-              filter: none;
-            }
-          }
-        }
-      }
-
-      // 화살표: 회색 원 + 흰 화살표 (지금 카드는 초록 원 + 검정 화살표)
-      .design-support__arrow {
-        top: 0.75rem;
-        right: 0.625rem;
-        bottom: auto;
-        width: 1.0625rem;
-        height: 1.0625rem;
-        background-color: v.$neutral-color-300;
-
-        img {
-          width: 0.75rem;
-          height: 0.75rem;
-          filter: invert(1);
-        }
       }
     }
   }
