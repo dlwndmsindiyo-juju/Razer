@@ -2516,7 +2516,7 @@ input.mypage__wishlist-select:disabled {
 .membership-tiers__mark {
   display: inline-grid;
   place-items: center;
-  width: 2.75rem;
+  width: 3rem;
   aspect-ratio: 1;
   margin-inline-end: 0.625rem;
   border-radius: 62.438rem;
