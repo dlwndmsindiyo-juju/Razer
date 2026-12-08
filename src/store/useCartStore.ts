@@ -53,10 +53,8 @@ export const useCartStore = create<CartState>()(
         (set, get) => {
             const update = (change: Change) => {
                 const state = get();
-                if (!state.accountId) {
-                    set({ items: change(state.items) });
-                    return;
-                }
+                // 로그인 전에는 장바구니를 쓰지 않음 (화면에서도 막지만 저장소에서 한 번 더)
+                if (!state.accountId) return;
                 const current = session;
                 if (!current) return;
                 current.pending.push(change);
@@ -99,13 +97,13 @@ export const useCartStore = create<CartState>()(
                     session = undefined;
                     const state = get();
                     if (!uid) {
-                        set((value) => ({ accountId: null, items: value.guestItems, syncError: false,
+                        set((value) => ({ accountId: null, items: [], guestItems: [], syncError: false,
                             accountCarts: value.accountId ? { ...value.accountCarts, [value.accountId]: storedItems(value.items) } : value.accountCarts }));
                         return;
                     }
 
                     const ref = doc(db, "users", uid);
-                    const guests = state.accountId ? [] : state.items;
+                    const guests: CartItem[] = []; // 손님 장바구니는 더 이상 합치지 않음
                     const saved = state.accountCarts[uid] ?? [];
                     const legacy = state.migratedCarts[uid] ? [] : saved;
                     const current: CartSession = { uid, confirmed: saved, pending: [], queue: Promise.resolve() };
@@ -149,15 +147,15 @@ export const useCartStore = create<CartState>()(
             name: "razer-cart",
             partialize: (state) => ({
                 migratedCarts: state.migratedCarts,
-                guestItems: state.accountId ? state.guestItems : storedItems(state.items),
+                guestItems: [],
                 accountCarts: state.accountId
                     ? { ...state.accountCarts, [state.accountId]: storedItems(state.items) }
                     : state.accountCarts,
             }),
             merge: (persisted, current) => {
                 const saved = persisted as Partial<CartState> | undefined;
-                const guestItems = saved?.guestItems ?? [];
-                return { ...current, guestItems, items: guestItems, accountCarts: saved?.accountCarts ?? {}, migratedCarts: saved?.migratedCarts ?? {} };
+                // 예전에 손님으로 담아 둔 장바구니는 불러오지 않음
+                return { ...current, guestItems: [], items: [], accountCarts: saved?.accountCarts ?? {}, migratedCarts: saved?.migratedCarts ?? {} };
             },
         },
     ),

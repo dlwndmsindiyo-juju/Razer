@@ -5,6 +5,16 @@
 $reveal-duration: 0.4s;
 $reveal-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
 
+#root {
+    display: flex;
+    flex-direction: column;
+    min-height: 100dvh;
+
+    > main {
+        flex: 1 0 auto;
+    }
+}
+
 main {
     background-color: $body-bg;
 }
@@ -154,6 +164,7 @@ main {
 
     // 프로모션 바 (GNB 아래 · 62px / #222)
     &__promo {
+        position: relative;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -161,12 +172,32 @@ main {
         background-color: $neutral-color-500;
     }
 
+    &__promo-close {
+        position: absolute;
+        inset-block: 0;
+        inset-inline-end: 0;
+        width: 2.75rem;
+        display: grid;
+        place-items: center;
+        background-color: $neutral-color-500;
+
+        img {
+            width: 1.25rem;
+            height: 1.25rem;
+        }
+
+        &:focus-visible {
+            outline: 0.125rem solid $neutral-color-white;
+            outline-offset: -0.1875rem;
+        }
+    }
+
     &__promo-text {
         @include body-16-r;
         color: $neutral-color-white;
     }
 
-    // GNB (69px / #171717)
+    // GNB
     &__gnb {
         height: $header-height;
         background-color: $neutral-color-panel;
@@ -264,6 +295,16 @@ main {
         font-weight: 700;
         line-height: 1rem;
         text-align: center;
+
+        @media (width > mobile.$tablet) {
+            top: -0.5rem;
+            right: -0.75rem;
+            min-width: 1.375rem;
+            padding-inline: 0.3rem;
+            font-size: 0.875rem;
+            font-weight: $font-weight-bold;
+            line-height: 1.375rem;
+        }
     }
 }
 
@@ -1220,6 +1261,10 @@ main {
         object-fit: cover;
     }
 
+    &__video[data-playing="false"] {
+        opacity: 0;
+    }
+
     // 제목 · 버튼은 영상 위로
     &__title,
     &__btn {
@@ -1270,7 +1315,8 @@ main {
 @media (prefers-reduced-motion: reduce) {
 
     .home-hero__btn,
-    .pd-gallery__customize {
+    .pd-gallery__customize,
+    .home-custom__cta {
         animation: none;
     }
 }
@@ -1501,6 +1547,34 @@ main {
 // ---------- 4. 가장 많이 사용하는 제품 ----------
 .home-best {
     margin-top: 6.0625rem;
+}
+
+// ---------- 커스터마이징 배너 (1680 x 569 · 아래 가운데 그라데이션 버튼 326 x 50) ----------
+.home-custom {
+    @include container;
+    position: relative;
+    margin-top: 5.875rem;
+    overflow: hidden;
+
+    &__image {
+        display: block;
+        width: 100%;
+        height: auto;
+        aspect-ratio: 1680 / 569;
+        object-fit: cover;
+    }
+
+    // 커스터마이징 버튼 공용 (그라데이션 흐름 + 은은한 빛) · 크기 · 글자만 시안대로
+    &__cta {
+        @include customize-btn;
+        @include label-14-sb;
+        position: absolute;
+        left: 50%;
+        bottom: 2.5rem;
+        width: 20.375rem;
+        height: 3.125rem;
+        transform: translateX(-50%);
+    }
 }
 
 // ---------- 5. 카테고리 (좌 686 x 653 / 우 2x2 472 x 316) · 누끼 이미지 ----------
@@ -6737,6 +6811,18 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
 }
 
 // 드롭다운 · 팝업 메뉴: 열릴 때 위에서 살짝 내려오며 나타남
+// 스크롤 등장 (types/useScrollReveal.ts) · 화면 90% 선에 닿으면 아래에서 떠오름 · 카드는 --reveal-delay 로 하나씩
+.scroll-reveal {
+    opacity: 0;
+    transform: translateY(3rem);
+    transition: opacity 0.8s ease var(--reveal-delay, 0s), transform 0.8s $reveal-ease var(--reveal-delay, 0s);
+
+    &.is-revealed {
+        opacity: 1;
+        transform: none;
+    }
+}
+
 @keyframes reveal-drop {
     from {
         opacity: 0;
@@ -6957,6 +7043,8 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
 @include mobile.buying-phone;
 @include mobile.auth-phone;
 @include mobile.product-detail-responsive;
+@include mobile.careers-tablet;
+@include mobile.customization-tablet;
 
 .product-detail__mobile-path,
 .pd-gallery__wishlist,

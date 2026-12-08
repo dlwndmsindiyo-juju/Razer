@@ -11,6 +11,7 @@ import { getShippingAmounts, subtotal } from "../data/checkoutData";
 import type { Address } from "../types/auth";
 import type { CartItem } from "../types/product";
 import { AddressModal, Dropdown, OrderInfoModal, type OrderBuyer } from "../components/mypage/MypageModals";
+import { CommerceRequestError, type CommerceErrorDetail } from "../firebase/commerceRequest";
 
 const memoOptions = ["문 앞에 놓아주세요", "경비실에 맡겨주세요", "배송 전 연락해 주세요", "부재 시 연락해 주세요"];
 const DIRECT = "직접 입력";
@@ -22,6 +23,40 @@ const addressLines = (address: string) => {
     const [base, ...rest] = address.split(", ");
     const zip = base.match(/^\((\d{5})\)\s*/);
     return [zip ? base.slice(zip[0].length) : base, rest.join(", "), zip ? `(${zip[1]})` : ""].filter(Boolean);
+};
+
+const orderErrorMessages: Readonly<Record<string, string>> = {
+    "login-required": "로그인 세션이 만료됐어요. 다시 로그인한 뒤 주문해 주세요.",
+    "invalid-address": "배송지의 받는 분 이름, 연락처(10자리 이상), 주소를 확인해 주세요.",
+    "invalid-items": "주문 상품의 정보나 수량이 올바르지 않아요. 장바구니에서 상품을 다시 선택해 주세요.",
+    "invalid-order": "주문 번호 또는 금액 정보가 올바르지 않아요. 주문 화면을 새로고침해 주세요.",
+    "invalid-request": "주문 요청 형식이 올바르지 않아요. 주문 화면을 새로고침해 주세요.",
+    "request-too-large": "한 번에 주문할 수 있는 크기를 넘었어요. 상품을 나눠 주문해 주세요.",
+    "cart-changed": "다른 기기나 창에서 장바구니가 바뀌었어요. 장바구니에서 다시 주문해 주세요.",
+    "price-changed": "상품 가격이나 배송비가 바뀌어 결제 금액이 달라졌어요. 변경된 금액을 확인하고 다시 주문해 주세요.",
+    "grade-coupon-unavailable": "선택한 등급 쿠폰을 이미 사용했거나 쓸 수 없어요. 쿠폰을 다시 선택해 주세요.",
+    "welcome-coupon-unavailable": "WELCOME 쿠폰을 이미 사용했어요. 변경된 결제 금액을 확인해 주세요.",
+    "shipping-coupon-unavailable": "첫 주문 무료배송 혜택을 적용할 수 없어요. 변경된 결제 금액을 확인해 주세요.",
+    "commerce-not-configured": "주문 서버 설정(관리자 키)이 준비되지 않아 주문을 저장할 수 없어요. 관리자에게 문의해 주세요.",
+    "commerce-timeout": "주문 서버 응답이 15초 넘게 없어요. 잠시 후 같은 화면에서 다시 시도해 주세요. (중복 주문은 되지 않아요)",
+    "commerce-network": "주문 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.",
+    "commerce-invalid-response": "주문 서버의 응답을 해석하지 못했어요. 잠시 후 다시 시도해 주세요.",
+    "commerce-unavailable": "주문 서버 내부 오류로 주문을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.",
+};
+
+// 오류 코드 + 서버가 알려준 원인(상품명 · 남은 수량) → 화면 문구
+const orderErrorText = (code: string, detail?: CommerceErrorDetail, status?: number) => {
+    const item = detail?.title ? `‘${detail.title}’` : "주문 상품 중 일부";
+    if (code === "out-of-stock") {
+        return detail?.remaining ? `${item} 재고가 부족해요. (남은 수량 ${detail.remaining}개 · 주문 수량 ${detail.requested ?? "-"}개) 수량을 줄여 다시 주문해 주세요.`
+            : `${item} 상품이 품절됐어요. 장바구니에서 해당 상품을 빼고 다시 주문해 주세요.`;
+    }
+    if (code === "stock-not-configured") return `${item} 상품의 판매 수량(재고)이 아직 등록되지 않아 주문할 수 없어요.`;
+    if (Object.hasOwn(orderErrorMessages, code)) {
+        const text = orderErrorMessages[code];
+        return code === "commerce-unavailable" && status ? `${text} (서버 응답 ${status})` : text;
+    }
+    return `주문을 처리하지 못했어요. 문제가 계속되면 고객지원에 아래 코드를 알려 주세요. (오류 코드: ${code || status || "unknown"})`;
 };
 
 const won = (value: number) => value.toLocaleString("ko-KR") + " 원";
@@ -91,24 +126,37 @@ export function Payment() {
     const submitting = useRef(false);
     const attemptId = useRef<number>(null);
 
+    // 선물처럼 이번 주문에만 쓰는 배송지 (계정에 저장하지 않음)
+    const [onceAddress, setOnceAddress] = useState<Address>();
+    const choices = onceAddress ? [...addresses, onceAddress] : addresses;
     const defaultAddress = addresses.find((item) => item.isDefault) ?? addresses[0];
-    const address = addresses.find((item) => item.id === addressId) ?? defaultAddress;
+    const address = choices.find((item) => item.id === addressId) ?? defaultAddress;
+    // 주문자는 받는 분과 별개: 마이페이지/지난 주문에서 저장한 주문자 → 기본 배송지 → 계정 연락처 순서로 채움
     const buyer = buyerInput ?? {
-        name: defaultAddress?.name ?? "",
-        phone: digits(user?.phone || defaultAddress?.phone || ""),
+        name: user?.orderer?.name ?? defaultAddress?.name ?? "",
+        phone: digits(user?.orderer?.phone ?? defaultAddress?.phone ?? user?.phone ?? ""),
     };
     const buyerValid = !!buyer.name.trim() && digits(buyer.phone).length >= 10;
 
     // 주문자 정보 입력 팝업 → 주문자 바로 적용 · 주소를 넣었으면 배송지도 추가 · 선택
     const applyOrderInfo = async (next: OrderBuyer, newAddress?: Address) => {
         setBuyer(next);
-        if (newAddress) await saveAddress(newAddress);
+        // 다음 주문부터 자동으로 채우도록 계정에 저장
+        if (user && (user.orderer?.name !== next.name || user.orderer?.phone !== next.phone)) await onUpdateProfile({ orderer: next });
+        if (newAddress) await saveAddress(newAddress, true);
         setOrderOpen(false);
     };
 
-    // 배송지 추가 저장: 계정에 저장하고 기본 배송지를 반영
-    const saveAddress = async (next: Address) => {
+    // 배송지 추가: keep 이면 계정(마이페이지 배송지)에 저장 · 아니면 이번 주문에만 사용 (선물)
+    const saveAddress = async (next: Address, keep: boolean) => {
         if (!user) return;
+        if (!keep) {
+            setOnceAddress(next);
+            setAddressId(next.id);
+            setEditAddress(false);
+            setAddressOpen(false);
+            return;
+        }
         const base = user.addresses ?? [];
         const isDefault = !!next.isDefault || base.length === 0;
         await onUpdateProfile({ addresses: [...base.map((item) => (isDefault ? { ...item, isDefault: false } : item)), { ...next, isDefault }] });
@@ -147,8 +195,12 @@ export function Payment() {
         event.preventDefault();
         if (submitting.current || !user) return;
         setError("");
-        if (!buyerValid) return setError("주문자 정보를 정확히 입력해 주세요.");
-        if (!address) return setError("배송지를 추가해 주세요.");
+        if (!buyer.name.trim()) return setError("주문자 실명을 입력해 주세요. (주문자 정보 → 수정)");
+        if (digits(buyer.phone).length < 10) return setError("주문자 연락처를 10자리 이상 정확히 입력해 주세요.");
+        if (!address) return setError("배송지가 없어요. 배송 정보의 ‘배송지 추가’로 받는 분과 주소를 입력해 주세요.");
+        if (!address.name.trim() || digits(address.phone).length < 10 || !address.address.trim()) {
+            return setError(orderErrorMessages["invalid-address"]);
+        }
         if (!agreed) return setError("주문 진행에 동의해 주세요.");
         submitting.current = true;
         setSaving(true);
@@ -168,26 +220,19 @@ export function Payment() {
             navigate("/checkout/complete", { replace: true, state: { previewNumber: formatOrderNumber(id, true), orderId: id } });
         } catch (error) {
             const code = error instanceof Error ? error.message : "";
-            if (code === "out-of-stock") {
-                setError("재고가 부족한 상품이 있어요. 장바구니에서 수량을 다시 확인해 주세요.");
-            } else if (code === "stock-not-configured") {
-                setError("판매 수량이 아직 등록되지 않은 상품이 있어 주문할 수 없어요.");
-            } else if (code === "cart-changed") {
-                setError("다른 기기에서 장바구니가 바뀌었어요. 장바구니에서 다시 주문해 주세요.");
-            } else if (code === "price-changed" || code === "grade-coupon-unavailable") {
+            const detail = error instanceof CommerceRequestError ? error.detail : undefined;
+            const status = error instanceof CommerceRequestError ? error.status : undefined;
+            if (code === "price-changed" || code === "grade-coupon-unavailable") {
                 await useCommerceStore.getState().load().catch(() => undefined);
                 setSelectedCoupon(NO_COUPON);
-                setError("주문 금액이나 쿠폰 상태가 변경됐어요. 다시 확인해 주세요.");
             } else if (code === "welcome-coupon-unavailable") {
                 setCouponUnavailable(true);
                 setSelectedCoupon(NO_COUPON);
-                setError("WELCOME 쿠폰이 이미 사용됐어요. 변경된 결제 금액을 확인해 주세요.");
-            } else if (error instanceof Error && error.message === "shipping-coupon-unavailable") {
+            } else if (code === "shipping-coupon-unavailable") {
                 setShippingCouponUnavailable(true);
-                setError("첫 주문 무료배송 혜택을 적용할 수 없어요. 변경된 결제 금액을 확인해 주세요.");
-            } else {
-                setError("주문을 저장하지 못했어요. 잠시 후 다시 시도해 주세요.");
             }
+            if (!(error instanceof Error)) console.error("주문 실패", error);
+            setError(orderErrorText(code, detail, status));
         } finally {
             submitting.current = false;
             setSaving(false);
@@ -252,22 +297,26 @@ export function Payment() {
                 <section className="pay-section">
                     <div className="pay-panel__head">
                         <h2 className="pay-panel__title">배송 정보</h2>
-                        {address && <button type="button" className="pay-edit" onClick={() => setEditAddress(!editAddress)}>{editAddress ? "취소" : "변경"}</button>}
+                        <div className="pay-panel__actions">
+                            {choices.length > 1 && <button type="button" className="pay-edit" onClick={() => setEditAddress(!editAddress)}>{editAddress ? "취소" : "변경"}</button>}
+                            {/* 선물 등 다른 곳으로 보낼 때: 새 배송지 (저장 여부 선택) */}
+                            <button type="button" className="pay-edit" onClick={() => setAddressOpen(true)}>배송지 추가</button>
+                        </div>
                     </div>
-                    {/* 변경: 다른 배송지 고르기 · 맨 아래 "+ 배송지 추가" */}
+                    {/* 변경: 마이페이지에 저장한 배송지 + 이번 주문 배송지 중 고르기 · 맨 아래 "+ 배송지 추가" */}
                     {address && editAddress && <div className="pay-dropdown pay-address-select">
-                        <Dropdown label="배송지 선택" value={addressLabel(address)} options={[...addresses.map(addressLabel), ADD_ADDRESS]}
+                        <Dropdown label="배송지 선택" value={addressLabel(address)} options={[...choices.map(addressLabel), ADD_ADDRESS]}
                             onChange={(label) => {
                                 if (label === ADD_ADDRESS) return setAddressOpen(true);
-                                setAddressId(addresses.find((item) => addressLabel(item) === label)?.id ?? addressId);
+                                setAddressId(choices.find((item) => addressLabel(item) === label)?.id ?? addressId);
                                 setEditAddress(false);
                             }} />
                     </div>}
                     {address ? <ul className="pay-rows">
-                        <li><span>받는 분</span><b>{address.name}</b></li>
+                        <li><span>받는 분</span><b>{address.name}{address.id === onceAddress?.id && <small className="pay-rows__note"> (이번 주문에만 사용)</small>}</b></li>
                         <li><span>연락처</span><b>{formatPhone(address.phone)}</b></li>
                         <li><span>주소</span><b>{addressLines(address.address).join(" ")}</b></li>
-                    </ul> : <p className="pay-info__empty">등록된 배송지가 없습니다. 주문자 정보 입력에서 배송지를 함께 입력해 주세요.</p>}
+                    </ul> : <p className="pay-info__empty">등록된 배송지가 없습니다. ‘배송지 추가’로 받는 분과 주소를 입력해 주세요.</p>}
 
                     <h3 className="pay-panel__subtitle">배송 메모</h3>
                     <div className="pay-dropdown pay-dropdown--filled">
@@ -325,7 +374,7 @@ export function Payment() {
                 <button type="submit" className="pay-submit" disabled={saving}>{saving ? "처리 중…" : `${won(total).replace(" 원", "원")} 주문하기`}</button>
             </div>
         </form>
-        {addressOpen && <AddressModal onClose={() => setAddressOpen(false)} onSave={saveAddress} />}
+        {addressOpen && <AddressModal allowOnce onClose={() => setAddressOpen(false)} onSave={saveAddress} />}
         {orderOpen && <OrderInfoModal initial={buyer} needAddress={!address} canSaveAddress={!!user}
             onClose={() => setOrderOpen(false)} onSave={applyOrderInfo} />}
     </div>;

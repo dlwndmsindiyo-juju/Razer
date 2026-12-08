@@ -14,6 +14,7 @@ export interface AppUser {
     location?: string; // 위치(국가)
     // ↓ 마이페이지 · 계정 관리 (Firestore users/{uid} 문서에 같이 저장)
     addresses?: Address[]; // 배송지
+    orderer?: { name: string; phone: string }; // 주문자 정보 (실명 · 연락처) · 결제할 때 자동으로 채움
     cards?: PaymentCard[]; // 결제 수단 (끝 4자리만)
     notify?: { event: boolean; product: boolean }; // 알림 설정 (이메일 수신)
     twoFactor?: boolean; // 2단계 인증

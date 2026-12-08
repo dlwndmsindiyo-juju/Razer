@@ -1,4 +1,4 @@
-import { useId, useState } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { Breadcrumb } from "../../components/common/Breadcrumb";
 import { Collapse } from "../../components/common/Collapse";
@@ -9,6 +9,8 @@ import {
 } from "../../data/companyData";
 import { aboutImages, supportImages, warrantyImages } from "../../data/pageImages";
 import { PageHero } from "./PageLayout";
+import { useScrollReveal, type RevealTarget } from "../../types/useScrollReveal";
+import { useMediaQuery } from "../../types/useMediaQuery";
 
 // 예전 외부 링크(razer.com · careers · zVentures · RazerCare)를 대신하는 사이트 안 페이지
 
@@ -88,8 +90,86 @@ function CareerOfficeGroup({ country, offices }: { country: string; offices: typ
     </li>;
 }
 
+// 모바일: 나라 목록을 드롭다운 하나로 · 고른 나라의 사무소 주소를 아래 카드로
+function CareerOfficePicker() {
+    const countries = [...officesByCountry];
+    const [country, setCountry] = useState(countries[0][0]);
+    const [open, setOpen] = useState(false);
+    const listId = useId();
+    const box = useRef<HTMLDivElement>(null);
+    const offices = officesByCountry.get(country) ?? [];
+    const flag = (name: string) => `/icons/flags/${officesByCountry.get(name)?.[0].flag}.svg`;
+
+    // 바깥을 누르거나 Esc 로 닫기
+    useEffect(() => {
+        if (!open) return;
+        const close = (event: Event) => {
+            if (event instanceof KeyboardEvent ? event.key === "Escape" : !box.current?.contains(event.target as Node)) setOpen(false);
+        };
+        document.addEventListener("pointerdown", close);
+        document.addEventListener("keydown", close);
+        return () => {
+            document.removeEventListener("pointerdown", close);
+            document.removeEventListener("keydown", close);
+        };
+    }, [open]);
+
+    return <div className="design-careers__office-picker">
+        <div className="design-careers__office-select" ref={box}>
+            <button type="button" className="design-careers__office-toggle" aria-haspopup="listbox" aria-expanded={open}
+                aria-controls={listId} aria-label={`국가 선택: ${country}`} onClick={() => setOpen(!open)}>
+                <img className="design-careers__flag" src={flag(country)} alt="" width={21} height={21} />
+                {country}
+            </button>
+            <Collapse open={open} className="design-careers__office-menu">
+                <ul id={listId} role="listbox" aria-label="국가">
+                    {countries.map(([name]) => <li key={name} role="option" aria-selected={name === country}>
+                        <button type="button" onClick={() => {
+                            setCountry(name);
+                            setOpen(false);
+                        }}>
+                            <img className="design-careers__flag" src={flag(name)} alt="" width={21} height={21} />
+                            {name}
+                        </button>
+                    </li>)}
+                </ul>
+            </Collapse>
+        </div>
+        <div className="design-careers__office-card" aria-live="polite">
+            <p className="design-careers__office-country">
+                <img className="design-careers__flag" src={flag(country)} alt="" width={21} height={21} />
+                {country}
+            </p>
+            {offices.map(({ name, lines }) => <div key={name}>
+                <h4>{name}</h4>
+                <address>{lines.join("\n")}</address>
+            </div>)}
+        </div>
+    </div>;
+}
+
+// 채용 페이지 스크롤 등장 대상 (카드 · 사진 · 사무소는 하나씩)
+const careersReveal: readonly RevealTarget[] = [
+    { target: ".design-careers__hero-copy", items: ":scope > *", group: true },
+    { target: ".design-careers__intro > *" },
+    { target: ".design-careers__band--muted .design-container > h2" },
+    { target: ".design-careers__network > img" },
+    { target: ".design-careers__facts", items: ":scope > li" },
+    { target: ".design-company__heading" },
+    { target: ".design-company__cards", items: ":scope > li" },
+    { target: ".design-careers__company > *" },
+    { target: ".design-careers__headquarters" },
+    { target: ".design-careers__office-photos", items: ":scope > img" },
+    { target: ".design-careers__office-heading" },
+    { target: ".design-careers__office-list", items: ":scope > li" },
+    { target: ".design-careers__office-picker" },
+];
+
 export function CareersPage() {
-    return <div className="design-page design-company design-careers">
+    const page = useRef<HTMLDivElement>(null);
+    const phone = useMediaQuery("(max-width: 699px)"); // 모바일은 국가 드롭다운
+    useScrollReveal(page, careersReveal);
+    return <div className="design-page design-company design-careers" ref={page}>
         <PageHero src={aboutImages.careersBanner}>
             <div className="design-careers__hero-copy">
                 <p>Razer 채용</p>
@@ -148,11 +228,11 @@ export function CareersPage() {
                 <img src="/icons/ui/location.svg" alt="" width={20} height={20} />
                 국가·지역별 사무소
             </h3>
-            <ul className="design-careers__office-list">
+            {phone ? <CareerOfficePicker /> : <ul className="design-careers__office-list">
                 {[...officesByCountry].map(([country, offices]) =>
                     <CareerOfficeGroup key={country} country={country} offices={offices} />,
                 )}
-            </ul>
+            </ul>}
         </section>
     </div>;
 }

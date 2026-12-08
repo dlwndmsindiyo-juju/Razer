@@ -1,7 +1,7 @@
 import { Box3, Color, DirectionalLight, HemisphereLight, MathUtils, PerspectiveCamera, Raycaster, Scene, Vector2, Vector3, WebGLRenderer, ACESFilmicToneMapping } from "three";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
-import { AdditiveBlending, DataTexture, DoubleSide, InstancedMesh, LinearFilter, Matrix4, MeshBasicMaterial, PlaneGeometry, RGBAFormat } from "three";
+import { AdditiveBlending, CanvasTexture, CylinderGeometry, DataTexture, DoubleSide, InstancedMesh, LinearFilter, Matrix4, Mesh, MeshBasicMaterial, MeshStandardMaterial, PlaneGeometry, RGBAFormat, SRGBColorSpace } from "three";
 import { rebuildJoroKeys } from "./joroLayout.js";
 
 const angles = {
@@ -26,6 +26,111 @@ const codeLabels = {
     NumLock: "Numpad Num", NumpadDivide: "Numpad /", NumpadMultiply: "Numpad *",
     NumpadSubtract: "Numpad -", NumpadAdd: "Numpad +", NumpadDecimal: "Numpad .", NumpadEnter: "Numpad Enter",
 };
+
+function refineHuntsman(model, modelId, resources) {
+    const signature = modelId === 1021;
+    const fullSize = modelId === 1025 || modelId === 1053;
+    const lowProfile = modelId === 1011;
+    const hasDial = signature || fullSize || lowProfile || [1027, 1010, 1055].includes(modelId);
+    const housing = model.getObjectByName("Housing");
+    if (!housing) return;
+    const enclosure = new Box3().setFromObject(housing);
+    const mediaKeys = [];
+    const replace = new Set();
+    const photoCaps = [];
+    model.traverse(object => {
+        if (object.userData.part !== "keycap") return;
+        if (object.userData.photo_source_rect) photoCaps.push(object);
+        if (!hasDial || fullSize) return;
+        if (["PrtSc", "ScrLk", "Pause"].includes(object.userData.key_label)) {
+            mediaKeys.push(object.getWorldPosition(new Vector3()).x);
+            replace.add(object.userData.key_slot);
+        }
+    });
+    if (hasDial) {
+        const replacedParts = [];
+        model.traverse(object => {
+            const diffuserSlot = object.userData.part === "rgb_diffuser" && /^RGB[ _]+(\d+)$/.exec(object.name)?.[1];
+            if (replace.has(object.userData.key_slot) || (diffuserSlot && replace.has(diffuserSlot))) replacedParts.push(object);
+        });
+        replacedParts.forEach(object => object.removeFromParent());
+
+        const base = new MeshStandardMaterial({ color: "#1d2025", metalness: .48, roughness: .4 });
+        const machined = new MeshStandardMaterial({
+            color: signature ? "#bdc3cb" : "#41464d",
+            metalness: .68,
+            roughness: signature ? .24 : .35,
+        });
+        resources.add(base);
+        resources.add(machined);
+        const positions = fullSize
+            ? [.061, .045, .029, .013].map(offset => enclosure.max.x - offset)
+            : mediaKeys.sort((a, b) => a - b);
+        const z = enclosure.min.z + .014;
+        const control = (x, radius, height, y, material) => {
+            const geometry = new CylinderGeometry(radius * .94, radius, height, 40);
+            const mesh = new Mesh(geometry, material);
+            mesh.position.set(x, y, z);
+            resources.add(geometry);
+            model.add(mesh);
+        };
+        positions.forEach((x, index) => {
+            const dial = index === positions.length - 1;
+            const radius = dial ? .0096 : .0049;
+            const height = dial ? (lowProfile ? .004 : .009) : .003;
+            control(x, radius + .00065, .002, enclosure.max.y + .001, base);
+            control(x, radius, height, enclosure.max.y + .002 + height / 2, dial || signature ? machined : base);
+        });
+    }
+
+    // Some extracted legends include reflected RGB and neighboring keycaps.
+    // Keep the molded cap geometry and redraw those legends from their key metadata.
+    const legends = new Map();
+    for (const cap of photoCaps) {
+        if (!cap.parent) continue;
+        const surfaces = [];
+        cap.traverse(mesh => { if (mesh.isMesh) surfaces.push(mesh); });
+        const body = surfaces.find(mesh => mesh.material.name.startsWith("Keycaps"));
+        const print = surfaces.find(mesh => mesh.material.name.startsWith("Photo | Product-specific key prints"));
+        if (!body || !print) continue;
+        print.material = body.material;
+        const label = cap.userData.key_label;
+        let material = legends.get(label);
+        if (!material) {
+            const canvas = document.createElement("canvas");
+            canvas.width = canvas.height = 128;
+            const context = canvas.getContext("2d");
+            if (!context) continue;
+            context.fillStyle = "#e8e8e8";
+            context.font = "500 42px Arial";
+            context.textBaseline = "top";
+            context.fillText(label, 12, 9, 105);
+            const texture = new CanvasTexture(canvas);
+            texture.colorSpace = SRGBColorSpace;
+            material = new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -1 });
+            legends.set(label, material);
+            resources.add(texture);
+            resources.add(material);
+        }
+        body.geometry.computeBoundingBox();
+        const top = body.geometry.boundingBox.max.y;
+        const geometry = new PlaneGeometry(.0115, .0115).rotateX(-Math.PI / 2);
+        const legend = new Mesh(geometry, material);
+        legend.position.y = top + .00016;
+        cap.add(legend);
+        resources.add(geometry);
+    }
+
+    if (signature) {
+        model.traverse(object => {
+            if (object.userData.key_label !== "Esc" || object.userData.part !== "keycap" || !object.isMesh) return;
+            const material = object.material.clone();
+            material.color.set("#25282d");
+            object.material = material;
+            resources.add(material);
+        });
+    }
+}
 
 function addLightSpill(scene, sources, resources, aroundKeys = false, contour = false) {
     if (!sources.length) return null;
@@ -182,9 +287,15 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
         // Imported studio props should not render or influence camera framing.
         for (const surface of studioSurfaces) surface.removeFromParent();
         scene.add(model);
+        if (options.modelId) refineHuntsman(model, options.modelId, resources);
         const lightColor = options.lightColor ? new Color(options.lightColor) : null;
         if (lightColor) rebuildJoroKeys(model, lightColor, resources);
-        const bounds = new Box3().setFromObject(model);
+        const bounds = new Box3();
+        if (options.builder) {
+            model.traverse(object => {
+                if (object.isMesh && !/braided[ _]+cable/i.test(object.name)) bounds.expandByObject(object);
+            });
+        } else bounds.setFromObject(model);
         const center = bounds.getCenter(new Vector3());
         const size = bounds.getSize(new Vector3());
         const span = Math.max(size.x, size.z, .1);
@@ -204,12 +315,24 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
         controls.minDistance = span * .46;
         controls.maxDistance = span * 4;
         controls.maxPolarAngle = Math.PI * .51;
+        const corners = [bounds.min.x, bounds.max.x].flatMap(x =>
+            [bounds.min.y, bounds.max.y].flatMap(y =>
+                [bounds.min.z, bounds.max.z].map(z => new Vector3(x, y, z).sub(center))));
         let currentView = "hero";
         function setView(view) {
             currentView = view;
             controls.target.copy(center);
-            const distance = span * Math.max(view === "hero" ? 1.25 : 1.4, 1.65 / camera.aspect);
-            camera.position.copy(center).add(new Vector3(...angles[view]).normalize().multiplyScalar(distance));
+            const angle = options.builder && view === "hero" ? [.02, .94, .34] : angles[view];
+            const direction = new Vector3(...angle).normalize();
+            const right = new Vector3().crossVectors(camera.up, direction).normalize();
+            const up = new Vector3().crossVectors(direction, right);
+            const vertical = Math.tan(MathUtils.degToRad(camera.fov / 2));
+            const horizontal = vertical * camera.aspect;
+            const distance = Math.max(...corners.map(corner => corner.dot(direction) + Math.max(
+                Math.abs(corner.dot(right)) / (horizontal * (options.builder ? .61 : .72)),
+                Math.abs(corner.dot(up)) / (vertical * .76),
+            )));
+            camera.position.copy(center).addScaledVector(direction, distance);
             controls.update();
             needsRender = true;
         }
@@ -350,6 +473,10 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
         const lightSpill = addLightSpill(scene, sources, resources, true, Boolean(lightColor));
         const edgeSpill = addLightSpill(scene, edgeSources, resources);
         const keyLightLeak = addKeyLightLeak(scene, [...litCaps].map(([cap, color]) => ({ cap, color })), resources, Boolean(lightColor));
+        if (options.builder) {
+            if (lightSpill) lightSpill.material.opacity *= .6;
+            if (keyLightLeak) keyLightLeak.material.opacity *= .36;
+        }
         for (const [material, intensity] of glowing) material.emissiveIntensity = Math.max(intensity, .85);
 
         const byLabel = new Map();
@@ -360,12 +487,35 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
         }
         for (const group of byLabel.values()) group.sort((a, b) => a.cap.position.x - b.cap.position.x);
 
+        const soundBuffers = new Map();
         async function enableSound() {
-            if (signal.aborted || !window.AudioContext || !options.getFeel()) return;
+            if (signal.aborted || !window.AudioContext || (!options.getSoundSrc?.() && !options.getFeel())) return;
             voice ??= new AudioContext();
             if (voice.state === "suspended") await voice.resume();
         }
-        function playSwitch() {
+        async function playSwitch() {
+            if (signal.aborted || voice?.state !== "running") return;
+            const soundSrc = options.getSoundSrc?.();
+            if (soundSrc) {
+                if (!soundBuffers.has(soundSrc)) {
+                    const loading = fetch(soundSrc, { signal }).then(response => {
+                        if (!response.ok) throw new Error("Keyboard sound is unavailable");
+                        return response.arrayBuffer();
+                    }).then(bytes => voice.decodeAudioData(bytes)).catch(error => {
+                        soundBuffers.delete(soundSrc);
+                        throw error;
+                    });
+                    soundBuffers.set(soundSrc, loading);
+                }
+                const buffer = await soundBuffers.get(soundSrc);
+                if (signal.aborted || voice.state !== "running") return;
+                const source = voice.createBufferSource();
+                source.buffer = buffer;
+                source.connect(voice.destination);
+                source.onended = () => source.disconnect();
+                source.start();
+                return;
+            }
             const profile = profiles[options.getFeel()];
             if (voice?.state !== "running" || !profile) return;
             const { frequency, duration } = profile;
@@ -392,7 +542,7 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
             options.onCapture(capture);
             if (capture) {
                 stage.focus({ preventScroll: true });
-                void enableSound().catch(() => {});
+                void enableSound().then(() => options.builder && playSwitch()).catch(() => {});
             }
         }
         stage.addEventListener("focusout", event => {
@@ -447,6 +597,162 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
             options.onKey(key.label);
         }, { signal });
 
+        const finishes = new Map();
+        const profilesByKey = new Map([...keys.values()].filter(key => key.cap).map(({ cap }) => [cap, cap.scale.y]));
+        const originalTilt = model.rotation.x;
+        model.traverse(node => {
+            const part = node.userData.part;
+            if (part !== "housing" && part !== "keycap") return;
+            node.traverse(mesh => {
+                if (!mesh.isMesh || finishes.has(mesh)) return;
+                finishes.set(mesh, { part, original: mesh.material, tinted: null });
+            });
+        });
+        const esc = [...keys.values()].find(key => /^(esc|escape)$/i.test(key.label))?.cap;
+        let engraving;
+        let artRevision = 0;
+
+        function setAppearance(appearance) {
+            for (const [mesh, finish] of finishes) {
+                const tint = finish.part === "housing" ? appearance.body : appearance.keys;
+                if (!tint) {
+                    mesh.material = finish.original;
+                    continue;
+                }
+                if (!finish.tinted) {
+                    const copies = [finish.original].flat().map(material => {
+                        const copy = material.clone();
+                        resources.add(copy);
+                        return copy;
+                    });
+                    finish.tinted = Array.isArray(finish.original) ? copies : copies[0];
+                }
+                mesh.material = finish.tinted;
+                for (const material of [finish.tinted].flat()) material.color?.set(tint);
+            }
+            for (const [cap, scale] of profilesByKey) cap.scale.y = scale * appearance.profile;
+            const tilt = -MathUtils.degToRad(appearance.tilt);
+            model.rotation.x = originalTilt + tilt;
+            for (const mesh of lightMeshes) mesh.rotation.x = tilt;
+            needsRender = true;
+            if (!esc?.geometry) return;
+            const revision = ++artRevision;
+            if (!appearance.text && !appearance.artwork) {
+                if (engraving) engraving.mesh.visible = false;
+                return;
+            }
+            if (!engraving) {
+                esc.geometry.computeBoundingBox();
+                const area = esc.geometry.boundingBox;
+                const dimensions = area.getSize(new Vector3());
+                const center = area.getCenter(new Vector3());
+                const canvas = document.createElement("canvas");
+                canvas.width = canvas.height = 256;
+                const texture = new CanvasTexture(canvas);
+                texture.colorSpace = SRGBColorSpace;
+                const geometry = new PlaneGeometry(dimensions.x * .74, dimensions.z * .68).rotateX(-Math.PI / 2);
+                const material = new MeshBasicMaterial({ map: texture, transparent: true, depthWrite: false });
+                const mesh = new Mesh(geometry, material);
+                mesh.position.set(center.x, area.max.y + .0004, center.z);
+                esc.add(mesh);
+                [texture, material, geometry].forEach(resource => resources.add(resource));
+                engraving = { mesh, texture, canvas };
+            }
+            const draw = image => {
+                if (signal.aborted || revision !== artRevision) return;
+                const { mesh, texture, canvas } = engraving;
+                const context = canvas.getContext("2d");
+                context.fillStyle = appearance.keys ?? "#222";
+                context.fillRect(0, 0, 256, 256);
+                if (image) {
+                    context.save();
+                    context.translate(128, 128);
+                    context.rotate(MathUtils.degToRad(appearance.artworkAngle ?? 0));
+                    const edge = appearance.artworkCrop ? Math.min(image.width, image.height) : Math.max(image.width, image.height);
+                    const scale = 256 * (appearance.artworkZoom ?? 1) / edge;
+                    const width = image.width * scale, height = image.height * scale;
+                    context.drawImage(image, -width / 2, -height / 2, width, height);
+                    context.restore();
+                }
+                if (appearance.text) {
+                    context.fillStyle = appearance.ink;
+                    context.font = "bold 52px sans-serif";
+                    context.textAlign = "center";
+                    context.textBaseline = "middle";
+                    context.fillText(appearance.text, 128, 128, 230);
+                }
+                texture.needsUpdate = true;
+                mesh.visible = true;
+                needsRender = true;
+            };
+            if (appearance.artwork) {
+                const image = new Image();
+                image.onload = () => draw(image);
+                image.onerror = () => draw();
+                image.src = appearance.artwork;
+            } else draw();
+        }
+
+        const lightMeshes = [lightSpill, edgeSpill, keyLightLeak].filter(Boolean);
+        const defaultLightColors = new Map(lightMeshes.map(mesh => [mesh, mesh.instanceColor?.array.slice()]));
+        const emissiveColors = new Map([...glowing.keys()].map(material => [material, material.emissive?.clone()]));
+        const effectColor = new Color();
+        let lightingOptions;
+        let lastLightFrame = 0;
+        const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+        function paintLighting(now) {
+            if (!lightingOptions) return;
+            const { color, effect, brightness, speed, direction } = lightingOptions;
+            const clock = reduceMotion.matches ? 0 : now * speed / 25000;
+            const active = effect === "Reactive" && [...keys.values()].some(key => key.held || now < key.tapUntil);
+            const level = brightness / 100 * (effect === "Breathing" ? .52 + .48 * Math.sin(clock)
+                : effect === "Reactive" ? (active ? 1 : .18) : 1);
+            effectColor.set(color);
+            for (const [material, intensity] of glowing) {
+                material.emissive?.copy(effectColor);
+                material.emissiveIntensity = effect === "Off" ? 0 : Math.max(intensity, .85) * level;
+            }
+            const tint = new Color();
+            const position = new Vector3();
+            const matrix = new Matrix4();
+            for (const mesh of lightMeshes) {
+                mesh.visible = effect !== "Off" && level > 0;
+                if (!mesh.visible) continue;
+                for (let index = 0; index < mesh.count; index++) {
+                    mesh.getMatrixAt(index, matrix);
+                    position.setFromMatrixPosition(matrix).sub(center);
+                    const offset = direction === 0 ? position.z : position.x * direction;
+                    tint.copy(effectColor);
+                    if (effect === "Gradient" || effect === "Wave") {
+                        tint.offsetHSL(offset / span * .72 + (effect === "Wave" ? clock * .12 : 0), 0, 0);
+                    }
+                    mesh.setColorAt(index, tint.multiplyScalar(level));
+                }
+                mesh.instanceColor.needsUpdate = true;
+            }
+            needsRender = true;
+        }
+
+        function setLightingOptions(next) {
+            lightingOptions = next;
+            if (next) {
+                paintLighting(performance.now());
+                return;
+            }
+            for (const [mesh, colors] of defaultLightColors) {
+                if (!colors) continue;
+                mesh.instanceColor.array.set(colors);
+                mesh.instanceColor.needsUpdate = true;
+                mesh.visible = true;
+            }
+            for (const [material, intensity] of glowing) {
+                if (emissiveColors.get(material)) material.emissive.copy(emissiveColors.get(material));
+                material.emissiveIntensity = Math.max(intensity, .85);
+            }
+            needsRender = true;
+        }
+
         const accent = new Color("#baff8a");
         let last = performance.now();
         renderer.setAnimationLoop(now => {
@@ -465,6 +771,10 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
                 }
                 needsRender = true;
             }
+            if (lightingOptions && ["Wave", "Breathing", "Reactive"].includes(lightingOptions.effect) && now - lastLightFrame >= 42) {
+                lastLightFrame = now;
+                paintLighting(now);
+            }
             controls.update();
             if (needsRender) {
                 renderer.render(scene, camera);
@@ -476,13 +786,9 @@ export async function mountKeyboardScene(stage, modelUrl, options) {
             canLight: lightSpill !== null || edgeSpill !== null,
             setView,
             setCapture,
-            setLighting: enabled => {
-                if (lightSpill) lightSpill.visible = enabled;
-                if (edgeSpill) edgeSpill.visible = enabled;
-                if (keyLightLeak) keyLightLeak.visible = enabled;
-                for (const [material, intensity] of glowing) material.emissiveIntensity = enabled ? Math.max(intensity, .85) : 0;
-                needsRender = true;
-            },
+            setAppearance,
+            setLightingOptions,
+            previewSound: () => { void enableSound().then(playSwitch).catch(() => {}); },
         });
     } catch (error) {
         dispose();

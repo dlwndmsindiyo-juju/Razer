@@ -5,6 +5,7 @@ import { aboutImages, esportsImages } from "../../data/pageImages";
 import { productData } from "../../data/productData";
 import { CatalogCard, PageHeading, PageHero } from "./PageLayout";
 import { Breadcrumb } from "../../components/common/Breadcrumb";
+import { useScrollReveal, type RevealTarget } from "../../types/useScrollReveal";
 
 const years = Array.from({ length: 19 }, (_, index) => 2023 - index);
 // [이름, 직책, 사진, 소개] · 첫 번째는 넓은 카드
@@ -36,9 +37,24 @@ const withGreenTag = (text: string) => text.split(/(#GoGreenWithRazer)/).map((pa
         ? <a key={index} className="design-about__tag" href="#sustainability">{part}</a>
         : part);
 
+// 소개 페이지 스크롤 등장 대상 (카드는 하나씩)
+const aboutReveal: readonly RevealTarget[] = [
+    { target: ".design-about__intro > *" },
+    { target: ".design-about__banner" },
+    { target: ".design-about__years" },
+    { target: ".design-about__milestone", items: ":scope > div, :scope > img, :scope > .design-about__milestone-fallback", group: true },
+    { target: ".design-brand-section__banner" },
+    { target: ".design-brand-section__copy > *" },
+    { target: ".design-about__block > .design-about__heading" },
+    { target: ".design-about__awards", items: ".design-about__award", group: true },
+    { target: ".design-about__leaders", items: ".design-leader" },
+];
+
 export function AboutPage() {
     const navigate = useNavigate();
-    return <div className="design-page design-about">
+    const page = useRef<HTMLDivElement>(null);
+    useScrollReveal(page, aboutReveal);
+    return <div className="design-page design-about" ref={page}>
         {/* 모바일: 뒤로가기 (PC 에서는 숨김) */}
         <button type="button" className="design-about__back" onClick={() => navigate(-1)}>
             <img src="/icons/ui/chevron-left.svg" alt="" />뒤로가기
@@ -102,6 +118,8 @@ export function AboutPage() {
 const getMilestone = (year: number) => {
     if (year === 2023) return { paragraphs: [aboutCopy[6], aboutCopy[15]], image: aboutImages.milestones2023, isProduct: false };
     const milestone = aboutMilestones.find((item) => item.year === year);
+    const event = aboutImages.milestoneEvents[year];
+    if (event) return { paragraphs: milestone?.paragraphs ?? [], image: event.src, isProduct: false, alt: event.alt };
     const family = milestone?.product;
     const matches = family ? productData.filter((item) => item.title.startsWith(family) && item.image) : [];
     const product = matches.length ? matches[year % matches.length] : undefined; // 같은 계열이 두 해에 나와도 다른 사진
@@ -162,7 +180,7 @@ function YearTimeline() {
             </div>
             {/* 사진: 2023 은 행사 사진 · 나머지는 그 해 제품 · 없으면 연도 글자 */}
             {milestone.image
-                ? <img key={milestone.image} src={milestone.image} alt={milestone.isProduct ? milestone.alt : ""} loading="lazy" className={milestone.isProduct ? "is-product" : undefined} />
+                ? <img key={milestone.image} src={milestone.image} alt={milestone.alt ?? ""} loading="lazy" className={milestone.isProduct ? "is-product" : undefined} />
                 : <div className="design-about__milestone-fallback" aria-hidden="true"><span className="design-display">{year}</span></div>}
         </div>
     </section>;

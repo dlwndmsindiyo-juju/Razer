@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { careersPath } from "../../data/companyData";
 import careerOpenings from "../../data/careerOpenings.json";
+import { useScrollReveal, type RevealTarget } from "../../types/useScrollReveal";
 
 type Job = { id: string; title: string; location: string; department?: string };
 const jobs: Job[] = careerOpenings.jobs;
@@ -94,6 +95,16 @@ function JobFilter({ id, label, choices, selected, onApply }: {
     </div>;
 }
 
+// 채용 공고 스크롤 등장 대상 (공고는 하나씩 · 검색 · 페이지를 바꾼 뒤 새로 그려진 공고는 바로 보임)
+const openingsReveal: readonly RevealTarget[] = [
+    { target: ".design-openings__heading > *" },
+    { target: ".design-openings__filters" },
+    { target: ".design-openings__list-title" },
+    { target: ".design-openings__count" },
+    { target: ".design-openings__list", items: ":scope > li" },
+    { target: ".design-openings__aside" },
+];
+
 export function CareerOpeningsPage() {
     const [keyword, setKeyword] = useState("");
     const [locations, setLocations] = useState<string[]>([]);
@@ -116,7 +127,9 @@ export function CareerOpeningsPage() {
         setPage(1);
     }
 
-    return <div className="design-page design-openings">
+    const pageRoot = useRef<HTMLDivElement>(null);
+    useScrollReveal(pageRoot, openingsReveal);
+    return <div className="design-page design-openings" ref={pageRoot}>
         <div className="design-openings__hero">
             <div className="design-container">
                 <header className="design-openings__heading">

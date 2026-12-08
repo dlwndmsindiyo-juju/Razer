@@ -1,36 +1,62 @@
 import process from "node:process";
+import { existsSync, readFileSync } from "node:fs";
+import { resolve } from "node:path";
 import { cert, getApps, initializeApp } from "firebase-admin/app";
+import type { ServiceAccount } from "firebase-admin/app";
 import { getAuth } from "firebase-admin/auth";
 import { FieldValue, getFirestore } from "firebase-admin/firestore";
 import type { Firestore } from "firebase-admin/firestore";
-import { getProductById } from "../src/data/productData";
-import { getCustomConfig } from "../src/data/customData";
-import { getFreeShippingBenefit, gradeCouponDiscount, gradeForSpend, welcomeCoupon } from "../src/data/membershipData";
+import { getProductById } from "../src/data/productData.js";
+import { getCustomConfig } from "../src/data/customData.js";
+import { getFreeShippingBenefit, gradeCouponDiscount, gradeForSpend, welcomeCoupon } from "../src/data/membershipData.js";
 import type { MembershipRewards } from "../src/data/membershipData";
-import { getShippingAmounts, subtotal } from "../src/data/checkoutData";
-import { requestTransitions } from "../src/data/commerceData";
+import { getShippingAmounts, subtotal } from "../src/data/checkoutData.js";
+import { requestTransitions } from "../src/data/commerceData.js";
 import type { CommerceRequest, PlaceOrder, RequestStatus } from "../src/data/commerceData";
 import type { CartItem, Order } from "../src/types/product";
+
+// detail: 화면에 정확한 원인을 보여주기 위한 정보 (어느 상품인지 · 남은 수량 등) · 비밀 정보는 넣지 않는다
+type ErrorDetail = { title?: string; remaining?: number; requested?: number };
 
 class CommerceError extends Error {
     readonly code: string;
     readonly status: number;
+    readonly detail?: ErrorDetail;
 
-    constructor(code: string, status = 400) {
+    constructor(code: string, status = 400, detail?: ErrorDetail) {
         super(code);
         this.code = code;
         this.status = status;
+        this.detail = detail;
     }
 }
 
-function services() {
+// 관리자 키: FIREBASE_SERVICE_ACCOUNT_JSON(키 내용) → FIREBASE_SERVICE_ACCOUNT_PATH(파일 경로) → server/serviceAccountKey.json 순서로 찾는다.
+// 키가 없으면 예전에는 cert({})가 이름 없는 Error를 던져 원인이 숨겨졌으므로, 무엇이 빠졌는지 서버 로그에 남긴다.
+function serviceAccount() {
+    const inline = process.env.FIREBASE_SERVICE_ACCOUNT_JSON?.trim();
+    const path = resolve(process.env.FIREBASE_SERVICE_ACCOUNT_PATH?.trim() || "server/serviceAccountKey.json");
+    const source = inline ? "FIREBASE_SERVICE_ACCOUNT_JSON" : existsSync(path) ? path : "";
+    if (!source) {
+        console.error(`Commerce not configured: FIREBASE_SERVICE_ACCOUNT_JSON 이 비어 있고 ${path} 파일도 없습니다.`);
+        throw new CommerceError("commerce-not-configured", 503);
+    }
+    try {
+        const key = JSON.parse(inline || readFileSync(path, "utf8")) as ServiceAccount & Record<string, unknown>;
+        if (typeof key.project_id !== "string" || typeof key.client_email !== "string" || typeof key.private_key !== "string") throw new Error("missing fields");
+        return key;
+    } catch (error) {
+        console.error(`Commerce not configured: ${source} 의 관리자 키를 읽을 수 없습니다 (${error instanceof Error ? error.message : "unknown"}).`);
+        throw new CommerceError("commerce-not-configured", 503);
+    }
+}
+
+export function services() {
     const name = "commerce";
     const projectId = process.env.GCLOUD_PROJECT;
     const emulator = process.env.FIRESTORE_EMULATOR_HOST && process.env.FIREBASE_AUTH_EMULATOR_HOST && projectId?.startsWith("demo-");
     const app = getApps().find((entry) => entry.name === name) ??
-        initializeApp(emulator ? { projectId } : {
-            credential: cert(JSON.parse(process.env.FIREBASE_SERVICE_ACCOUNT_JSON ?? "{}")),
-        }, name);
+        initializeApp(emulator ? { projectId } : { credential: cert(serviceAccount()) }, name);
     return { auth: getAuth(app), db: getFirestore(app) };
 }
 
@@ -68,7 +94,11 @@ function pricedLines(input: PlaceOrder["items"]) {
     if (!Array.isArray(input) || input.length === 0 || input.length > 30) throw new CommerceError("invalid-items");
     const ids = new Set<number>();
     const stock = new Map<string, number>();
-    const addStock = (key: string, count: number) => stock.set(key, (stock.get(key) ?? 0) + count);
+    const titles = new Map<string, string>();
+    const addStock = (key: string, count: number, title: string) => {
+        stock.set(key, (stock.get(key) ?? 0) + count);
+        titles.set(key, title);
+    };
     const items = input.map((item): CartItem => {
         if (!item || !Number.isSafeInteger(item.id) || ids.has(item.id) || !Number.isInteger(item.count) || item.count < 1 || item.count > 99) {
             throw new CommerceError("invalid-items");
@@ -87,13 +117,15 @@ function pricedLines(input: PlaceOrder["items"]) {
             : config?.kind === "mouse" ? config.colors.find((choice) => item.size?.includes(choice.label)) : undefined;
         const backing = config ? getProductById(item.inventoryProductId ?? legacyChoice?.productId ?? origin!.id) : direct;
         if (!backing || !backing.sku || (config && !config.productIds.includes(backing.id)) ||
-            (!config && (backing.soldOut || backing.stockStatus === "outOfStock"))) throw new CommerceError("out-of-stock", 409);
+            (!config && (backing.soldOut || backing.stockStatus === "outOfStock"))) {
+            throw new CommerceError("out-of-stock", 409, { title: backing?.title ?? direct?.title ?? origin?.title, remaining: 0, requested: item.count });
+        }
         const shell = config?.kind === "mouse" && (item.customShell ?? item.price === config.price + config.topShell.price);
         const price = config?.kind === "mouse" ? config.price + (shell ? config.topShell.price : 0)
             : config?.kind === "mousepad" ? config.sizes.find((choice) => choice.productId === backing.id)?.price : backing.price;
         if (price == null) throw new CommerceError("invalid-items");
-        addStock(backing.sku, item.count);
-        if (shell) addStock("orochi-v2-top-shell", item.count);
+        addStock(backing.sku, item.count, config ? `${config.title} 커스텀 (${backing.title})` : backing.title);
+        if (shell) addStock("orochi-v2-top-shell", item.count, `${config?.title ?? "커스텀 마우스"} 상단 커버`);
         return {
             id: item.id, title: config ? `${config.title} 커스텀` : backing.title, price,
             category: backing.category, count: item.count, image: backing.image,
@@ -101,7 +133,7 @@ function pricedLines(input: PlaceOrder["items"]) {
             ...(config ? { link, inventoryProductId: backing.id, customShell: shell } : {}),
         };
     });
-    return { items, stock };
+    return { items, stock, titles };
 }
 
 export async function placeOrder(db: Firestore, uid: string, input: PlaceOrder) {
@@ -123,7 +155,7 @@ export async function placeOrder(db: Firestore, uid: string, input: PlaceOrder) 
             if (!saved || line.count > saved.count) throw new CommerceError("cart-changed", 409);
             return { ...saved, count: line.count };
         }) : input.items;
-        const { items, stock } = pricedLines(requested);
+        const { items, stock, titles } = pricedLines(requested);
         const legacy = normalizeOrders(userDoc.get("orderList") ?? userDoc.get("OrderList"));
         const current = accountDoc.data() as { membership: MembershipRewards; orderCount: number; welcomeUsed?: boolean } | undefined;
         const member = current?.membership ?? initialMembership(legacy);
@@ -146,12 +178,13 @@ export async function placeOrder(db: Firestore, uid: string, input: PlaceOrder) 
         }
         const total = merchandise + delivery.charged - discount;
         if (total !== expectedTotal) throw new CommerceError("price-changed", 409);
-        const inventory = [...stock].map(([sku, count]) => ({ ref: db.collection("commerceInventory").doc(sku), count }));
+        const inventory = [...stock].map(([sku, count]) => ({ ref: db.collection("commerceInventory").doc(sku), count, title: titles.get(sku) ?? sku }));
         const quantities = await tx.getAll(...inventory.map(({ ref }) => ref));
         quantities.forEach((quantity, index) => {
             const remaining = quantity.get("quantity");
-            if (!Number.isSafeInteger(remaining)) throw new CommerceError("stock-not-configured", 409);
-            if (remaining < inventory[index].count) throw new CommerceError("out-of-stock", 409);
+            const { count, title } = inventory[index];
+            if (!Number.isSafeInteger(remaining)) throw new CommerceError("stock-not-configured", 409, { title });
+            if (remaining < count) throw new CommerceError("out-of-stock", 409, { title, remaining: Math.max(0, remaining), requested: count });
         });
         const net = merchandise - discount;
         const membership = award({
@@ -340,9 +373,10 @@ export async function commerce(request: Request) {
         }
         return respond({ error: "invalid-action" }, 400);
     } catch (error) {
-        if (error instanceof CommerceError) return respond({ error: error.code }, error.status);
+        if (error instanceof CommerceError) return respond({ error: error.code, ...(error.detail ? { detail: error.detail } : {}) }, error.status);
         if (error instanceof SyntaxError) return respond({ error: "invalid-request" }, 400);
-        console.error("Commerce request failed", error instanceof Error ? error.name : "unknown");
+        // 이름만 남기면 원인을 알 수 없으므로 메시지 · 코드 · 위치까지 남긴다 (응답에는 여전히 내보내지 않음)
+        console.error("Commerce request failed", error);
         return respond({ error: "commerce-unavailable" }, 503);
     }
 }

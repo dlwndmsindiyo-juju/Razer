@@ -3,9 +3,9 @@
 // 커스텀 가능한 제품만 상세 페이지에 "커스터마이징 시작" 버튼 → /products/:category/:id/customize
 // 제품 이미지는 productData 의 기존 상품(색상 · 사이즈 · 에디션) 이미지를 그대로 사용
 // =========================================================
-import { getProductById } from "./productData";
+import { getProductById } from "./productData.js";
 import type { Product } from "../types/product";
-import customCollections from "./customCollections.json";
+import customCollections from "./customCollections.json" with { type: "json" };
 
 export { customCollections };
 

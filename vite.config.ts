@@ -12,7 +12,10 @@ function commerceDev(): Plugin {
     name: 'commerce-api-dev',
     configureServer(server) {
       const env = loadEnv(server.config.mode, server.config.envDir, '')
-      if (env.FIREBASE_SERVICE_ACCOUNT_JSON) process.env.FIREBASE_SERVICE_ACCOUNT_JSON ??= env.FIREBASE_SERVICE_ACCOUNT_JSON
+      // 주문 서버(server/commerce.ts)가 쓰는 값을 .env 에서 넘겨줌 (이미 셸에 있으면 그 값을 우선)
+      for (const key of ['FIREBASE_SERVICE_ACCOUNT_JSON', 'FIREBASE_SERVICE_ACCOUNT_PATH', 'GCLOUD_PROJECT', 'FIRESTORE_EMULATOR_HOST', 'FIREBASE_AUTH_EMULATOR_HOST']) {
+        if (env[key]) process.env[key] ??= env[key]
+      }
       server.middlewares.use('/api/commerce', async (req, res) => {
         if (req.method !== 'POST') {
           res.writeHead(405).end()
@@ -37,8 +40,10 @@ function commerceDev(): Plugin {
           }))
           res.writeHead(response.status, Object.fromEntries(response.headers))
           res.end(await response.text())
-        } catch {
-          res.writeHead(503).end()
+        } catch (error) {
+          console.error('Commerce dev middleware failed', error)
+          if (!res.headersSent) res.writeHead(503, { 'Content-Type': 'application/json' })
+          res.end(JSON.stringify({ error: 'commerce-unavailable' }))
         }
       })
     },

@@ -2,9 +2,7 @@ import { useState } from "react";
 import { Link } from "react-router-dom";
 import { findCollab, getCollabPath, isCollabOpen } from "../../data/collabData";
 import { customizationDesignFilters } from "../../data/customData";
-import { heroCustomizeProductId } from "../../data/homeData";
-import { getKeyboardCustomizePath } from "../../data/keyboardPreview";
-import { getProductById, productData } from "../../data/productData";
+import { keyboardBuilderPath } from "../../data/keyboardPreview";
 
 const assetPath = "/images/customize/keyboard";
 type Filter = typeof customizationDesignFilters[number];
@@ -32,13 +30,11 @@ const collections: readonly KeyboardCollection[] = [
 ];
 
 const thumbnail = ({ slug }: KeyboardCollection) => assetPath + "/" + slug + (slug === "zenless-zone-zero" ? ".svg" : ".webp");
-const editorProduct = getProductById(heroCustomizeProductId);
-const editorPath = (editorProduct && getKeyboardCustomizePath(editorProduct))
-    ?? productData.map(getKeyboardCustomizePath).find(Boolean);
 
 export function KeyboardCustomization() {
     const [filter, setFilter] = useState<Filter>("전체");
-    const [selectedSlug, setSelectedSlug] = useState("zenless-zone-zero");
+    // 처음 · 필터를 바꿀 때는 목록 맨 처음 콜라보가 선택됨
+    const [selectedSlug, setSelectedSlug] = useState(collections[0].slug);
     const building = filter === "직접 만들기";
     const visible = collections.filter((collection) => filter === "전체" || collection.category === filter);
     const selected = visible.find(({ slug }) => slug === selectedSlug) ?? visible[0];
@@ -53,13 +49,16 @@ export function KeyboardCustomization() {
             <h1 className="design-heading">나만의 디자인을 찾아보세요</h1>
             <div className="mouse-customization__filters" role="group" aria-label="키보드 디자인 카테고리">
                 {customizationDesignFilters.map((item) => (
-                    <button key={item} type="button" aria-pressed={filter === item} onClick={() => setFilter(item)}>{item}</button>
+                    <button key={item} type="button" aria-pressed={filter === item} onClick={() => {
+                        setFilter(item);
+                        setSelectedSlug(collections.find((collection) => item === "전체" || collection.category === item)?.slug ?? "");
+                    }}>{item}</button>
                 ))}
             </div>
             {building ? (
                 <div className="mouse-customization__featured">
                     <img src={assetPath + "/create-background.webp"} alt="여러 색상과 키캡으로 꾸민 키보드" width={1439} height={694} />
-                    {editorPath && <Link className="btn btn--primary" to={editorPath}>커스터마이징</Link>}
+                    <Link className="btn btn--primary" to={keyboardBuilderPath}>커스터마이징</Link>
                 </div>
             ) : selected && preview && collectionPath ? (
                 <>

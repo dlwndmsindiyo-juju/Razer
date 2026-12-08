@@ -21,7 +21,7 @@ export const ProductCard = ({ product }: ProductCardProps) => {
     const handleWishlist = async (e: MouseEvent<HTMLButtonElement>) => {
         e.preventDefault(); // 나중에 카드 전체가 링크가 되어도 이동하지 않도록
         e.stopPropagation();
-        if (saving || !catalogProduct || !requireMember()) return;
+        if (saving || !catalogProduct || !requireMember("찜하기는 로그인 후 이용할 수 있어요.")) return;
         setSaving(true);
         setError("");
         try {

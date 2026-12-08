@@ -2,6 +2,7 @@ import { lazy, Suspense, useEffect } from "react";
 import { Link, Navigate, Outlet, Route, Routes, useLocation } from "react-router-dom";
 import { couponBoxPath } from "./data/membershipData";
 import { InlineToast } from "./components/common/InlineToast";
+import { LoginNotice } from "./components/common/LoginNotice";
 import { Header } from "./components/layout/Header";
 import { Footer } from "./components/layout/Footer";
 import { TopButton } from "./components/common/TopButton";
@@ -87,8 +88,8 @@ function App() {
           <Route path="/mypage" element={<MyPage />} />
           <Route path="/search" element={<Search />} />
           <Route path="/products/:catalogSlug" element={<CatalogPage />} />
-          <Route path="/cart" element={<Cart />} />
           <Route element={<MemberCheckout />}>
+            <Route path="/cart" element={<Cart />} />
             <Route path="/checkout" element={<Payment />} />
             <Route path="/operations" element={<Operations />} />
             <Route path="/checkout/complete" element={<OrderComplete />} />
@@ -136,6 +137,7 @@ function App() {
       </main>
 
       <Footer />
+      <LoginNotice />
       {showCouponNotice && <InlineToast floating
         text="적립금 쿠폰이 발급되었습니다. 쿠폰함을 확인해주세요."
         onClose={dismissCouponNotice}
