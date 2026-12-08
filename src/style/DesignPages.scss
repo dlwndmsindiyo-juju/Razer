@@ -3757,6 +3757,7 @@ input.mypage__wishlist-select {
         overflow: hidden;
         white-space: normal;
         -webkit-box-orient: vertical;
+        line-clamp: 2;
         -webkit-line-clamp: 2;
         min-height: 2lh;
     }
