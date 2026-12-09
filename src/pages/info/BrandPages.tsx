@@ -76,6 +76,8 @@ export function AboutPage() {
         <Breadcrumb inline />
         <section className="design-about__intro" id="overview">
             <img src={aboutImages.city} alt="" loading="lazy" />
+            {/* 태블릿 시안: 사진 아래 작은 About Me (PC · 모바일은 숨김) */}
+            <p className="design-about__eyebrow" aria-hidden="true">About Me</p>
             <h2 className="design-about__title"><span className="design-display">RAZER</span> 소개</h2>
             <p className="design-about__lead">{aboutCopy[4]}</p>
             <p>{aboutCopy[13]}</p>
