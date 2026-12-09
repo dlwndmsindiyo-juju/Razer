@@ -201,14 +201,24 @@ const isSoldOut = (product: Product) => Boolean(product.soldOut) || product.stoc
 
 const ProductGrid = ({ products, selection }: { products: Product[]; selection?: { ids: number[]; toggle: (id: number) => void } }) => {
     const addItem = useCartStore((state) => state.addItem);
-    const [added, setAdded] = useState<number | null>(null);
+    // 담은 상품: 버튼을 메인 컬러로 (문구는 그대로) + 토스트 알림
+    const [added, setAdded] = useState<number[]>([]);
+    const [toast, setToast] = useState("");
+    const toastTimer = useRef<number>(undefined);
+    useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
     const handleAdd = (product: Product) => {
         addItem(getProductById(product.id) ?? product);
-        setAdded(product.id);
+        setAdded((current) => (current.includes(product.id) ? current : [...current, product.id]));
+        setToast("");
+        window.clearTimeout(toastTimer.current);
+        // 같은 문구라도 다시 뜨도록 한 박자 뒤에 표시 · 3초 뒤 자동으로 닫힘
+        window.setTimeout(() => setToast("장바구니에 담았어요."), 0);
+        toastTimer.current = window.setTimeout(() => setToast(""), 3000);
     };
 
     return (
+        <>
         <ul className={selection ? "mypage__wishlist-grid" : "mypage__best"}>
             {products.map((product) => {
                 const to = `/products/${product.category}/${product.id}`;
@@ -226,13 +236,17 @@ const ProductGrid = ({ products, selection }: { products: Product[]; selection?:
                             {product.title}
                         </Link>
                         <strong className="mypage__best-price">{formatPrice(product)}</strong>
-                        <button type="button" className="mypage__cart-btn" disabled={!canBuy} onClick={() => handleAdd(product)}>
-                            {!canBuy ? "구매 불가" : added === product.id ? "장바구니에 담았어요" : "장바구니에 담기"}
+                        <button type="button" className={`mypage__cart-btn${canBuy && added.includes(product.id) ? " is-added" : ""}`}
+                            disabled={!canBuy} onClick={() => handleAdd(product)}>
+                            {!canBuy ? "구매 불가" : "장바구니에 담기"}
                         </button>
                     </li>
                 );
             })}
         </ul>
+        <InlineToast floating text={toast} onClose={() => { window.clearTimeout(toastTimer.current); setToast(""); }}
+            action={<Link to="/cart">장바구니 보기</Link>} />
+        </>
     );
 };
 

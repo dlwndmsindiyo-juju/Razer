@@ -3402,7 +3402,8 @@ main {
         color: $neutral-color-black;
         transition: background-color 0.2s;
 
-        &:hover:not(:disabled) {
+        // 담은 뒤: 메인 컬러 (호버로는 바뀌지 않음)
+        &.is-added {
             background-color: $main-primary-color;
         }
 
@@ -3805,6 +3806,61 @@ main {
         +.mypage__sub {
             margin-top: 1rem;
         }
+    }
+
+    // 기본 배송지 밑 나머지 배송지 목록
+    &__addresses {
+        margin-top: 2rem;
+        border-top: 0.0625rem solid $neutral-color-500;
+    }
+
+    &__address-item {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 1.5rem;
+        padding: 1.25rem 0;
+        border-bottom: 0.0625rem solid $neutral-color-500;
+
+        .account__address-name {
+            @include label-16-sb;
+            margin-top: 0;
+
+            +.mypage__sub {
+                @include body-14-r;
+                margin-top: 0.5rem;
+                color: $neutral-color-100;
+            }
+        }
+    }
+
+    &__address-text {
+        min-width: 0;
+    }
+
+    &__address-actions {
+        display: flex;
+        flex: none;
+        gap: 0.5rem;
+
+        button {
+            @include caption-12-r;
+            height: 2rem;
+            padding: 0 0.75rem;
+            border: 0.0625rem solid $neutral-color-500;
+            border-radius: $radius-sm;
+            color: $neutral-color-white;
+            transition: border-color 0.2s ease, color 0.2s ease;
+
+            &:hover,
+            &:focus-visible {
+                border-color: $neutral-color-white;
+            }
+        }
+    }
+
+    &__address-delete:is(button) {
+        color: $neutral-color-100;
     }
 
     &__cards {
@@ -6779,13 +6835,29 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
         }
     }
 
-    &__close {
+    // 닫기: 공통 클로즈 아이콘만 (커스터마이징 등 페이지 버튼 배경 · 여백이 덮지 않게)
+    & button.inline-toast__close {
         display: grid;
         place-items: center;
         flex: none;
         width: 1.5rem;
         height: 1.5rem;
+        min-width: 0;
+        min-height: 0;
         margin-inline-start: 0.25rem;
+        padding: 0;
+        border: 0;
+        border-radius: 0;
+        background: transparent;
+        opacity: 0.8;
+        transition: opacity 0.2s;
+
+        &:hover:not(:disabled),
+        &:focus-visible {
+            border: 0;
+            background: transparent;
+            opacity: 1;
+        }
 
         img {
             width: 1rem;

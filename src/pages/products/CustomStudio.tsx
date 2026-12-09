@@ -5,6 +5,7 @@ import { getProductById } from "../../data/productData";
 import { choiceImage, customCartId, customCollections, getCustomArtwork, mouseFinishes, type CustomArtwork, type CustomChoice, type CustomConfig, type MouseSticker } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
 import { useMediaQuery } from "../../types/useMediaQuery";
+import { useFitEditorHeight } from "../../types/useFitEditorHeight";
 import { useRequireMember } from "../../types/useRequireMember";
 import type { Product } from "../../types/product";
 import { MouseFinishOptions, MouseStickerOptions, MouseTextOptions, type MouseLettering } from "./MouseEditorOptions";
@@ -111,6 +112,10 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     const panelAlwaysShown = useMediaQuery("(max-width: 1399px)");
     const [view, setView] = useState(0);
     const stage = useRef<HTMLDivElement>(null);
+    // PC: 미리보기 ~ 아래 버튼 줄까지 화면 한눈에
+    const workspaceRef = useRef<HTMLDivElement>(null);
+    const toolbarRef = useRef<HTMLDivElement>(null);
+    useFitEditorHeight(workspaceRef, toolbarRef, integrated);
     const scene = useRef<ReturnType<typeof import("./customStudioScene").mountCustomStudio> | null>(null);
     const activeView = useRef(0);
     const [failedPreview, setFailedPreview] = useState("");
@@ -337,7 +342,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                         src={theme ? `/images/customs/editor-${theme}-banner.webp` : collection?.logo}
                         alt={collection?.label ?? "Razer"} />
                 )}
-                <div className="keyboard-customize__workspace" data-theme={theme} data-collection-background={editorBackground ? "" : undefined}>
+                <div ref={workspaceRef} className="keyboard-customize__workspace" data-theme={theme} data-collection-background={editorBackground ? "" : undefined}>
                     <div ref={stage} className="keyboard-customize__stage custom-studio__stage" tabIndex={testingInput ? 0 : undefined}
                         data-no-drag={testingInput ? "" : undefined}
                         onContextMenu={testingInput ? (event) => event.preventDefault() : undefined}
@@ -493,7 +498,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                 </div>
 
                 {/* 아래 줄: 보기 각도 (왼쪽) · 초기화 · 가격 · 장바구니 담기 (오른쪽) */}
-                <div className="keyboard-customize__toolbar">
+                <div className="keyboard-customize__toolbar" ref={toolbarRef}>
                     <div className="keyboard-customize__views" role="group" aria-label="보기 각도">
                         {views.map((item) => (
                             <button key={item.label} type="button" aria-pressed={view === item.index} disabled={previewUnavailable} onClick={() => changeView(item.index)}>

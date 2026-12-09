@@ -1,10 +1,19 @@
 import { useEffect, useRef, useState, type FormEvent } from "react";
 import { Link } from "react-router-dom";
 
+// 휴대폰 번호: 숫자만 · 최대 11자리 · 자동 하이픈 (010-1234-5678)
+const formatPhone = (value: string) => {
+    const d = value.replace(/\D/g, "").slice(0, 11);
+    if (d.length < 4) return d;
+    if (d.length < 8) return `${d.slice(0, 3)}-${d.slice(3)}`;
+    return `${d.slice(0, 3)}-${d.slice(3, d.length - 4)}-${d.slice(-4)}`;
+};
+
 export function SupportInquiryForm({ onAccepted }: { onAccepted: () => void }) {
     const requestId = useRef<string>(null);
     const inFlight = useRef<AbortController>(null);
     const [status, setStatus] = useState<"idle" | "sending" | "error">("idle");
+    const [phone, setPhone] = useState("");
     useEffect(() => () => inFlight.current?.abort(), []);
 
     async function submit(event: FormEvent<HTMLFormElement>) {
@@ -43,8 +52,9 @@ export function SupportInquiryForm({ onAccepted }: { onAccepted: () => void }) {
         onChange={() => { requestId.current = null; }}>
         <fieldset disabled={status === "sending"}>
             <label>이름<input name="name" autoComplete="name" maxLength={60} required /></label>
-            <label>휴대폰 번호<input name="phone" type="tel" autoComplete="tel-national"
-                pattern="01[016789]-?[0-9]{3,4}-?[0-9]{4}" placeholder="010-1234-5678" required /></label>
+            <label>휴대폰 번호<input name="phone" type="tel" inputMode="numeric" autoComplete="tel-national"
+                value={phone} onChange={(event) => setPhone(formatPhone(event.target.value))} maxLength={13}
+                pattern="01[016789]-?[0-9]{3,4}-?[0-9]{4}" title="010-1234-5678 형식으로 입력해 주세요" placeholder="010-1234-5678" required /></label>
             <label>문의 내용<textarea name="message" rows={3} maxLength={1000} required /></label>
             <label className="shopping-assistant__consent">
                 <input name="consent" type="checkbox" required />

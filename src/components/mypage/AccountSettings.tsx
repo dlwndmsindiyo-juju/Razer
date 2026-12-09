@@ -624,13 +624,15 @@ const keepOneDefault = <T extends { id: string; isDefault?: boolean }>(list: T[]
 // "(06234) 서울특별시 강남구 테헤란로 123, 101동" → "서울특별시 강남구 테헤란로 123" (상세 주소는 숨김)
 const publicAddress = (address: string) => address.split(", ")[0].replace(/^\(\d+\)\s*/, "");
 
-type AddressModalState = { type: "address"; target?: Address } | { type: "card" } | { type: "deleteAddress" } | { type: "deleteCard"; target: PaymentCard } | { type: "editCard"; target: PaymentCard } | null;
+type AddressModalState = { type: "address"; target?: Address } | { type: "card" } | { type: "deleteAddress"; target: Address } | { type: "deleteCard"; target: PaymentCard } | { type: "editCard"; target: PaymentCard } | null;
 
 const AddressPayment = ({ user }: { user: AppUser }) => {
     const { onUpdateProfile } = useAuthStore();
     const [modal, setModal] = useState<AddressModalState>(null);
     const addresses = user.addresses ?? [];
     const address: Address | undefined = addresses.find((a) => a.isDefault) ?? addresses[0];
+    // 기본 배송지 밑에 나머지 배송지 (등록한 순서 · 새로 추가한 배송지는 맨 아래)
+    const otherAddresses = addresses.filter((a) => a.id !== address?.id);
     // 등록한 순서 그대로 (처음 등록한 카드가 맨 앞 · 새 카드는 뒤에 붙음)
     const cards = user.cards ?? [];
     const close = () => setModal(null);
@@ -692,11 +694,30 @@ const AddressPayment = ({ user }: { user: AppUser }) => {
                         배송지 추가
                     </button>
                     {address && (
-                        <button type="button" className="mypage__line-btn account__danger-btn" onClick={() => setModal({ type: "deleteAddress" })}>
+                        <button type="button" className="mypage__line-btn account__danger-btn" onClick={() => setModal({ type: "deleteAddress", target: address })}>
                             삭제
                         </button>
                     )}
                 </div>
+                {otherAddresses.length > 0 && (
+                    <ul className="account__addresses" aria-label="다른 배송지">
+                        {otherAddresses.map((item) => (
+                            <li key={item.id} className="account__address-item">
+                                <div className="account__address-text">
+                                    <p className="account__address-name">
+                                        {item.name} · {maskPhone(item.phone)}
+                                    </p>
+                                    <p className="mypage__sub">{publicAddress(item.address)}</p>
+                                </div>
+                                <div className="account__address-actions">
+                                    <button type="button" onClick={() => saveAddress({ ...item, isDefault: true })}>기본으로 설정</button>
+                                    <button type="button" onClick={() => setModal({ type: "address", target: item })}>수정</button>
+                                    <button type="button" className="account__address-delete" onClick={() => setModal({ type: "deleteAddress", target: item })}>삭제</button>
+                                </div>
+                            </li>
+                        ))}
+                    </ul>
+                )}
             </section>
 
             <section className="mypage__panel">
@@ -746,14 +767,14 @@ const AddressPayment = ({ user }: { user: AppUser }) => {
                     onSave={(next) => saveCards(cards.map((c) => (c.id === next.id ? next : c)))}
                 />
             )}
-            {modal?.type === "deleteAddress" && address && (
+            {modal?.type === "deleteAddress" && (
                 <ConfirmModal
                     title="배송지를 삭제할까요?"
                     confirmLabel="삭제"
                     danger
                     onClose={close}
                     onConfirm={async () => {
-                        await onUpdateProfile({ addresses: keepOneDefault(addresses.filter((a) => a.id !== address.id)) });
+                        await onUpdateProfile({ addresses: keepOneDefault(addresses.filter((a) => a.id !== modal.target.id)) });
                         close();
                     }}
                 />

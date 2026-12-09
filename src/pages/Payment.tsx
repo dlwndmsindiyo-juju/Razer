@@ -128,7 +128,9 @@ export function Payment() {
 
     // 선물처럼 이번 주문에만 쓰는 배송지 (계정에 저장하지 않음)
     const [onceAddress, setOnceAddress] = useState<Address>();
-    const choices = onceAddress ? [...addresses, onceAddress] : addresses;
+    // 배송지 목록: 기본 배송지 맨 위 → 그 밑에 나머지 (새로 추가한 배송지는 아래로)
+    const savedChoices = [...addresses].sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault));
+    const choices = onceAddress ? [...savedChoices, onceAddress] : savedChoices;
     const defaultAddress = addresses.find((item) => item.isDefault) ?? addresses[0];
     const address = choices.find((item) => item.id === addressId) ?? defaultAddress;
     // 주문자는 받는 분과 별개: 마이페이지/지난 주문에서 저장한 주문자 → 기본 배송지 → 계정 연락처 순서로 채움

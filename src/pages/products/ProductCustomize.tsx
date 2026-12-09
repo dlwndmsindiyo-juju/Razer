@@ -6,6 +6,7 @@ import { getKeyboardBuilderPath, getProductPreview, isKeyboardProduct, keyboardB
 import { getCustomConfig } from "../../data/customData";
 import { CustomStudio } from "./CustomStudio";
 import { customizeImages } from "../../data/pageImages";
+import { useFitEditorHeight } from "../../types/useFitEditorHeight";
 import { useMediaQuery } from "../../types/useMediaQuery";
 import type { Product } from "../../types/product";
 import { KeyboardEditorOptions } from "./KeyboardEditorOptions";
@@ -94,6 +95,9 @@ function ProductViewer({ product, builder }: { product: Product; builder: boolea
     // PC 직접 만들기: 마우스 커스터마이징과 같은 화면 (옵션 창 처음엔 닫힘) · 태블릿은 옵션 창이 항상 아래에 보임
     const isPc = useMediaQuery("(min-width: 1400px)");
     const studioLayout = builder && isPc;
+    // PC 직접 만들기: 미리보기 ~ 아래 버튼 줄까지 화면 한눈에
+    const builderWorkspace = useRef<HTMLDivElement>(null);
+    useFitEditorHeight(builderWorkspace, toolbar, studioLayout);
     const [panelOpen, setPanelOpen] = useState(false);
     const [ready, setReady] = useState(false);
     const [canType, setCanType] = useState(false);
@@ -246,7 +250,7 @@ function ProductViewer({ product, builder }: { product: Product; builder: boolea
             </div>
             <div className="keyboard-customize__viewer">
                 {builder && <div className="keyboard-customize__banner" aria-hidden="true" />}
-                <div className="keyboard-customize__workspace">
+                <div className="keyboard-customize__workspace" ref={builderWorkspace}>
                     <div
                         className="keyboard-customize__stage"
                         ref={stage}

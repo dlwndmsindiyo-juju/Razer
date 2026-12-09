@@ -1641,3 +1641,13 @@
         }
     }
 }
+
+// PC 커스터마이징 상세 (마우스 · 키보드 직접 만들기): 화면이 커져도 미리보기 ~ 아래 버튼 줄까지 한눈에
+// --editor-fit-height = 화면 높이 - 미리보기 위치 - 아래 버튼 줄 - 여백 (types/useFitEditorHeight)
+@media (width > mobile.$tablet) {
+    .keyboard-customize.custom-studio--integrated .keyboard-customize__workspace,
+    .keyboard-customize.keyboard-customize--builder .keyboard-customize__workspace {
+        height: max(20rem, var(--editor-fit-height, clamp(28.75rem, 53vw, 54.375rem)));
+        min-height: 0;
+    }
+}
