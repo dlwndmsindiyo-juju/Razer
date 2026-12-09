@@ -312,7 +312,7 @@ main {
 .user-menu {
     position: relative;
 
-    // 로그인 전: 로그인/회원가입 글자 링크 하나 (아이콘 자리 · 누르면 로그인 페이지)
+    // 로그인 전: 로그인 글자 링크 (아이콘 자리 · 누르면 로그인 페이지)
     &--guest {
         display: flex;
         align-items: center;
