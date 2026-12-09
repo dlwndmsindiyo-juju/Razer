@@ -91,7 +91,10 @@ function ProductViewer({ product, builder }: { product: Product; builder: boolea
     const captureButton = useRef<HTMLButtonElement>(null);
     const scene = useRef<SceneControls | null>(null);
     const [view, setView] = useState<ViewAngle>("hero");
-    const [panelOpen, setPanelOpen] = useState(builder);
+    // PC 직접 만들기: 마우스 커스터마이징과 같은 화면 (옵션 창 처음엔 닫힘) · 태블릿은 옵션 창이 항상 아래에 보임
+    const isPc = useMediaQuery("(min-width: 1400px)");
+    const studioLayout = builder && isPc;
+    const [panelOpen, setPanelOpen] = useState(false);
     const [ready, setReady] = useState(false);
     const [canType, setCanType] = useState(false);
     const [canLight, setCanLight] = useState(false);
@@ -173,7 +176,7 @@ function ProductViewer({ product, builder }: { product: Product; builder: boolea
         applyLighting(null);
         setEditorReset(version => version + 1);
         changeView("hero");
-        setPanelOpen(builder);
+        setPanelOpen(false);
         setLastKey("");
     }
     useLayoutEffect(() => {
@@ -211,9 +214,10 @@ function ProductViewer({ product, builder }: { product: Product; builder: boolea
         <section className={`keyboard-customize keyboard-customize--product keyboard-customize--integrated${builder ? " keyboard-customize--builder" : ""}`}>
             <div className="keyboard-customize__heading">
                 <div>
-                    {builder ? <h1>키보드 직접 만들기</h1> : <h2>{product.title}</h2>}
+                    {studioLayout ? <h1>커스터마이징</h1> : builder ? <h1>키보드 직접 만들기</h1> : <h2>{product.title}</h2>}
                 </div>
-                {builder && <div className="keyboard-customize__model">
+                {builder && <div className="keyboard-customize__heading-tools">
+                <div className="keyboard-customize__model">
                     <span id="keyboard-builder-model-label">모델 선택</span>
                     <details onBlur={event => {
                         if (!event.currentTarget.contains(event.relatedTarget)) event.currentTarget.open = false;
@@ -236,6 +240,8 @@ function ProductViewer({ product, builder }: { product: Product; builder: boolea
                             </li>)}
                         </ul>
                     </details>
+                </div>
+                {studioLayout && <button type="button" className="keyboard-customize__reset" onClick={reset}>초기화</button>}
                 </div>}
             </div>
             <div className="keyboard-customize__viewer">
@@ -259,7 +265,7 @@ function ProductViewer({ product, builder }: { product: Product; builder: boolea
                         {preview?.sample && <p className="keyboard-customize__sample">BlackWidow V4 Pro 샘플 모델</p>}
                     </div>
                     {isKeyboard && <div className="keyboard-customize__aside">
-                        {!builder && <button
+                        {(!builder || studioLayout) && <button
                             type="button"
                             className="keyboard-customize__toggle"
                             aria-expanded={panelOpen}
@@ -268,7 +274,7 @@ function ProductViewer({ product, builder }: { product: Product; builder: boolea
                         >
                             {panelOpen ? "옵션 닫기" : "커스텀하기"}
                         </button>}
-                        <aside className="keyboard-customize__panel" id="keyboard-product-panel" hidden={!panelOpen}>
+                        <aside className="keyboard-customize__panel" id="keyboard-product-panel" hidden={builder && !isPc ? false : !panelOpen}>
                             <KeyboardEditorOptions key={editorReset} layout={layout} compactLayout={compactLayout} initialFeel={feel ?? "tactile"}
                                 onLayout={builder ? index => {
                                     if (index !== layout) void navigate(getKeyboardBuilderPath(builderLayoutModels[index]), { state: { keepScroll: true } });

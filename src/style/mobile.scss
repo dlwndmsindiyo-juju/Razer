@@ -145,6 +145,15 @@ $phone: 699px;
         }
       }
 
+      // 태블릿은 옵션 창이 항상 아래에 보이므로 커스텀하기 버튼 숨김
+      .keyboard-customize__toggle {
+        display: none;
+      }
+
+      .keyboard-customize__panel[hidden] {
+        display: grid;
+      }
+
       // 옵션 창: 사진 아래 704 폭 · 왼쪽 단계 92 · 오른쪽 선택
       .keyboard-customize__aside {
         order: 3;
@@ -7856,6 +7865,429 @@ $phone: 699px;
           font-size: 0.89rem;
         }
       }
+    }
+  }
+}
+
+// =========================================================
+// 소개 · 태블릿 (768 시안 구조 · 글자 크기) · App.scss 맨 아래에서 @include mobile.about-tablet
+// 태블릿은 html 글자 크기가 100vw / 87.5 → 시안 px × 0.1139 = rem
+// =========================================================
+@function tab($px) {
+  @return $px * 0.1139rem;
+}
+
+@mixin about-tablet {
+  @media ($phone < width <= $tablet) {
+    // 좌우 여백 32 (히어로 · 배너는 화면 끝까지)
+    #root > main:has(> .design-about) {
+      --tablet-content-gutter: #{tab(32)};
+    }
+
+    .design-page.design-about {
+      // 경로가 맨 위 (프로모션 바 바로 아래) → 히어로 → About Me 띠
+      display: flex;
+      flex-direction: column;
+
+      > .breadcrumb {
+        order: -1;
+        width: 100%;
+        margin: tab(22) 0 tab(16);
+        padding: 0;
+        font-size: tab(10);
+        line-height: tab(10);
+      }
+
+      .design-about__hero {
+        min-height: 0;
+        height: tab(458);
+      }
+
+      .design-about__hero h1 {
+        padding: 0;
+        font-family: v.$font-family-base;
+        font-size: tab(10);
+        font-weight: v.$font-weight-bold;
+        line-height: tab(26);
+      }
+
+      .design-about__block,
+      .design-about__intro {
+        width: 100%;
+      }
+
+      // ---------- 소개 (사진 217 · About Me · RAZER 소개 28 · 본문 10/16) ----------
+      .design-about__intro {
+        padding-top: tab(40);
+
+        img {
+          width: tab(217);
+          margin-bottom: tab(14);
+          aspect-ratio: 217 / 174;
+        }
+
+        p {
+          font-size: tab(10);
+          font-weight: v.$font-weight-regular;
+          line-height: tab(16);
+        }
+      }
+
+      .design-about__intro p.design-about__eyebrow {
+        display: block;
+        margin-bottom: tab(14);
+        font-size: tab(10);
+        font-weight: v.$font-weight-bold;
+        line-height: tab(10);
+        color: v.$neutral-color-white;
+      }
+
+      .design-about__title {
+        margin-bottom: tab(12);
+        font-size: tab(28);
+        line-height: tab(28);
+      }
+
+      p.design-about__lead {
+        margin-bottom: tab(18);
+        color: v.$neutral-color-white;
+      }
+
+      .design-about__intro > p:not(.design-about__lead, .design-about__eyebrow) {
+        max-width: tab(600);
+        margin-inline: auto;
+        color: v.$neutral-color-100;
+      }
+
+      .design-about__intro--after {
+        padding-top: tab(42);
+
+        p.design-about__lead {
+          margin-bottom: tab(18);
+        }
+
+        > p:not(.design-about__lead) {
+          max-width: tab(460);
+        }
+      }
+
+      // 노트북 배너: 화면 끝까지
+      .design-about__banner {
+        width: calc(100% + 2 * var(--tablet-content-gutter));
+        max-width: none;
+        height: tab(237);
+        margin: tab(84) calc(-1 * var(--tablet-content-gutter)) 0;
+      }
+
+      // ---------- 연도 22 · 성과 (글 286 + 사진 217, 가운데) ----------
+      .design-about__timeline {
+        padding-top: tab(80);
+      }
+
+      .design-about__years {
+        gap: tab(20);
+        width: calc(100% + 2 * var(--tablet-content-gutter));
+        margin-inline: calc(-1 * var(--tablet-content-gutter));
+
+        button {
+          font-size: tab(22);
+          line-height: tab(22);
+        }
+      }
+
+      .design-about__milestone {
+        grid-template-columns: tab(290) tab(217);
+        justify-content: center;
+        gap: tab(15);
+        min-height: tab(196);
+        margin-top: tab(46);
+
+        .design-about__heading--light {
+          font-size: tab(24);
+          line-height: tab(32);
+        }
+
+        .design-display-text {
+          max-width: none;
+          margin-top: tab(29);
+          font-size: tab(10);
+          font-weight: v.$font-weight-semibold;
+          line-height: tab(16);
+
+          p + p {
+            margin-top: tab(20);
+            color: v.$neutral-color-200;
+          }
+        }
+
+        img,
+        .design-about__milestone-fallback {
+          margin-top: tab(12);
+          aspect-ratio: 217 / 174;
+        }
+
+        img.is-product {
+          padding: tab(16);
+        }
+
+        .design-about__empty {
+          margin-top: tab(29);
+          font-size: tab(10);
+          line-height: tab(16);
+        }
+      }
+
+      // ---------- 섹션 제목 32 ----------
+      .design-about__heading,
+      .design-about__heading.design-display {
+        font-size: tab(32);
+        line-height: tab(32);
+      }
+
+      .design-display-text {
+        font-size: tab(10);
+        line-height: tab(16);
+      }
+
+      // 테두리 버튼 (자세히 보기 · 지원하기) 73 × 24 · 글자 8.7
+      .design-about__button {
+        min-width: tab(73);
+        height: tab(24);
+        padding: 0 tab(10);
+        font-size: tab(8.7);
+        line-height: 1;
+      }
+
+      // ---------- 지속가능성 · 채용 · zVENTURES ----------
+      .design-brand-section {
+        margin-top: tab(84);
+
+        &__banner img {
+          height: tab(237);
+        }
+
+        &__overlay {
+          left: tab(96);
+          font-family: v.$font-family-base;
+          font-size: tab(16);
+          font-weight: v.$font-weight-bold;
+          line-height: tab(16);
+        }
+
+        &__copy {
+          display: grid;
+          grid-template-columns: minmax(0, 1fr) auto;
+          align-items: center;
+          gap: tab(35) tab(16);
+          padding: tab(39) 0 0;
+
+          > div {
+            display: contents;
+          }
+
+          h2 {
+            grid-area: 1 / 1;
+          }
+
+          .design-about__button {
+            grid-area: 1 / 2;
+          }
+
+          .design-display-text {
+            grid-column: 1 / -1;
+            margin: 0;
+            max-width: none;
+          }
+        }
+      }
+
+      // 지속가능성: 배너 좌우 여백 32
+      #sustainability .design-brand-section__banner {
+        width: 100%;
+      }
+
+      // 채용: 배너 화면 끝까지 · 제목 아래 본문 16/24
+      #careers {
+        margin-top: tab(79);
+
+        .design-brand-section__banner {
+          width: calc(100% + 2 * var(--tablet-content-gutter));
+          margin-inline: calc(-1 * var(--tablet-content-gutter));
+
+          img {
+            height: tab(239);
+          }
+        }
+
+        .design-brand-section__copy {
+          padding-top: tab(23);
+          row-gap: tab(35);
+        }
+
+        .design-brand-section__copy .design-display-text {
+          font-size: tab(16);
+          line-height: tab(24);
+          color: v.$neutral-color-white;
+        }
+      }
+
+      // zVENTURES: 배너 없이 가운데 (로고 29 · 본문 10/16 · 버튼)
+      #ventures {
+        margin-top: tab(85);
+
+        .design-brand-section__banner {
+          display: none;
+        }
+
+        .design-brand-section__copy {
+          display: flex;
+          flex-direction: column;
+          align-items: center;
+          gap: 0;
+          padding: 0 0 tab(90);
+          text-align: center;
+
+          > div {
+            display: block;
+          }
+
+          .design-about__heading.design-display {
+            font-size: tab(29);
+            line-height: tab(29);
+          }
+
+          .design-display-text {
+            max-width: tab(300);
+            margin: tab(25) auto 0;
+            font-size: tab(10);
+            line-height: tab(16);
+            color: v.$neutral-color-100;
+          }
+
+          .design-about__button {
+            margin-top: tab(16);
+          }
+        }
+      }
+
+      // ---------- 수상 (사진 225 × 144 · 간격 27 · 오른쪽 화면 끝까지) ----------
+      #awards {
+        margin-top: tab(91);
+      }
+
+      .design-about__awards {
+        grid-auto-flow: column;
+        grid-auto-columns: tab(226);
+        gap: tab(27);
+        margin: tab(31) calc(-1 * var(--tablet-content-gutter)) 0 0;
+        padding: 0 var(--tablet-content-gutter) 0 0;
+        overflow-x: auto;
+      }
+
+      .design-about__award {
+        h3 {
+          margin: tab(16) 0 tab(12);
+          font-family: v.$font-family-base;
+          font-size: tab(16);
+          line-height: tab(16);
+        }
+
+        .design-display-text {
+          font-size: tab(10);
+          line-height: tab(16);
+          color: v.$neutral-color-100;
+        }
+      }
+
+      .design-award-image img {
+        aspect-ratio: 225 / 144;
+        border-radius: 0;
+      }
+
+      // ---------- LEADERSHIP (카드 높이 107 · 사진 49 · 이름 16 · 직책 12 · 소개 10/16) ----------
+      #leadership {
+        margin-top: tab(83);
+
+        .design-about__leaders {
+          grid-template-columns: repeat(2, minmax(0, 1fr));
+          gap: tab(25) tab(24);
+          margin-top: tab(49);
+        }
+
+        .design-leader {
+          display: flex;
+          align-items: center;
+          gap: tab(29);
+          height: tab(107);
+          padding: 0 tab(29);
+
+          img {
+            width: tab(49);
+          }
+
+          h3 {
+            font-size: tab(16);
+            font-weight: v.$font-weight-bold;
+            line-height: tab(16);
+          }
+
+          > div p {
+            margin-top: tab(14);
+            font-size: tab(12);
+            font-weight: v.$font-weight-semibold;
+            line-height: tab(12);
+          }
+        }
+
+        .design-leader--wide {
+          display: grid;
+          grid-template-columns: tab(49) tab(138) minmax(0, 1fr);
+          column-gap: tab(29);
+
+          p.design-leader__desc {
+            max-width: tab(360);
+            margin: 0;
+            font-size: tab(10);
+            font-weight: v.$font-weight-regular;
+            line-height: tab(16);
+            color: v.$neutral-color-200;
+          }
+        }
+      }
+    }
+  }
+}
+
+// =========================================================
+// 배송지·결제 관리 카드 · 태블릿 (2장씩 · 글자 크기에 맞게 높이 자동) · App.scss 맨 아래에서 @include mobile.pay-card-tablet
+// =========================================================
+@mixin pay-card-tablet {
+  @media ($phone < width <= $tablet) {
+    .account__cards {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      max-width: 72rem;
+
+      > li {
+        min-width: 0;
+      }
+    }
+
+    .pay-card {
+      width: 100%;
+      height: auto;
+      min-height: 0;
+      aspect-ratio: 1.6;
+      padding: 1.75rem 2rem 1.5rem;
+    }
+
+    .pay-card__chip {
+      width: 3rem;
+      height: 2.25rem;
+    }
+
+    .pay-card__foot {
+      gap: 25%;
     }
   }
 }

@@ -13,9 +13,9 @@ const menuItems = [
     { label: "계정 관리", to: "/mypage?tab=account", icon: "/icons/ui/settings.svg" },
 ];
 
-// 헤더 유저 아이콘
-// - 로그아웃 상태: 누르면 로그인 페이지
-// - 로그인 상태: 누르면 프로필 + 내 계정 메뉴 + 로그아웃
+// 헤더 오른쪽 끝
+// - 로그인 전: "로그인" 글자 누르면 로그인 페이지
+// - 로그인 후: 유저 아이콘 → 누르면 프로필 + 내 계정 메뉴 + 로그아웃
 export const UserMenu = () => {
     const { pathname } = useLocation();
     const navigate = useNavigate();
@@ -52,6 +52,14 @@ export const UserMenu = () => {
         setConfirmLogout(false);
         navigate("/");
     };
+
+    if (!user && !confirmLogout) {
+        return (
+            <div className="user-menu user-menu--guest">
+                <Link to="/login" state={{ from: pathname }} className="user-menu__auth-link">로그인</Link>
+            </div>
+        );
+    }
 
     return (
         <div className="user-menu" ref={ref}>

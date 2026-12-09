@@ -1157,6 +1157,11 @@ a.design-support:hover {
         padding-top: 3.25rem;
     }
 
+    // 사진 아래 작은 About Me: 태블릿에서만 (mobile.scss about-tablet)
+    p.design-about__eyebrow {
+        display: none;
+    }
+
     // RAZER 소개: 80 (RAZER 는 Stalinist · 소개는 Pretendard)
     &__title {
         @include v.display-80-r;

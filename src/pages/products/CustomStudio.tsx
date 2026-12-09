@@ -4,6 +4,7 @@ import { InlineToast } from "../../components/common/InlineToast";
 import { getProductById } from "../../data/productData";
 import { choiceImage, customCartId, customCollections, getCustomArtwork, mouseFinishes, type CustomArtwork, type CustomChoice, type CustomConfig, type MouseSticker } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
+import { useMediaQuery } from "../../types/useMediaQuery";
 import { useRequireMember } from "../../types/useRequireMember";
 import type { Product } from "../../types/product";
 import { MouseFinishOptions, MouseStickerOptions, MouseTextOptions, type MouseLettering } from "./MouseEditorOptions";
@@ -61,15 +62,15 @@ function ChoiceRow({ choice, image, selected, extra, onSelect }: {
     );
 }
 
-// 디자인 칸 (사진 위 · 이름 아래 · 3개씩)
+// 디자인 칸 (사진만 · 이름은 화면에 쓰지 않고 읽기용으로만)
 function ChoiceTile({ artwork, selected, onSelect }: {
     artwork: CustomArtwork; selected: boolean; onSelect: (artwork: CustomArtwork) => void;
 }) {
     return (
         <li>
-            <button type="button" className="custom-studio__tile" aria-pressed={selected} onClick={() => onSelect(artwork)}>
+            <button type="button" className="custom-studio__tile" aria-pressed={selected} aria-label={artwork.label} title={artwork.label}
+                onClick={() => onSelect(artwork)}>
                 <span className="custom-studio__tile-img"><img src={artwork.thumbnail} alt="" loading="lazy" decoding="async" /></span>
-                <span>{artwork.label}</span>
             </button>
         </li>
     );
@@ -105,7 +106,9 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     const [size, setSize] = useState(initialSize);
     const [design, setDesign] = useState(!isMouse ? config.designs[0] : undefined);
     const [tab, setTab] = useState<TabId>(initialTab);
-    const [panelOpen, setPanelOpen] = useState(isMouse || Boolean(collection));
+    // 옵션 창: PC 는 처음에 닫힘 (커스텀하기로 열기 · 옵션 닫기로 닫기) · 태블릿은 항상 아래에 보임
+    const [panelOpen, setPanelOpen] = useState(false);
+    const panelAlwaysShown = useMediaQuery("(max-width: 1399px)");
     const [view, setView] = useState(0);
     const stage = useRef<HTMLDivElement>(null);
     const scene = useRef<ReturnType<typeof import("./customStudioScene").mountCustomStudio> | null>(null);
@@ -179,13 +182,13 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     }, [presetCollection, presetColor, product.id]);
 
     useEffect(() => {
-        if (!panelOpen || !showDesigns || !officialOption || localDesigns) return;
+        if (!(panelOpen || panelAlwaysShown) || !showDesigns || !officialOption || localDesigns) return;
         let active = true;
         void getCustomArtwork(officialOption, collectionName).then((designs) => {
             if (active) setArtworkList({ key: artworkKey, designs });
         }).catch(() => { if (active) setArtworkList({ key: artworkKey }); });
         return () => { active = false; };
-    }, [panelOpen, showDesigns, officialOption, collectionName, artworkKey, localDesigns]);
+    }, [panelOpen, panelAlwaysShown, showDesigns, officialOption, collectionName, artworkKey, localDesigns]);
 
     useEffect(() => {
         const host = stage.current;
@@ -262,7 +265,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
         setView(0);
         scene.current?.setView(0);
         setShellOnly(startsWithShell);
-        setPanelOpen(isMouse || Boolean(collection));
+        setPanelOpen(false);
         setToast("");
     };
 
@@ -368,12 +371,11 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                     </div>
 
                     <div className="keyboard-customize__aside">
-                        {!isMouse && (
+                        {/* 커스텀하기 / 옵션 닫기 (PC · 키보드 커스텀과 같은 버튼 · 태블릿은 옵션 창이 항상 아래에 보임) */}
                         <button type="button" className="keyboard-customize__toggle" aria-expanded={panelOpen}
                             aria-controls="custom-studio-panel" onClick={() => setPanelOpen((open) => !open)}>
                             {panelOpen ? "옵션 닫기" : "커스텀하기"}
                         </button>
-                        )}
 
                         <aside className="keyboard-customize__panel" id="custom-studio-panel" hidden={!panelOpen}>
                             {/* 태블릿: 왼쪽 단계 목록 (PC 에서는 숨김 · 이전 / 다음으로 이동) */}
@@ -425,6 +427,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                                     <ul className="custom-studio__tiles" aria-label="개별 디자인">
                                         {!localDesigns && <li>
                                             <button type="button" className="custom-studio__tile"
+                                                aria-label={startsWithShell ? "추가 안 함" : !isMouse ? "블랙" : "기본 색상"}
                                                 aria-pressed={!selectedDesign || selectedDesign.key === "black"}
                                                 onClick={() => {
                                                     if (isMouse && startsWithShell) setShell(undefined);
@@ -438,7 +441,6 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                                                 <span className="custom-studio__tile-img">
                                                     {!isMouse && size ? <img src={choiceImage(size)} alt="" /> : "기본"}
                                                 </span>
-                                                <span>{startsWithShell ? "추가 안 함" : !isMouse ? "블랙" : "기본 색상"}</span>
                                             </button>
                                         </li>}
                                         {designs?.map((artwork) => (

@@ -10,7 +10,7 @@ import customCollections from "./customCollections.json" with { type: "json" };
 export { customCollections };
 
 export const customizationDesignFilters = [
-    "전체", "RAZER", "커뮤니티", "라이프스타일", "아티스트", "콘텐츠 크리에이터", "시즌별", "직접 만들기",
+    "전체", "직접 만들기", "RAZER", "커뮤니티", "라이프스타일", "아티스트", "콘텐츠 크리에이터", "시즌별",
 ] as const;
 
 export const mouseFinishes = [
