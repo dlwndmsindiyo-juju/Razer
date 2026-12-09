@@ -1,89 +1,119 @@
-# React + TypeScript + Vite
+# Razer 키보드 스토어 리뉴얼
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+> 게이밍 키보드를 비교하고, 원하는 조합을 3D로 확인한 뒤 주문까지 이어지는 쇼핑 경험을 설계한 팀 프로젝트입니다.
 
-Currently, two official plugins are available:
+[배포 사이트](https://razer-renewal-project.vercel.app/) · [GitHub 저장소](https://github.com/dlwndmsindiyo-juju/Razer)
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **프로젝트 기간:** 2026.11–2026.12
+- **형태:** 교육 과정 팀 프로젝트 · 비공식 리뉴얼
+- **이주은:** 팀장 및 메인 프론트엔드 담당
+- **주문 안내:** 실제 결제가 발생하지 않는 테스트 주문입니다.
 
-## React Compiler
+## 기획 배경
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+키보드를 고를 때는 크기, 스위치, 연결 방식처럼 비교할 사양이 많습니다. 커스텀 조합의 외형이나 호환 정보까지 확인하려면 상품 상세와 지원 메뉴를 오가야 합니다. 이번 프로젝트에서는 여러 모델을 비교하는 사용자, 원하는 키캡 조합을 찾는 사용자, 특정 모델에서 탐색을 시작하는 사용자가 각자의 기준으로 후보를 좁힐 수 있도록 구성했습니다.
 
-Note: This will impact Vite dev & build performances.
-You can also try [the experimental native React Compiler support in plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react/README.md#rust-react-compiler) by using `compiler: true` in the plugin options instead of using the Babel plugin.
+**상품 탐색·비교 → 옵션 선택·3D 미리보기 → 장바구니·테스트 주문 → 멤버십 확인**으로 흐름을 연결했습니다. 제품 탐색 중 생긴 질문은 채팅 도움말에서 해결할 수 있도록 했습니다.
 
-## Expanding the ESLint configuration
+## 주요 기능
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+### 1. 키보드 탐색·모델 비교
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+제품군과 상품 상세를 오가며 모델을 탐색할 수 있습니다. 모델 비교에서는 가격, 연결 방식, 지원 플랫폼, 스위치 등 선택에 필요한 정보를 나란히 보여줍니다.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+### 2. 3D 커스터마이징
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+Blender와 Tripo를 활용한 3D 에셋을 웹에 연결했습니다. React에서 키캡 옵션을 바꾸면 Three.js 장면에 선택값이 전달됩니다. 키캡 높이와 색은 모델 전체를 다시 불러오는 대신 기존 모델의 크기와 재질을 바꿔 반영합니다.
 
+```text
+KeyboardEditorOptions → ProductCustomize → keyboardScene.setAppearance()
+     옵션 선택             선택값 전달             3D 미리보기 갱신
 ```
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+키보드의 3D 외형 변경은 **미리보기용**입니다. 마우스·패드 커스텀 스튜디오의 조합과 가격 반영은 별도 구매 흐름으로 처리합니다.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+### 3. 고객지원 챗봇
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+상품을 보던 사용자가 별도의 지원 페이지를 찾지 않아도 호환 정보와 모델 차이를 확인하거나 배송·반품·교환·보증 안내로 이동할 수 있습니다. 채팅은 생성형 AI 답변 대신 **메뉴 선택과 상품 데이터**를 기반으로 안내합니다. 목록에 없는 질문은 기타 문의로 접수할 수 있습니다.
 
+### 4. 장바구니·테스트 주문·멤버십
+
+로그인한 계정의 장바구니를 동기화하고, 주문 실적에 따라 멤버십 등급을 자동으로 갱신합니다. 실적은 **배송비를 제외한 쿠폰 적용 후 상품 금액**으로 집계하며, 1%를 원 단위 내림으로 적립합니다.
+
+| 등급 | 달성 조건 | 최초 달성 혜택 |
+| --- | --- | --- |
+| WELCOME | 구매 실적 없음 | 웰컴 혜택 |
+| SILVER | 첫 실적 발생 | 5% 할인 쿠폰 2장 |
+| GOLD | 누적 200,000원 이상 | 10% 할인 쿠폰 2장 |
+| VIP | 누적 600,000원 이상 | 15% 할인 쿠폰 2장 |
+
+## 담당 역할과 문제 해결
+
+- **기획·협업:** 상품 비교부터 구매까지의 화면 흐름을 설계하고 팀원과 구현 범위 및 우선순위를 조율했습니다.
+- **3D 화면 개선:** 키보드 일부가 잘리는 문제를 확인해 카메라 구도를 조정하고 RGB 조명 표현을 개선했습니다.
+- **배포 환경 점검:** 문의 접수 오류를 HTTP 응답과 Vercel 로그로 추적했습니다. Firestore 저장을 확인하고, 같은 접수 ID로 요청을 다시 보내도 중복 기록되지 않도록 처리했습니다.
+- **주문 동시성 확인:** 재고 차감과 주문 저장을 같은 Firestore 트랜잭션으로 처리했습니다. 별도 테스트 환경에서 재고 1개에 주문 2건이 동시에 들어왔을 때 1건만 저장되는 것을 확인했습니다.
+- **코드 리뷰:** Codex를 활용해 코드와 배포 화면을 대조하고, PC·모바일에서 주요 화면과 사용 흐름을 점검했습니다.
+
+## 기술 스택
+
+| 구분 | 기술 |
+| --- | --- |
+| 프론트엔드 | React, TypeScript, Vite, React Router, Zustand, Sass, Swiper |
+| 3D 에셋·렌더링 | Blender, Tripo, Three.js |
+| 인증·데이터 | Firebase Authentication, Cloud Firestore, Firebase Admin SDK |
+| 배포·협업 | Vercel, Git, GitHub |
+
+## 로컬 실행
+
+### 1. 설치 및 Firebase 웹 앱 설정
+
+```bash
+git clone https://github.com/dlwndmsindiyo-juju/Razer.git
+cd Razer
+npm ci
 ```
-"# Razer" 
 
-## 쇼핑몰 운영 기능
+프로젝트 루트에 `.env.local`을 만들고 Firebase 콘솔의 **웹 앱 설정값**을 입력합니다.
 
-- 운영 API는 `/api/commerce`에서 Firebase ID 토큰을 확인합니다. Vercel 서버와 로컬 API에 같은 프로젝트의 `FIREBASE_SERVICE_ACCOUNT_JSON`을 서버 환경 변수로 설정합니다. 로컬 `npm run dev`는 이 API를 직접 제공합니다.
-- Firebase Admin에서 담당 계정에 기존 커스텀 클레임을 보존한 채 `commerceOperator: true`를 설정합니다. 다시 로그인한 뒤 마이페이지의 계정 관리에서 쇼핑몰 운영 화면으로 이동합니다.
-- 운영 Firestore 규칙에서 `users/{uid}` 문서의 소유자만 자기 장바구니를 읽고 쓸 수 있게 확인합니다. `commerceAccounts`와 그 주문 하위 컬렉션, `commerceInventory`, `commerceRequests`는 브라우저 직접 읽기·쓰기를 허용하지 않습니다. 기존 규칙의 광범위한 허용 조건도 이 컬렉션에 적용되지 않아야 합니다. 이 저장소는 운영 Firestore 규칙을 배포하지 않습니다.
-- 이전 주문 기록인 `users/{uid}.orderList` 및 `OrderList`는 호환용으로 읽습니다. 신규 주문은 서버 전용 컬렉션에서 처리하므로 브라우저가 이전 주문 필드를 수정하지 못하도록 운영 규칙에서 제한합니다.
-- 운영 화면에서 판매할 SKU별 수량을 등록합니다. 선택 가능한 상품과 커스텀 탑 쉘 SKU가 목록에 나옵니다. 재고가 미등록이거나 부족하면 주문 저장을 막습니다. 재고 차감, 주문 저장, 사용 쿠폰, 구매 실적 및 적립금 갱신을 같은 트랜잭션으로 처리합니다.
-- 현재 주문 흐름은 테스트 주문입니다. 회원 실적은 배송비를 뺀 쿠폰 적용 후 상품 금액을 누적하고, 1%를 원 단위 내림으로 적립합니다. SILVER는 첫 주문, GOLD는 20만원 이상, VIP는 60만원 이상이며 각 등급 최초 도달 시 할인쿠폰 2장을 발급합니다. 반품 완료 시 신규 주문의 실적과 적립금을 차감합니다. 회수 상품 재판매 가능 여부는 운영자가 확인한 뒤 재고를 수정합니다.
-- 반품·교환 및 제품 지원의 신규 요청은 운영 화면에서 처리합니다. 운영 화면의 기존 요청 가져오기로 프로필에 저장된 요청도 중복 없이 이관할 수 있습니다. 회수 단계는 처리 상태를 기록합니다. 택배사에 자동으로 회수를 접수하지 않습니다.
+```dotenv
+VITE_FIREBASE_API_KEY=
+VITE_FIREBASE_AUTH_DOMAIN=
+VITE_FIREBASE_PROJECT_ID=
+VITE_FIREBASE_STORAGE_BUCKET=
+VITE_FIREBASE_MESSAGING_SENDER_ID=
+VITE_FIREBASE_APP_ID=
+```
+
+### 2. 프론트엔드 실행
+
+```bash
+npm run dev
+```
+
+터미널에 표시된 주소로 접속합니다(기본 포트 `5173`). 루트에서 `npm run build`로 타입 검사와 배포용 빌드, `npm run lint`로 린트를 실행할 수 있습니다.
+
+### 3. 서버 기능이 필요한 경우
+
+- **쇼핑몰 운영·주문:** 로컬 Vite 개발 서버가 `/api/commerce`를 제공합니다. 로컬과 Vercel 서버 환경에 Firebase 웹 앱과 같은 프로젝트의 `FIREBASE_SERVICE_ACCOUNT_JSON`을 설정합니다.
+- **Discord 로그인·채팅 문의:** 로컬에서는 프론트엔드와 별도로 포트 `3000`의 서버를 실행합니다. Discord OAuth 리디렉션, 서버 실행 및 문의 전달 설정은 [서버 README](server/README.md)를 참고하세요.
+- Firebase 서비스 계정 JSON과 Discord 클라이언트 시크릿은 **서버 전용**입니다. `VITE_` 환경 변수에 넣거나 저장소에 커밋하지 않습니다.
+
+## 쇼핑몰 운영 설정
+
+- `/api/commerce`는 Firebase ID 토큰을 확인합니다. 담당 계정에 기존 커스텀 클레임을 유지한 채 `commerceOperator: true`를 설정하고 다시 로그인합니다. 마이페이지의 **계정 관리**에서 운영 화면으로 이동할 수 있습니다.
+- 운영 환경에서는 사용자 본인만 자신의 장바구니 데이터에 접근할 수 있게 Firestore 규칙을 설정합니다. `commerceAccounts` 및 주문 하위 컬렉션, `commerceInventory`, `commerceRequests`, `supportInquiries`는 브라우저에서 직접 읽거나 쓰지 않도록 제한합니다. 기존의 광범위한 허용 규칙도 함께 확인합니다. 이 저장소는 운영 Firestore 규칙을 배포하지 않습니다.
+- 기존 주문은 `users/{uid}.orderList` 및 `OrderList`에서 호환용으로 읽습니다. 신규 주문은 서버 전용 컬렉션에서 처리하며, 이전 주문 필드도 브라우저에서 수정할 수 없도록 운영 규칙에서 제한합니다.
+- 운영 화면에 판매할 SKU별 수량을 등록합니다. 커스텀 탑 쉘 SKU도 포함됩니다. 미등록 또는 재고 부족 시 주문을 저장하지 않으며, 재고 차감·주문 저장·쿠폰 사용 처리·실적 및 적립금 갱신을 한 트랜잭션에서 처리합니다.
+- 반품 완료 시 신규 주문의 실적과 적립금을 차감합니다. 회수 상품의 재판매 여부를 확인한 뒤 운영자가 재고를 수정합니다. 교환·반품과 제품 지원 요청은 운영 화면에서 처리하며, 기존 프로필 요청도 중복 없이 가져올 수 있습니다. 택배사 자동 회수는 지원하지 않습니다.
+- 채팅 기타 문의는 `POST /api/support/inquiries`로 접수되며 Firestore에 `pending` 상태로 기록합니다. 로컬에서는 Vite가 포트 `3000`으로 전달하고, Vercel 배포에서는 `api/support/inquiries.js`가 처리합니다. 자동 문자 발송은 별도 문자 서비스 연동이 필요합니다.
+
+## 시연 순서
+
+1. 상품 상세에서 **채팅 도움말 → 제품 문의**를 열고 호환 정보나 모델 비교를 확인합니다.
+2. **키보드 3D 커스터마이징**에서 키캡 높이를 바꿔 보고 초기화합니다.
+3. 운영 설정이 완료된 테스트 환경에서 **테스트 주문 → 마이페이지 → 쿠폰함** 순으로 확인합니다. 다음 등급까지 얼마 남지 않은 계정을 사용하면 승급과 쿠폰 발급을 한 번에 시연할 수 있습니다.
+
+---
+
+이 프로젝트는 교육 및 포트폴리오용으로 제작했으며, Razer의 공식 서비스가 아닙니다.
