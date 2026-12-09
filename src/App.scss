@@ -3847,15 +3847,26 @@ main {
     }
 }
 
-// 결제 카드 (배송지·결제 관리)
+// 결제 카드 (배송지·결제 관리) · 실제 카드처럼 카드사 색 그라데이션 + IC 칩 (PC · 태블릿 · 모바일 같은 디자인)
 .pay-card {
     display: flex;
     flex-direction: column;
     width: 18.5rem;
     height: 11.5rem;
-    padding: 1.5rem;
+    padding: 1.25rem 1.5rem 1.125rem;
     border: 0.0625rem solid $neutral-color-300;
     border-radius: $radius-md;
+    background: linear-gradient(135deg, $neutral-color-500 0%, $neutral-color-700 100%);
+
+    &--visa {
+        border-color: $pay-card-visa-line;
+        background: linear-gradient(135deg, $pay-card-visa-from 0%, $pay-card-visa-to 100%);
+    }
+
+    &--mastercard {
+        border-color: $pay-card-master-line;
+        background: linear-gradient(135deg, $pay-card-master-from 0%, $pay-card-master-to 100%);
+    }
 
     &__head {
         display: flex;
@@ -3891,13 +3902,19 @@ main {
         }
     }
 
+    // 위 줄 로고는 숨기고 칩 줄 오른쪽에 (Mastercard 만)
+    &__head > .pay-card__logo {
+        display: none;
+    }
+
     &__brand {
-        @include heading-24-b;
+        @include heading-20-sb;
         flex: 1;
     }
 
     &__default {
-        @include caption-12-r;
+        @include body-14-r;
+        margin-right: 0.5rem;
         color: $main-primary-color;
     }
 
@@ -3913,22 +3930,50 @@ main {
         }
     }
 
-    // 모바일 전용 칩 줄 → PC 에서는 숨김
+    // IC 칩 + (Mastercard) 로고
     &__chip-row {
-        display: none;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-top: 1rem;
+    }
+
+    // IC 칩 (금색 네모 + 가는 선)
+    &__chip {
+        width: 2.25rem;
+        height: 1.625rem;
+        border: 0.0625rem solid $pay-card-chip-line;
+        border-radius: 0.25rem;
+        background:
+            linear-gradient($pay-card-chip-line, $pay-card-chip-line) center / 100% 0.0625rem no-repeat,
+            linear-gradient($pay-card-chip-line, $pay-card-chip-line) center / 0.0625rem 100% no-repeat,
+            $pay-card-chip;
+    }
+
+    &:not(.pay-card--mastercard) .pay-card__logo--row {
+        visibility: hidden;
     }
 
     &__number {
         @include heading-20-sb;
-        margin-top: 1.75rem;
+        margin-top: 0.875rem;
         font-weight: $font-weight-medium;
         letter-spacing: 0.05em;
+    }
+
+    // 가린 번호 점: 넓게 띄워서
+    &__dots {
+        @include caption-12-r;
+        margin-right: 0.25rem;
+        letter-spacing: 0.3em;
+        word-spacing: 0.25rem;
     }
 
     &__foot {
         @include caption-12-r;
         display: flex;
-        justify-content: space-between;
+        justify-content: flex-start;
+        gap: 6rem;
         margin-top: auto;
         color: $neutral-color-100;
     }
@@ -7064,6 +7109,7 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
 @include mobile.careers-tablet;
 @include mobile.customization-tablet;
 @include mobile.about-tablet;
+@include mobile.pay-card-tablet;
 
 .product-detail__mobile-path,
 .pd-gallery__wishlist,
