@@ -14,7 +14,7 @@ const menuItems = [
 ];
 
 // 헤더 오른쪽 끝
-// - 로그인 전: "로그인" 글자 → 누르면 로그인 페이지
+// - 로그인 전: "로그인" 글자 누르면 로그인 페이지
 // - 로그인 후: 유저 아이콘 → 누르면 프로필 + 내 계정 메뉴 + 로그아웃
 export const UserMenu = () => {
     const { pathname } = useLocation();
