@@ -312,6 +312,24 @@ main {
 .user-menu {
     position: relative;
 
+    // 로그인 전: 로그인/회원가입 글자 링크 하나 (아이콘 자리 · 누르면 로그인 페이지)
+    &--guest {
+        display: flex;
+        align-items: center;
+        @include label-16-sb;
+        white-space: nowrap;
+    }
+
+    &__auth-link {
+        color: $neutral-color-white;
+        transition: color 0.2s ease;
+
+        &:hover,
+        &:focus-visible {
+            color: $main-primary-color;
+        }
+    }
+
     &__wishlist-count {
         margin-inline-start: 0.25rem;
         color: $main-primary-color;
