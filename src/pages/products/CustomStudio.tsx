@@ -4,6 +4,7 @@ import { InlineToast } from "../../components/common/InlineToast";
 import { getProductById } from "../../data/productData";
 import { choiceImage, customCartId, customCollections, getCustomArtwork, mouseFinishes, type CustomArtwork, type CustomChoice, type CustomConfig, type MouseSticker } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
+import { useMediaQuery } from "../../types/useMediaQuery";
 import { useRequireMember } from "../../types/useRequireMember";
 import type { Product } from "../../types/product";
 import { MouseFinishOptions, MouseStickerOptions, MouseTextOptions, type MouseLettering } from "./MouseEditorOptions";
@@ -105,7 +106,9 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     const [size, setSize] = useState(initialSize);
     const [design, setDesign] = useState(!isMouse ? config.designs[0] : undefined);
     const [tab, setTab] = useState<TabId>(initialTab);
-    const [panelOpen, setPanelOpen] = useState(isMouse || Boolean(collection));
+    // 옵션 창: PC 는 처음에 닫힘 (커스텀하기로 열기 · 옵션 닫기로 닫기) · 태블릿은 항상 아래에 보임
+    const [panelOpen, setPanelOpen] = useState(false);
+    const panelAlwaysShown = useMediaQuery("(max-width: 1399px)");
     const [view, setView] = useState(0);
     const stage = useRef<HTMLDivElement>(null);
     const scene = useRef<ReturnType<typeof import("./customStudioScene").mountCustomStudio> | null>(null);
@@ -179,13 +182,13 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     }, [presetCollection, presetColor, product.id]);
 
     useEffect(() => {
-        if (!panelOpen || !showDesigns || !officialOption || localDesigns) return;
+        if (!(panelOpen || panelAlwaysShown) || !showDesigns || !officialOption || localDesigns) return;
         let active = true;
         void getCustomArtwork(officialOption, collectionName).then((designs) => {
             if (active) setArtworkList({ key: artworkKey, designs });
         }).catch(() => { if (active) setArtworkList({ key: artworkKey }); });
         return () => { active = false; };
-    }, [panelOpen, showDesigns, officialOption, collectionName, artworkKey, localDesigns]);
+    }, [panelOpen, panelAlwaysShown, showDesigns, officialOption, collectionName, artworkKey, localDesigns]);
 
     useEffect(() => {
         const host = stage.current;
@@ -262,7 +265,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
         setView(0);
         scene.current?.setView(0);
         setShellOnly(startsWithShell);
-        setPanelOpen(isMouse || Boolean(collection));
+        setPanelOpen(false);
         setToast("");
     };
 
