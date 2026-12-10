@@ -10,7 +10,7 @@ $reveal-ease: cubic-bezier(0.22, 0.61, 0.36, 1);
     flex-direction: column;
     min-height: 100dvh;
 
-    > main {
+    >main {
         flex: 1 0 auto;
     }
 }
@@ -3339,7 +3339,7 @@ main {
 
     &__wishlist-grid {
         display: grid;
-        grid-template-columns: repeat(6, minmax(0, 14rem));
+        grid-template-columns: repeat(5, minmax(0, 1fr));
         gap: $grid-gutter;
     }
 
@@ -3959,7 +3959,7 @@ main {
     }
 
     // 위 줄 로고는 숨기고 칩 줄 오른쪽에 (Mastercard 만)
-    &__head > .pay-card__logo {
+    &__head>.pay-card__logo {
         display: none;
     }
 

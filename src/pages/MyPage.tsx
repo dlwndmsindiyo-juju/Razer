@@ -305,7 +305,6 @@ function Wishlist({ products }: { products: Product[] }) {
                     <div className="mypage__wishlist-checks">
                         <label>
                             <input type="checkbox" checked={allSelected} disabled={!ids.length}
-                                ref={(input) => { if (input) input.indeterminate = selectedCount > 0 && !allSelected; }}
                                 onChange={() => setSelectedIds((current) => allSelected
                                     ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])])} />
                             전체선택
