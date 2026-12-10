@@ -9078,3 +9078,175 @@ $phone: 699px;
     }
   }
 }
+
+// =========================================================
+// 프로모션 알아보기 · 태블릿 768 시안 (700 ~ 1399)
+// 히어로 376 → 로고 둥근 칸 → 대표 상품 가로 슬라이드 → 콜라보 3열 (6개 + 전체 보기) → FAQ
+// App.scss 맨 아래에서 @include mobile.promotion-tablet
+// =========================================================
+@mixin promotion-tablet {
+  @media ($phone < width <=$tablet) {
+
+    // 좌우 여백 32 (히어로는 화면 끝까지)
+    #root>main:has(> .promotion) {
+      --tablet-content-gutter: #{tab(32)};
+    }
+
+    .promotion {
+      padding-bottom: tab(40);
+
+      .promo-container {
+        width: 100%;
+        max-width: none;
+      }
+
+      // 시안에 경로 없음
+      >.breadcrumb {
+        display: none;
+      }
+
+      &__hero {
+        height: tab(376);
+        aspect-ratio: auto;
+      }
+
+      // 로고: 둥근 칸 (왼쪽)
+      .collab-strip {
+        justify-content: flex-start;
+        width: max-content;
+        height: tab(28);
+        margin-top: tab(38);
+        padding: 0 tab(15);
+        border-radius: v.$radius-pill;
+        background-color: v.$neutral-color-canvas;
+
+        img {
+          max-height: tab(18);
+        }
+      }
+
+      // ---------- 대표 상품: 343 카드 가로 슬라이드 (오른쪽은 화면 끝까지) ----------
+      &__featured,
+      .breadcrumb+.promotion__featured {
+        padding-top: tab(15);
+      }
+
+      &__cards {
+        @include shell-drag-slider(tab(343));
+        gap: tab(18);
+        width: auto;
+        margin-right: calc(-1 * var(--tablet-content-gutter));
+        padding-right: var(--tablet-content-gutter);
+      }
+
+      &__card:hover img {
+        transform: none;
+      }
+
+      &__card-img {
+        height: tab(197);
+        border-width: tab(2);
+      }
+
+      &__card-title {
+        margin-top: tab(26);
+        font-size: tab(20);
+        font-weight: v.$font-weight-bold;
+        line-height: tab(28);
+      }
+
+      &__card-desc {
+        margin-top: tab(20);
+        font-size: tab(14);
+        line-height: tab(20);
+      }
+
+      // ---------- 콜라보 제품: 3열 ----------
+      &__collabs {
+        margin-top: tab(40);
+      }
+
+      &__head {
+        align-items: center;
+      }
+
+      &__title {
+        font-size: tab(24);
+        font-weight: v.$font-weight-bold;
+        line-height: tab(31);
+      }
+
+      &__more {
+        font-size: tab(14);
+        line-height: tab(20);
+        color: v.$neutral-color-100;
+      }
+
+      &__grid {
+        grid-template-columns: repeat(3, 1fr);
+        gap: tab(17);
+        margin-top: tab(16);
+      }
+
+      &__collab:hover img {
+        transform: none;
+      }
+
+      &__collab--ended:hover img {
+        transform: scale(1.06);
+      }
+
+      &__collab-img {
+        height: auto;
+        aspect-ratio: 342 / 448;
+      }
+
+      &__collab-ended {
+        font-size: tab(13);
+        line-height: tab(18);
+      }
+
+      &__collab-name {
+        margin-top: tab(14);
+        font-size: tab(16);
+        font-weight: v.$font-weight-bold;
+        line-height: tab(22);
+      }
+
+      // ---------- FAQ: 제목 왼쪽 · 회색 칸 58 · 간격 40 ----------
+      &__faq {
+        margin-top: tab(38);
+
+        .faq {
+          margin-top: tab(44);
+        }
+      }
+
+      .faq--boxed {
+        gap: tab(40);
+
+        .faq__question {
+          min-height: tab(58);
+          padding: 0 tab(64) 0 tab(60);
+        }
+
+        .faq__text {
+          font-size: tab(16);
+          font-weight: v.$font-weight-regular;
+          line-height: tab(22);
+        }
+
+        .faq__icon {
+          width: tab(15);
+          height: tab(15);
+        }
+
+        .faq__answer {
+          padding: 0 tab(64) tab(20) tab(60);
+          font-size: tab(14);
+          line-height: tab(20);
+        }
+      }
+    }
+  }
+}

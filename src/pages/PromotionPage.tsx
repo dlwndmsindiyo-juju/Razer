@@ -17,16 +17,23 @@ import { ImageOrText } from "../components/common/ImageOrText";
 import { CollabStrip } from "../components/promotion/CollabStrip";
 import { FaqList } from "../components/promotion/FaqList";
 import { Breadcrumb } from "../components/common/Breadcrumb";
+import { useMediaQuery } from "../types/useMediaQuery";
 
 // 프로모션 알아보기 (/info/promotion/promotions · 왼쪽 메뉴의 "프로모션 알아보기"를 누르면 이 화면)
 // 대표 이미지 → 로고 띠 → 대표 컬렉션 상품 3개 → 콜라보 제품(8개 + 더 보기) → FAQ
 export const PromotionPage = () => {
     const [showAll, setShowAll] = useState(false);
+    // 태블릿 시안: 콜라보 3열 x 2줄 (6개) + "전체 보기"
+    const isTablet = useMediaQuery("(min-width: 700px) and (max-width: 1399px)");
+    const gridCount = isTablet ? 6 : COLLAB_GRID_COUNT;
     const featured = findCollab(featuredCollab.slug) ?? collabs[0];
     const featuredProducts = featuredCollab.productIds
         .map((id) => getProductById(id))
         .filter((p): p is Product => !!p);
-    const visibleCollabs = showAll ? collabs : collabs.slice(0, COLLAB_GRID_COUNT);
+    // 전체 보기: 종료된 이벤트는 항상 맨 아래 (나머지 순서는 그대로)
+    const visibleCollabs = showAll
+        ? [...collabs.filter((c) => !c.ended), ...collabs.filter((c) => c.ended)]
+        : collabs.slice(0, gridCount);
 
     return (
         <div className="promotion">
@@ -65,9 +72,9 @@ export const PromotionPage = () => {
             <section className="promotion__collabs promo-container">
                 <div className="promotion__head">
                     <h2 className="promotion__title">콜라보 제품</h2>
-                    {collabs.length > COLLAB_GRID_COUNT && (
+                    {collabs.length > gridCount && (
                         <button type="button" className="promotion__more" onClick={() => setShowAll((v) => !v)}>
-                            {showAll ? "접기 ↑" : "더 보기 →"}
+                            {showAll ? "접기 ↑" : isTablet ? "전체 보기 →" : "더 보기 →"}
                         </button>
                     )}
                 </div>
