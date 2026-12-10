@@ -7220,6 +7220,7 @@ $modal-danger: #D63F46; // 삭제 · 탈퇴 버튼 (시안 값)
 @include mobile.about-tablet;
 @include mobile.pay-card-tablet;
 @include mobile.promotion-tablet;
+@include mobile.modal-tablet;
 
 .product-detail__mobile-path,
 .pd-gallery__wishlist,

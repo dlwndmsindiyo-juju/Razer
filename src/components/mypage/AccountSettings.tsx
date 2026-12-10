@@ -884,7 +884,7 @@ export const AccountSettings = ({ section, onSection }: { section: AccountSectio
                 </button>
             </div>
 
-            <section className="account__content">
+            <section className={`account__content account__content--${current.key}`}>
                 <h2 className="mypage__section-title">{current.label}</h2>
                 {/* key: 다른 메뉴로 갔다 오면 입력 중이던 값 초기화 */}
                 {current.key === "basic" && <BasicInfo key={user.uid} user={user} />}
