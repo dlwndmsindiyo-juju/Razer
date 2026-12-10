@@ -5,6 +5,7 @@ import { getProductById } from "../../data/productData";
 import { choiceImage, customCartId, customCollections, getCustomArtwork, mouseFinishes, type CustomArtwork, type CustomChoice, type CustomConfig, type MouseSticker } from "../../data/customData";
 import { useCartStore } from "../../store/useCartStore";
 import { useMediaQuery } from "../../types/useMediaQuery";
+import { useFitEditorHeight } from "../../types/useFitEditorHeight";
 import { useRequireMember } from "../../types/useRequireMember";
 import type { Product } from "../../types/product";
 import { MouseFinishOptions, MouseStickerOptions, MouseTextOptions, type MouseLettering } from "./MouseEditorOptions";
@@ -19,6 +20,8 @@ import { MouseFinishOptions, MouseStickerOptions, MouseTextOptions, type MouseLe
 type TabId = "color" | "size" | "design" | "sticker" | "info" | "text";
 
 const mouseSteps: TabId[] = ["color", "sticker", "text"];
+// 패드: 마우스와 같은 옵션 창 (왼쪽 단계 목록 · 아래 초기화 · 장바구니)
+const padSteps: TabId[] = ["size", "design", "info"];
 const stepLabels: Record<TabId, string> = {
     color: "색상 선택", design: "디자인 선택", sticker: "스티커 선택", text: "문구", size: "사이즈 선택", info: "선택한 구성",
 };
@@ -85,7 +88,9 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     const collection = customCollections.find(({ name }) => name === searchParams.get("collection"));
     const startsWithShell = isMouse && searchParams.get("mode") === "shell";
     const initialTab = isMouse ? "color" : collection ? "design" : "size";
-    const integrated = isMouse;
+    // 마우스 · 패드 모두 같은 편집 화면 (제목 · 커스텀하기 · 옵션 창 · 아래 버튼 줄)
+    const integrated = true;
+    const steps = isMouse ? mouseSteps : padSteps;
     const labelFor = (item: TabId) => integrated && item === "color" ? "색상·디자인"
         : integrated && item === "sticker" ? "스티커·패턴" : stepLabels[item];
 
@@ -111,6 +116,10 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     const panelAlwaysShown = useMediaQuery("(max-width: 1399px)");
     const [view, setView] = useState(0);
     const stage = useRef<HTMLDivElement>(null);
+    // PC: 미리보기 ~ 아래 버튼 줄까지 화면 한눈에
+    const workspaceRef = useRef<HTMLDivElement>(null);
+    const toolbarRef = useRef<HTMLDivElement>(null);
+    useFitEditorHeight(workspaceRef, toolbarRef, integrated);
     const scene = useRef<ReturnType<typeof import("./customStudioScene").mountCustomStudio> | null>(null);
     const activeView = useRef(0);
     const [failedPreview, setFailedPreview] = useState("");
@@ -134,7 +143,8 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
             { id: "info", label: "정보", icon: "info" },
     ];
     const theme = collection?.name === "Pochacco" ? "pochacco" : !collection || collection.name === "Razer" || collection.name === "Create your own" ? "razer" : undefined;
-    const editorBackground = isMouse && collection
+    // 콜라보 배경 (제품을 뺀 편집용 이미지 · images/customs/collections/editor) · 마우스 · 패드 모두
+    const editorBackground = collection
         ? collection.background.replace("/collections/", "/collections/editor/")
         : undefined;
 
@@ -318,12 +328,12 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
     };
 
     return (
-        <section className={`keyboard-customize custom-studio${collection ? " custom-studio--collection" : ""}${isMouse ? " custom-studio--mouse-editor" : ""}${integrated ? " custom-studio--integrated" : ""}`}>
+        <section className={`keyboard-customize custom-studio${collection ? " custom-studio--collection" : ""}${integrated ? " custom-studio--mouse-editor custom-studio--integrated" : ""}${!isMouse ? " custom-studio--pad" : ""}`}>
             <div className="keyboard-customize__heading">
                 <div>
-                    {isMouse || collection ? <h1>커스터마이징</h1> : <h2>{config.title}</h2>}
+                    {integrated || collection ? <h1>커스터마이징</h1> : <h2>{config.title}</h2>}
                 </div>
-                {(isMouse || collection) && <button type="button" onClick={reset}>초기화</button>}
+                {(integrated || collection) && <button type="button" onClick={reset}>초기화</button>}
             </div>
 
             <div className="keyboard-customize__viewer"
@@ -337,7 +347,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                         src={theme ? `/images/customs/editor-${theme}-banner.webp` : collection?.logo}
                         alt={collection?.label ?? "Razer"} />
                 )}
-                <div className="keyboard-customize__workspace" data-theme={theme} data-collection-background={editorBackground ? "" : undefined}>
+                <div ref={workspaceRef} className="keyboard-customize__workspace" data-theme={theme} data-collection-background={editorBackground ? "" : undefined}>
                     <div ref={stage} className="keyboard-customize__stage custom-studio__stage" tabIndex={testingInput ? 0 : undefined}
                         data-no-drag={testingInput ? "" : undefined}
                         onContextMenu={testingInput ? (event) => event.preventDefault() : undefined}
@@ -379,14 +389,14 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
 
                         <aside className="keyboard-customize__panel" id="custom-studio-panel" hidden={!panelOpen}>
                             {/* 태블릿: 왼쪽 단계 목록 (PC 에서는 숨김 · 이전 / 다음으로 이동) */}
-                            {isMouse && <div className="custom-studio__step-nav" role="group" aria-label="커스텀 단계">
-                                {integrated && <span className="studio-device-label">마우스</span>}
-                                {mouseSteps.map((item) => (
+                            {integrated && <div className="custom-studio__step-nav" role="group" aria-label="커스텀 단계">
+                                <span className="studio-device-label">{isMouse ? "마우스" : "마우스 패드"}</span>
+                                {steps.map((item) => (
                                     <button key={item} type="button" aria-pressed={tab === item} onClick={() => setTab(item)}>{labelFor(item)}</button>
                                 ))}
                             </div>}
-                            <h2>{isMouse ? labelFor(tab) : "제품 필터"}</h2>
-                            {!isMouse && (
+                            <h2>{integrated ? labelFor(tab) : "제품 필터"}</h2>
+                            {!integrated && (
                             <div className="keyboard-customize__tabs custom-studio__tabs" role="group" aria-label="커스텀 항목">
                                 {tabs.map((item) => (
                                     <button key={item.id} type="button" aria-pressed={tab === item.id} onClick={() => setTab(item.id)}>
@@ -472,7 +482,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                                     <button type="button" onClick={() => setRetry((attempt) => attempt + 1)}>다시 시도</button>
                                 </div>
                             )}
-                            {(!isMouse || tab === "info") && <ul className="keyboard-customize__selected">
+                            {tab === "info" && <ul className="keyboard-customize__selected">
                                 {summary.map((line) => (
                                     <li key={line.label}>
                                         <span className="keyboard-customize__selected-label">{line.label}</span>
@@ -480,7 +490,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                                     </li>
                                 ))}
                             </ul>}
-                            {isMouse && (
+                            {integrated && (
                                 <div className="custom-studio__step-actions">
                                     {/* 태블릿: 아래 줄 왼쪽 현재 단계 · 초기화 (PC 에서는 숨김) */}
                                     <span className="custom-studio__step-current">{tab === "text" && lettering.text.trim() ? lettering.text.trim() : labelFor(tab)}</span>
@@ -493,7 +503,7 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                 </div>
 
                 {/* 아래 줄: 보기 각도 (왼쪽) · 초기화 · 가격 · 장바구니 담기 (오른쪽) */}
-                <div className="keyboard-customize__toolbar">
+                <div className="keyboard-customize__toolbar" ref={toolbarRef}>
                     <div className="keyboard-customize__views" role="group" aria-label="보기 각도">
                         {views.map((item) => (
                             <button key={item.label} type="button" aria-pressed={view === item.index} disabled={previewUnavailable} onClick={() => changeView(item.index)}>
@@ -518,9 +528,10 @@ export function CustomStudio({ product, config }: { product: Product; config: Cu
                                 next.delete("collection");
                                 return next;
                             })}>전체 디자인</button>
-                        ) : <button type="button" onClick={reset}>초기화</button>}
+                        ) : !integrated && <button type="button" onClick={reset}>초기화</button>}
+                        {/* 패드도 마우스처럼 초기화 · 장바구니는 옵션 창 아래 · 가격만 아래 줄에 */}
                         <strong className="custom-studio__price">{won(price)}</strong>
-                        <button type="button" className="custom-studio__cart" onClick={addToCart}>장바구니 담기</button>
+                        {!integrated && <button type="button" className="custom-studio__cart" onClick={addToCart}>장바구니 담기</button>}
                         </>}
                     </div>
                 </div>

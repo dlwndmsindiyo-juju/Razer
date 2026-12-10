@@ -5,12 +5,7 @@ import { nikoProfile as niko } from "../../data/esportsCollectionData";
 import { CollectionProduct } from "./CollectionParts";
 import { productPath } from "../../data/esportsCollectionData";
 import { Breadcrumb } from "../../components/common/Breadcrumb";
-
-function PlaybackIcon({ playing }: { playing: boolean }) {
-    return <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        {playing ? <path d="M3 2h3.5v12H3zm6.5 0H13v12H9.5z" /> : <path d="M4 2v12l10-6z" />}
-    </svg>;
-}
+import { PlaybackIcon } from "../../components/common/PlaybackIcon";
 
 // 소개 영상 (반복 재생 · 재생/일시정지)
 function NikoVideo() {

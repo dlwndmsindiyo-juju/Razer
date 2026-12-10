@@ -17,14 +17,14 @@ type KeyboardCollection = {
 
 const collections: readonly KeyboardCollection[] = [
     { slug: "hello-kitty", name: "Hello Kitty and Friends", category: "라이프스타일", preview: "/images/customs/collections/hello-kitty.webp", query: "Hello Kitty" },
-    { slug: "pubg", name: "PUBG: BATTLEGROUNDS", category: "RAZER", query: "PUBG" },
-    { slug: "kuromi", name: "Kuromi", category: "라이프스타일" },
+    { slug: "pubg", name: "PUBG: BATTLEGROUNDS", category: "RAZER", preview: assetPath + "/hero-pubg.webp", query: "PUBG" },
+    { slug: "kuromi", name: "Kuromi", category: "라이프스타일", preview: assetPath + "/hero-kuromi.webp" },
     { slug: "minecraft", name: "Minecraft", category: "RAZER" },
     { slug: "zenless-zone-zero", name: "Zenless Zone Zero", category: "RAZER", preview: assetPath + "/zenless-preview.webp" },
-    { slug: "counter-strike-2", name: "Counter-Strike 2", category: "RAZER" },
+    { slug: "counter-strike-2", name: "Counter-Strike 2", category: "RAZER", preview: assetPath + "/hero-counter-strike-2.webp" },
     { slug: "blackpink", name: "BLACKPINK", category: "아티스트", preview: assetPath + "/hero-blackpink.webp" },
     { slug: "wuthering-waves", name: "Wuthering Waves", category: "RAZER", preview: assetPath + "/hero-wuthering-waves.webp" },
-    { slug: "pompompurin", name: "Pompompurin", category: "라이프스타일" },
+    { slug: "pompompurin", name: "Pompompurin", category: "라이프스타일", preview: assetPath + "/hero-pompompurin.webp" },
     { slug: "evangelion", name: "Evangelion (EVA-01)", category: "RAZER" },
     { slug: "honkai-star-rail", name: "Honkai: Star Rail", category: "RAZER", preview: assetPath + "/hero-honkai-star-rail.webp" },
 ];

@@ -21,6 +21,8 @@ import {
     formatOrderDate,
     formatOrderNumber,
     isCancelStatus,
+    confirmAvailableAt,
+    resolveOrderStatus,
     mypageTabs,
     orderActionLabel,
     orderFilters,
@@ -91,9 +93,29 @@ const StatsBoard = ({ orders, likes }: { orders: Order[]; likes: number }) => {
 const orderDetailPath = (id: number) => `/mypage?tab=orders&order=${id}`;
 
 // 상태별 버튼: 배송 중 → 배송 조회 팝업 · 배송 완료 → 반품 신청 팝업 · 취소/반품 → 주문 상세
+// 구매 확정 (테스트 주문 · 배송 중 2일 뒤부터 누를 수 있음)
+const ConfirmPurchaseButton = ({ order }: { order: Order }) => {
+    const confirmOrder = useCommerceStore((state) => state.confirmOrder);
+    const [state, setState] = useState<"idle" | "sending" | "error">("idle");
+    const availableAt = confirmAvailableAt(order);
+    if (availableAt === undefined) return null;
+    const ready = Date.now() >= availableAt;
+    const opensOn = formatOrderDate(new Date(availableAt).toISOString());
+    return (
+        <button type="button" className="mypage__line-btn mypage__confirm-btn" disabled={!ready || state === "sending"}
+            title={ready ? undefined : `${opensOn}부터 구매 확정할 수 있어요`}
+            onClick={() => {
+                setState("sending");
+                confirmOrder(order.id).then(() => setState("idle")).catch(() => setState("error"));
+            }}>
+            {state === "sending" ? "처리 중…" : state === "error" ? "다시 시도" : ready ? "구매 확정" : `${opensOn.slice(5)} 구매 확정`}
+        </button>
+    );
+};
+
 const OrderAction = ({ order }: { order: Order }) => {
     const open = useContext(ModalContext);
-    if (order.test) return null;
+    if (order.test) return <ConfirmPurchaseButton order={order} />;
     const label = orderActionLabel(order.status);
     if (isCancelStatus(order.status)) {
         return (
@@ -201,14 +223,24 @@ const isSoldOut = (product: Product) => Boolean(product.soldOut) || product.stoc
 
 const ProductGrid = ({ products, selection }: { products: Product[]; selection?: { ids: number[]; toggle: (id: number) => void } }) => {
     const addItem = useCartStore((state) => state.addItem);
-    const [added, setAdded] = useState<number | null>(null);
+    // 담은 상품: 버튼을 메인 컬러로 (문구는 그대로) + 토스트 알림
+    const [added, setAdded] = useState<number[]>([]);
+    const [toast, setToast] = useState("");
+    const toastTimer = useRef<number>(undefined);
+    useEffect(() => () => window.clearTimeout(toastTimer.current), []);
 
     const handleAdd = (product: Product) => {
         addItem(getProductById(product.id) ?? product);
-        setAdded(product.id);
+        setAdded((current) => (current.includes(product.id) ? current : [...current, product.id]));
+        setToast("");
+        window.clearTimeout(toastTimer.current);
+        // 같은 문구라도 다시 뜨도록 한 박자 뒤에 표시 · 3초 뒤 자동으로 닫힘
+        window.setTimeout(() => setToast("장바구니에 담았어요."), 0);
+        toastTimer.current = window.setTimeout(() => setToast(""), 3000);
     };
 
     return (
+        <>
         <ul className={selection ? "mypage__wishlist-grid" : "mypage__best"}>
             {products.map((product) => {
                 const to = `/products/${product.category}/${product.id}`;
@@ -226,18 +258,23 @@ const ProductGrid = ({ products, selection }: { products: Product[]; selection?:
                             {product.title}
                         </Link>
                         <strong className="mypage__best-price">{formatPrice(product)}</strong>
-                        <button type="button" className="mypage__cart-btn" disabled={!canBuy} onClick={() => handleAdd(product)}>
-                            {!canBuy ? "구매 불가" : added === product.id ? "장바구니에 담았어요" : "장바구니에 담기"}
+                        <button type="button" className={`mypage__cart-btn${canBuy && added.includes(product.id) ? " is-added" : ""}`}
+                            disabled={!canBuy} onClick={() => handleAdd(product)}>
+                            {!canBuy ? "구매 불가" : "장바구니에 담기"}
                         </button>
                     </li>
                 );
             })}
         </ul>
+        <InlineToast floating text={toast} onClose={() => { window.clearTimeout(toastTimer.current); setToast(""); }}
+            action={<Link to="/cart">장바구니 보기</Link>} />
+        </>
     );
 };
 
 // 함께 둘러볼 장비 (베스트 상품 4개)
-const bestProducts = bestProductIds.flatMap((id) => getProductById(id) ?? []).slice(0, 4);
+// 함께 둘러볼 장비: PC 4개 (5번째부터 숨김) · 태블릿은 전부 가로 슬라이드
+const bestProducts = bestProductIds.flatMap((id) => getProductById(id) ?? []);
 
 // 회색 상자 (주문 상세 · 등록 제품 · 위시리스트)
 const Panel = ({ title, icon, children }: { title: ReactNode; icon?: ReactNode; children: ReactNode }) => (
@@ -286,12 +323,11 @@ function Wishlist({ products }: { products: Product[] }) {
 
     return (
         <section className="mypage__section">
-            <Panel title="위시리스트" icon={<HeartIcon />}>
+            <Panel title="위시리스트">
                 <div className="mypage__wishlist-controls">
                     <div className="mypage__wishlist-checks">
                         <label>
                             <input type="checkbox" checked={allSelected} disabled={!ids.length}
-                                ref={(input) => { if (input) input.indeterminate = selectedCount > 0 && !allSelected; }}
                                 onChange={() => setSelectedIds((current) => allSelected
                                     ? current.filter((id) => !ids.includes(id)) : [...new Set([...current, ...ids])])} />
                             전체선택
@@ -374,7 +410,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                     </ul>
                 </Panel>
 
-                {!order.test && <Panel title="배송 정보">
+                {(!order.test || order.status === "배송 중" || order.status === "배송 완료") && <Panel title="배송 정보">
                     <p className={`mypage__status-line ${isCancelStatus(order.status) ? "is-cancel" : ""}`}>{statusLine}</p>
                     <p className="mypage__sub">
                         {done ? (
@@ -406,6 +442,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                     {!!order.gradeCouponDiscount && <p className="mypage__sub">
                         등급 할인쿠폰 적용 · −{order.gradeCouponDiscount.toLocaleString("ko-KR")}원
                     </p>}
+                    {!!order.pointsUsed && <p className="mypage__sub">적립금 사용 · −{order.pointsUsed.toLocaleString("ko-KR")}원</p>}
                     {!!order.pointsEarned && <p className="mypage__sub">
                         {order.status === "반품" ? "반품 적립금 차감" : "구매 적립금"} · {order.pointsEarned.toLocaleString("ko-KR")}원
                     </p>}
@@ -434,6 +471,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                         반품·교환 신청
                     </button>
                 )}
+                <ConfirmPurchaseButton order={order} />
                 <Link to="/mypage?tab=orders" className="mypage__line-btn">
                     목록으로
                 </Link>
@@ -547,7 +585,8 @@ export const MyPage = () => {
     if (!user) return <Navigate to="/login" state={{ from: pathname + search + hash }} replace />;
 
     // 계정의 실제 주문만 (최신 주문이 위로)
-    const orders = [...(commerce?.orders ?? orderList)].sort((a, b) => b.date.localeCompare(a.date));
+    // 테스트 주문은 날짜에 따라 배송 중으로 보여줌 (types/mypageData resolveOrderStatus)
+    const orders = [...(commerce?.orders ?? orderList)].map((order) => resolveOrderStatus(order)).sort((a, b) => b.date.localeCompare(a.date));
     const name = user.nickname || user.name || "Razer 회원";
     const grade = membershipGrades[commerce?.membership.grade ?? user.membershipGrade ?? "welcome"] ?? membershipGrades.welcome;
     const usedWelcomeCoupon = orders.some(({ welcomeCouponDiscount }) => welcomeCouponDiscount);
@@ -626,36 +665,71 @@ export const MyPage = () => {
                 {tab === "coupons" && <section className="mypage__section" id="coupon-box" tabIndex={-1} aria-label="쿠폰함">
                     <SectionHead title="쿠폰함" />
                     {commerce && <p className="mypage__sub">누적 구매 실적 {commerce.membership.spend.toLocaleString("ko-KR")}원 · 보유 적립금 {commerce.membership.points.toLocaleString("ko-KR")}원</p>}
-                    <div className="mypage-coupons">
-                        {user.welcomeCouponIssuedAt ? <div className={`member-coupon${usedWelcomeCoupon ? " member-coupon--inactive" : ""}`}>
-                            <img src={welcomeCoupon.image} alt="" width={205} height={122} />
-                            <div>
-                                <h2>{welcomeCoupon.name}</h2>
-                                <p>{welcomeCoupon.amount.toLocaleString("ko-KR")}원 할인</p>
-                                <p>{usedWelcomeCoupon ? "사용 완료" : "사용 가능 · 결제 시 적용"}</p>
+                    {(() => {
+                        // 쿠폰 목록: 사용 여부는 주문 · 회원 정보에서 계산 → 결제에 쓰면 다음에 열 때 자동으로 사용 완료 칸으로
+                        const coupons: { key: string; used: boolean; usedAt?: string; node: ReactNode }[] = [];
+                        if (user.welcomeCouponIssuedAt) {
+                            coupons.push({
+                                key: "welcome", used: usedWelcomeCoupon,
+                                usedAt: orders.find(({ welcomeCouponDiscount }) => welcomeCouponDiscount)?.date,
+                                node: <>
+                                    <img src={welcomeCoupon.image} alt="" width={205} height={122} />
+                                    <div>
+                                        <h2>{welcomeCoupon.name}</h2>
+                                        <p>{welcomeCoupon.amount.toLocaleString("ko-KR")}원 할인</p>
+                                        <p>{usedWelcomeCoupon ? "사용 완료" : "사용 가능 · 결제 시 적용"}</p>
+                                    </div>
+                                </>,
+                            });
+                            coupons.push({
+                                key: "first-shipping", used: orders.length > 0,
+                                usedAt: orders.at(-1)?.date,
+                                node: <>
+                                    <img src={firstOrderShippingCoupon.image} alt="" width={205} height={122} />
+                                    <div>
+                                        <h2>{firstOrderShippingCoupon.name}</h2>
+                                        <p>{shippingCouponStatus}</p>
+                                    </div>
+                                </>,
+                            });
+                        }
+                        if (recurringFreeShipping) {
+                            coupons.push({
+                                key: "grade-shipping", used: false,
+                                node: <div><h2>회원 등급 무료배송</h2><p>매 주문에 자동 적용</p></div>,
+                            });
+                        }
+                        for (const coupon of commerce?.membership.coupons ?? []) {
+                            coupons.push({
+                                key: coupon.id, used: Boolean(coupon.usedAt), usedAt: coupon.usedAt,
+                                node: <>
+                                    <img src={membershipGrades[coupon.grade].coupon} alt="" width={205} height={122} />
+                                    <div>
+                                        <h2>{gradeCouponLabel(coupon)}</h2>
+                                        <p>최대 {gradeRewards[coupon.grade].limit.toLocaleString("ko-KR")}원 할인</p>
+                                        <p>{coupon.usedAt ? `사용 완료 · ${formatOrderDate(coupon.usedAt)}` : "사용 가능 · 결제 시 적용"}</p>
+                                    </div>
+                                </>,
+                            });
+                        }
+                        const available = coupons.filter(({ used }) => !used);
+                        // 사용 완료: 최근에 쓴 쿠폰이 위로
+                        const done = coupons.filter(({ used }) => used).sort((a, b) => (b.usedAt ?? "").localeCompare(a.usedAt ?? ""));
+                        return <>
+                            <div className="mypage-coupons__group">
+                                <h3 className="mypage-coupons__title">사용 가능 쿠폰 <span>{available.length}</span></h3>
+                                {available.length > 0 ? <div className="mypage-coupons">
+                                    {available.map(({ key, node }) => <div key={key} className="member-coupon">{node}</div>)}
+                                </div> : <p className="mypage__sub">사용 가능한 쿠폰이 없습니다.</p>}
                             </div>
-                        </div> : <p className="mypage__sub">보유한 쿠폰이 없습니다.</p>}
-                        {recurringFreeShipping && <div className="member-coupon">
-                            <div><h2>회원 등급 무료배송</h2><p>매 주문에 자동 적용</p></div>
-                        </div>}
-                        {user.welcomeCouponIssuedAt && <div className={`member-coupon${orders.length > 0 ? " member-coupon--inactive" : ""}`}>
-                            <img src={firstOrderShippingCoupon.image} alt="" width={205} height={122} />
-                            <div>
-                                <h2>{firstOrderShippingCoupon.name}</h2>
-                                <p>{shippingCouponStatus}</p>
-                            </div>
-                        </div>}
-                        {commerce?.membership.coupons.map((coupon) => (
-                            <div key={coupon.id} className={`member-coupon${coupon.usedAt ? " member-coupon--inactive" : ""}`}>
-                                <img src={membershipGrades[coupon.grade].coupon} alt="" width={205} height={122} />
-                                <div>
-                                    <h2>{gradeCouponLabel(coupon)}</h2>
-                                    <p>최대 {gradeRewards[coupon.grade].limit.toLocaleString("ko-KR")}원 할인</p>
-                                    <p>{coupon.usedAt ? "사용 완료" : "사용 가능 · 결제 시 적용"}</p>
+                            {done.length > 0 && <div className="mypage-coupons__group mypage-coupons__group--done">
+                                <h3 className="mypage-coupons__title">사용 완료 <span>{done.length}</span></h3>
+                                <div className="mypage-coupons">
+                                    {done.map(({ key, node }) => <div key={key} className="member-coupon member-coupon--inactive">{node}</div>)}
                                 </div>
-                            </div>
-                        ))}
-                    </div>
+                            </div>}
+                        </>;
+                    })()}
                 </section>}
                 {isWishlist && <Wishlist key={user.uid} products={hearts} />}
 
@@ -698,7 +772,7 @@ export const MyPage = () => {
                     ))}
 
                 {tab === "warranty" && (
-                    <section className="mypage__section">
+                    <section className="mypage__section mypage__section--warranty">
                         <SectionHead title="등록 제품·보증" />
                         <button type="button" className="mypage__primary-btn mypage__register-btn" onClick={() => setModal({ type: "register" })}>
                             제품 등록

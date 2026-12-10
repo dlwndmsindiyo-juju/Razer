@@ -37,6 +37,7 @@ const orderErrorMessages: Readonly<Record<string, string>> = {
     "grade-coupon-unavailable": "선택한 등급 쿠폰을 이미 사용했거나 쓸 수 없어요. 쿠폰을 다시 선택해 주세요.",
     "welcome-coupon-unavailable": "WELCOME 쿠폰을 이미 사용했어요. 변경된 결제 금액을 확인해 주세요.",
     "shipping-coupon-unavailable": "첫 주문 무료배송 혜택을 적용할 수 없어요. 변경된 결제 금액을 확인해 주세요.",
+    "points-unavailable": "사용할 적립금이 보유 적립금이나 결제 금액보다 많아요. 적립금을 다시 입력해 주세요.",
     "commerce-not-configured": "주문 서버 설정(관리자 키)이 준비되지 않아 주문을 저장할 수 없어요. 관리자에게 문의해 주세요.",
     "commerce-timeout": "주문 서버 응답이 15초 넘게 없어요. 잠시 후 같은 화면에서 다시 시도해 주세요. (중복 주문은 되지 않아요)",
     "commerce-network": "주문 서버에 연결하지 못했어요. 인터넷 연결을 확인해 주세요.",
@@ -116,6 +117,7 @@ export function Payment() {
 
     const [agreed, setAgreed] = useState(false);
     const [selectedCoupon, setSelectedCoupon] = useState(NO_COUPON);
+    const [pointsInput, setPointsInput] = useState(""); // 사용할 적립금 (숫자만)
     const [couponUnavailable, setCouponUnavailable] = useState(false);
     const [shippingCouponUnavailable, setShippingCouponUnavailable] = useState(false);
     const legacyOrders = useProductStore((store) => store.orderList);
@@ -128,7 +130,9 @@ export function Payment() {
 
     // 선물처럼 이번 주문에만 쓰는 배송지 (계정에 저장하지 않음)
     const [onceAddress, setOnceAddress] = useState<Address>();
-    const choices = onceAddress ? [...addresses, onceAddress] : addresses;
+    // 배송지 목록: 기본 배송지 맨 위 → 그 밑에 나머지 (새로 추가한 배송지는 아래로)
+    const savedChoices = [...addresses].sort((a, b) => Number(!!b.isDefault) - Number(!!a.isDefault));
+    const choices = onceAddress ? [...savedChoices, onceAddress] : savedChoices;
     const defaultAddress = addresses.find((item) => item.isDefault) ?? addresses[0];
     const address = choices.find((item) => item.id === addressId) ?? defaultAddress;
     // 주문자는 받는 분과 별개: 마이페이지/지난 주문에서 저장한 주문자 → 기본 배송지 → 계정 연락처 순서로 채움
@@ -183,7 +187,12 @@ export function Payment() {
         ...(canUseCoupon ? [welcomeCoupon.name] : []),
         ...gradeCoupons.map(gradeCouponLabel),
     ];
-    const total = price + shipping - couponDiscount;
+    // 적립금: 보유한 만큼 · 결제 금액(상품 + 배송비 - 쿠폰)을 넘지 않게
+    const pointsBalance = commerce?.membership.points ?? 0;
+    const pointsLimit = Math.max(0, Math.min(pointsBalance, price + shipping - couponDiscount));
+    const pointsUsed = Math.min(Number(pointsInput) || 0, pointsLimit);
+    const total = price + shipping - couponDiscount - pointsUsed;
+    const pointsToEarn = Math.floor(Math.max(0, price - couponDiscount - pointsUsed) / 100);
 
     if (!selected.length || requestedItemsMissing) return <section className="design-page design-empty pay-page">
         <h1 className="pay-page__title">주문</h1>
@@ -213,6 +222,7 @@ export function Payment() {
                     id, count, size, link, price, inventoryProductId, customShell,
                 })),
                 coupon: useWelcome ? "welcome" : gradeCoupon?.id ?? "",
+                points: pointsUsed,
                 expectedTotal: total,
                 fromCart: !direct,
                 receiver: { name: address.name, phone: address.phone, address: address.address, memo: memo === DIRECT ? memoText.trim() : memo },
@@ -230,6 +240,9 @@ export function Payment() {
                 setSelectedCoupon(NO_COUPON);
             } else if (code === "shipping-coupon-unavailable") {
                 setShippingCouponUnavailable(true);
+            } else if (code === "points-unavailable") {
+                await useCommerceStore.getState().load().catch(() => undefined);
+                setPointsInput("");
             }
             if (!(error instanceof Error)) console.error("주문 실패", error);
             setError(orderErrorText(code, detail, status));
@@ -340,6 +353,30 @@ export function Payment() {
                     </p>}
                     {recurringFreeShipping && <p className="pay-coupon-note">회원 등급 무료배송 혜택이 매 주문에 자동 적용됩니다.</p>}
                 </section>}
+
+                {/* 적립금: 보유 적립금 안에서 원하는 만큼 · 전액 사용 */}
+                <section className="pay-section pay-points">
+                    <h2 className="pay-panel__title">적립금</h2>
+                    <div className="pay-points__row">
+                        <label className="pay-points__field">
+                            <input type="text" inputMode="numeric" aria-label="사용할 적립금" placeholder="0"
+                                disabled={saving || pointsBalance === 0}
+                                value={pointsInput ? Number(pointsInput).toLocaleString("ko-KR") : ""}
+                                onChange={(event) => {
+                                    const value = Math.min(Number(digits(event.target.value)) || 0, pointsLimit);
+                                    setPointsInput(value > 0 ? String(value) : "");
+                                }} />
+                            <span>원</span>
+                        </label>
+                        <button type="button" className="pay-points__all" disabled={saving || pointsLimit === 0}
+                            onClick={() => setPointsInput(pointsUsed === pointsLimit && pointsUsed > 0 ? "" : String(pointsLimit))}>
+                            {pointsUsed > 0 && pointsUsed === pointsLimit ? "사용 취소" : "전액 사용"}
+                        </button>
+                    </div>
+                    <p className="pay-coupon-note">
+                        보유 적립금 {pointsBalance.toLocaleString("ko-KR")}원{pointsUsed > 0 && ` · 사용 후 ${(pointsBalance - pointsUsed).toLocaleString("ko-KR")}원`}
+                    </p>
+                </section>
             </div>
 
             <div className="pay__side">
@@ -349,6 +386,7 @@ export function Payment() {
                     <ul className="pay-total">
                         <li><span>상품 가격</span><b>{won(price)}</b></li>
                         <li><span>쿠폰 할인</span><b>{couponDiscount > 0 ? "−" : ""}{won(couponDiscount)}</b></li>
+                        {pointsUsed > 0 && <li><span>적립금 사용</span><b>−{won(pointsUsed)}</b></li>}
                         <li><span>배송비</span><b>{standardShipping > 0 ? "+" : ""}{won(standardShipping)}</b></li>
                         {shippingDiscount > 0 && <li>
                             <span>{recurringFreeShipping ? "회원 등급 무료배송" : "첫 구매 무료배송"}</span>
@@ -356,7 +394,7 @@ export function Payment() {
                         </li>}
                     </ul>
                     <p className="pay-total__sum"><span>총 주문 금액</span><strong>{won(total)}</strong></p>
-                    <p className="pay-coupon-note">주문 후 {won(Math.floor((price - couponDiscount) / 100))} 적립 예정</p>
+                    <p className="pay-coupon-note">주문 후 {won(pointsToEarn)} 적립 예정</p>
                 </section>
 
                 {/* 동의 · 결제하기 */}

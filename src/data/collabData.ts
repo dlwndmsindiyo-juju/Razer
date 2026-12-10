@@ -112,6 +112,7 @@ export const collabs: Collab[] = [
     }),
     make({
         slug: "honkai-star-rail",
+        cover: "/images/promotion/collab/honkai-star-rail.webp",
         hero: "/images/promotion/honkai-star-rail/hero.webp",
         video: "/videos/collab/honkai-star-rail.mp4",
         thumb: "/images/promotion/honkai-star-rail/gwp-blackwidow.webp",
@@ -131,6 +132,7 @@ export const collabs: Collab[] = [
     }),
     make({
         slug: "wuthering-waves",
+        cover: "/images/promotion/collab/wuthering-waves.webp",
         name: "WUTHERING WAVES",
         ko: "명조: 워더링 웨이브",
         match: /Wuthering/i,
@@ -141,6 +143,7 @@ export const collabs: Collab[] = [
     }),
     make({
         slug: "zenless-zone-zero",
+        cover: "/images/promotion/collab/zenless-zone-zero.webp",
         name: "ZENLESS ZONE ZERO",
         ko: "젠레스 존 제로",
         match: /Zenless/i,
@@ -207,6 +210,7 @@ export const collabs: Collab[] = [
     }),
     make({
         slug: "blackpink",
+        cover: "/images/promotion/collab/blackpink.webp",
         name: "BLACKPINK",
         ko: "블랙핑크",
         match: /BLACKPINK/i,
@@ -237,6 +241,7 @@ export const collabs: Collab[] = [
     }),
     make({
         slug: "counter-strike-2",
+        cover: "/images/promotion/collab/counter-strike-2.webp",
         name: "COUNTER-STRIKE 2",
         ko: "카운터 스트라이크 2",
         match: /Counter-Strike 2/i,
@@ -266,6 +271,7 @@ export const collabs: Collab[] = [
     }),
     make({
         slug: "niko",
+        cover: "/images/promotion/collab/niko.webp",
         name: "NIKO",
         ko: "NiKo",
         match: /NiKo Edition/i,
@@ -276,6 +282,7 @@ export const collabs: Collab[] = [
     }),
     make({
         slug: "faker",
+        cover: "/images/promotion/collab/faker.webp",
         name: "FAKER",
         ko: "Faker",
         match: /Faker Edition/i,

@@ -7,6 +7,7 @@ import { faqImages } from "../../data/pageImages";
 import { AwardSeal, CollectionProduct, FeatureList } from "./CollectionParts";
 import { productPath } from "../../data/esportsCollectionData";
 import { Breadcrumb } from "../../components/common/Breadcrumb";
+import { PlaybackIcon } from "../../components/common/PlaybackIcon";
 
 type Platform = keyof typeof greenLineup.tabs;
 const platforms = Object.keys(greenLineup.tabs) as Platform[];
@@ -93,12 +94,6 @@ export function EsportsGreenPage() {
 
 const prefersReducedMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function PauseIcon({ playing }: { playing: boolean }) {
-    return <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true">
-        {playing ? <path d="M3 2h3.5v12H3zm6.5 0H13v12H9.5z" /> : <path d="M4 2v12l10-6z" />}
-    </svg>;
-}
-
 // 히어로 영상 (반복 · 일시정지 · 영상을 못 불러오면 이미지)
 function GreenHero() {
     const video = useRef<HTMLVideoElement>(null);
@@ -124,7 +119,7 @@ function GreenHero() {
                     onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onError={() => setFailed(true)} />
                 <button type="button" className="collection-playback collection-hero__toggle"
                     aria-label={playing ? "영상 일시정지" : "영상 재생"} onClick={toggle}>
-                    <PauseIcon playing={playing} />
+                    <PlaybackIcon playing={playing} />
                 </button>
             </>}
     </div>;
@@ -154,7 +149,7 @@ function AxonWallpapers() {
             </div>
             <button type="button" className="collection-playback collection-axon__toggle"
                 aria-label={playing ? "배경화면 움직임 멈춤" : "배경화면 움직임 재생"} onClick={() => setPlaying(!playing)}>
-                <PauseIcon playing={playing} />
+                <PlaybackIcon playing={playing} />
             </button>
         </div>
     </section>;

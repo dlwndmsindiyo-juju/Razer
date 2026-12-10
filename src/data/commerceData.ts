@@ -30,6 +30,7 @@ export interface PlaceOrder {
     id: number;
     items: Pick<CartItem, "id" | "count" | "size" | "link" | "price" | "inventoryProductId" | "customShell">[];
     coupon: string;
+    points?: number; // 사용할 적립금 (원)
     expectedTotal: number;
     fromCart?: boolean;
     receiver: NonNullable<Order["receiver"]>;

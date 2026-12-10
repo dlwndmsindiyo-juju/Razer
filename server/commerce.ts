@@ -138,7 +138,10 @@ function pricedLines(input: PlaceOrder["items"]) {
 
 export async function placeOrder(db: Firestore, uid: string, input: PlaceOrder) {
     const { id, coupon, expectedTotal, receiver } = input;
+    // 사용할 적립금 (없으면 0 · 1원 단위)
+    const pointsToUse = input.points ?? 0;
     if (!Number.isSafeInteger(id) || id <= 0 || !Number.isSafeInteger(expectedTotal)) throw new CommerceError("invalid-order");
+    if (!Number.isSafeInteger(pointsToUse) || pointsToUse < 0) throw new CommerceError("points-unavailable");
     const name = trim(receiver?.name, 80);
     const phone = trim(receiver?.phone, 30);
     const address = trim(receiver?.address, 400);
@@ -176,7 +179,11 @@ export async function placeOrder(db: Firestore, uid: string, input: PlaceOrder) 
             if (!gradeCoupon) throw new CommerceError("grade-coupon-unavailable", 409);
             discount = gradeCouponDiscountAmount = gradeCouponDiscount(merchandise, gradeCoupon.grade);
         }
-        const total = merchandise + delivery.charged - discount;
+        // 적립금: 보유한 만큼 · 결제 금액(상품 + 배송비 - 쿠폰)을 넘지 않게
+        if (pointsToUse > member.points || pointsToUse > merchandise + delivery.charged - discount) {
+            throw new CommerceError("points-unavailable", 409, { remaining: member.points, requested: pointsToUse });
+        }
+        const total = merchandise + delivery.charged - discount - pointsToUse;
         if (total !== expectedTotal) throw new CommerceError("price-changed", 409);
         const inventory = [...stock].map(([sku, count]) => ({ ref: db.collection("commerceInventory").doc(sku), count, title: titles.get(sku) ?? sku }));
         const quantities = await tx.getAll(...inventory.map(({ ref }) => ref));
@@ -186,9 +193,12 @@ export async function placeOrder(db: Firestore, uid: string, input: PlaceOrder) 
             if (!Number.isSafeInteger(remaining)) throw new CommerceError("stock-not-configured", 409, { title });
             if (remaining < count) throw new CommerceError("out-of-stock", 409, { title, remaining: Math.max(0, remaining), requested: count });
         });
-        const net = merchandise - discount;
+        // 실적 · 적립은 쿠폰 · 적립금을 뺀 실제 결제 상품 금액 기준
+        const net = Math.max(0, merchandise - discount - pointsToUse);
         const membership = award({
-            ...member, coupons: member.coupons.map((entry) => entry.id === coupon ? { ...entry, usedAt: now } : entry),
+            ...member,
+            points: member.points - pointsToUse,
+            coupons: member.coupons.map((entry) => entry.id === coupon ? { ...entry, usedAt: now } : entry),
         }, net);
         const order: Order = {
             id, items, price: total, test: true, date: now, status: "테스트 주문 완료",
@@ -197,6 +207,7 @@ export async function placeOrder(db: Firestore, uid: string, input: PlaceOrder) 
             ...(shipping === "first-order" && delivery.discount > 0 ? { firstOrderShippingDiscount: delivery.discount } : {}),
             ...(gradeCouponDiscountAmount ? { gradeCouponId: coupon, gradeCouponDiscount: gradeCouponDiscountAmount } : {}),
             pointsEarned: Math.floor(net / 100),
+            ...(pointsToUse > 0 ? { pointsUsed: pointsToUse } : {}),
         };
         if (input.fromCart) {
             const counts = new Map(items.map(({ id, count }) => [id, count]));
@@ -231,6 +242,30 @@ async function readAccount(db: Firestore, uid: string, operator: boolean) {
         }),
         operator,
     };
+}
+
+// 테스트 주문 구매 확정: 주문 2일 뒤 배송 중 → 그 2일 뒤(주문 4일 뒤)부터 배송 완료로 (src/types/mypageData.ts 와 같은 기준)
+const DAY = 24 * 60 * 60 * 1000;
+const TEST_CONFIRM_AFTER = 4 * DAY;
+
+async function confirmOrder(db: Firestore, uid: string, rawId: unknown) {
+    const id = Number(rawId);
+    if (!Number.isSafeInteger(id) || id <= 0) throw new CommerceError("invalid-request");
+    const ref = refs(db, uid).orders.doc(String(id));
+    return db.runTransaction(async (tx) => {
+        const snapshot = await tx.get(ref);
+        const order = snapshot.data() as Order | undefined;
+        if (!order) throw new CommerceError("order-not-found", 404);
+        if (order.status === "배송 완료") return order;
+        const placed = Date.parse(order.date);
+        const shipping = order.status === "테스트 주문 완료" || order.status === "배송 중";
+        if (!order.test || !shipping || Number.isNaN(placed) || Date.now() - placed < TEST_CONFIRM_AFTER) {
+            throw new CommerceError("confirm-not-available", 409);
+        }
+        const deliveredAt = new Date().toISOString();
+        tx.update(ref, { status: "배송 완료", deliveredAt });
+        return { ...order, status: "배송 완료", deliveredAt };
+    });
 }
 
 async function createRequest(db: Firestore, uid: string, body: Record<string, unknown>) {
@@ -312,6 +347,7 @@ export async function commerce(request: Request) {
         if (body.action === "account") return respond(await readAccount(db, member.uid, operator));
         if (body.action === "order") return respond(await placeOrder(db, member.uid, body as unknown as PlaceOrder));
         if (body.action === "request") return respond(await createRequest(db, member.uid, body));
+        if (body.action === "confirm-order") return respond(await confirmOrder(db, member.uid, body.orderId));
         if (!operator) return respond({ error: "operator-required" }, 403);
         if (body.action === "import-legacy-requests") return respond(await importLegacyRequests(db, body.cursor));
         if (body.action === "operator-list") {
@@ -339,11 +375,12 @@ export async function commerce(request: Request) {
                     const order = orderDoc.data() as Order | undefined;
                     const membership = accountDoc.get("membership") as MembershipRewards | undefined;
                     if (order && membership && order.status !== "반품") {
-                        const net = subtotal(order.items) - (order.welcomeCouponDiscount ?? 0) - (order.gradeCouponDiscount ?? 0);
+                        const net = Math.max(0, subtotal(order.items) - (order.welcomeCouponDiscount ?? 0) - (order.gradeCouponDiscount ?? 0) - (order.pointsUsed ?? 0));
                         const spend = Math.max(0, membership.spend - net);
+                        // 반품: 적립된 금액은 빼고 주문에 쓴 적립금은 돌려줌
                         tx.update(account, { membership: {
                             ...membership, spend, grade: gradeForSpend(spend),
-                            points: Math.max(0, membership.points - (order.pointsEarned ?? 0)),
+                            points: Math.max(0, membership.points - (order.pointsEarned ?? 0)) + (order.pointsUsed ?? 0),
                         } });
                         tx.update(orderRef, { status: "반품" });
                     }
