@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
+import { PlaybackIcon } from "../../components/common/PlaybackIcon";
 
 const mouseSlides = [
     { label: "2XKO 컬렉션", slug: "2xko" },
@@ -96,7 +97,7 @@ export function MouseCustomizationHero({ keyboard = false }: { keyboard?: boolea
                     <button key={label} type="button" aria-label={label} aria-current={slideIndex === index ? "true" : undefined} onClick={() => selectPage(slideIndex)} />
                 ))}
                 <button type="button" className="mouse-customization-hero__playback" aria-label={playing ? "자동 재생 일시 정지" : "자동 재생"} onClick={() => setPlaying(!playing)}>
-                    <span aria-hidden="true">{playing ? "Ⅱ" : "▶"}</span>
+                    <span aria-hidden="true"><PlaybackIcon playing={playing} /></span>
                 </button>
             </div>
         </section>

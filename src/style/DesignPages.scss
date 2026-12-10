@@ -2422,6 +2422,12 @@ input.mypage__wishlist-select {
         color: v.$neutral-color-black;
         font-size: 0.625rem;
         line-height: 1;
+
+        // 재생 · 일시정지 아이콘 (icons/ui/play.svg · pause.svg) · 원을 꽉 채움
+        .playback-icon {
+            width: 100%;
+            height: 100%;
+        }
     }
 
     &.is-keyboard &__slides img {
@@ -3581,6 +3587,12 @@ input.mypage__wishlist-select {
     border-radius: 50%;
     background: v.$main-primary-color;
     color: v.$neutral-color-black;
+
+    // 재생 · 일시정지 아이콘 (icons/ui/play.svg · pause.svg)
+    .playback-icon {
+        width: 1.5rem;
+        height: 1.5rem;
+    }
 }
 
 // ---------- NiKo ----------
