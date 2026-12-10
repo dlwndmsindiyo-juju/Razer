@@ -233,6 +233,30 @@ async function readAccount(db: Firestore, uid: string, operator: boolean) {
     };
 }
 
+// 테스트 주문 구매 확정: 주문 2일 뒤 배송 중 → 그 2일 뒤(주문 4일 뒤)부터 배송 완료로 (src/types/mypageData.ts 와 같은 기준)
+const DAY = 24 * 60 * 60 * 1000;
+const TEST_CONFIRM_AFTER = 4 * DAY;
+
+async function confirmOrder(db: Firestore, uid: string, rawId: unknown) {
+    const id = Number(rawId);
+    if (!Number.isSafeInteger(id) || id <= 0) throw new CommerceError("invalid-request");
+    const ref = refs(db, uid).orders.doc(String(id));
+    return db.runTransaction(async (tx) => {
+        const snapshot = await tx.get(ref);
+        const order = snapshot.data() as Order | undefined;
+        if (!order) throw new CommerceError("order-not-found", 404);
+        if (order.status === "배송 완료") return order;
+        const placed = Date.parse(order.date);
+        const shipping = order.status === "테스트 주문 완료" || order.status === "배송 중";
+        if (!order.test || !shipping || Number.isNaN(placed) || Date.now() - placed < TEST_CONFIRM_AFTER) {
+            throw new CommerceError("confirm-not-available", 409);
+        }
+        const deliveredAt = new Date().toISOString();
+        tx.update(ref, { status: "배송 완료", deliveredAt });
+        return { ...order, status: "배송 완료", deliveredAt };
+    });
+}
+
 async function createRequest(db: Firestore, uid: string, body: Record<string, unknown>) {
     const type = body.type;
     if (type !== "return" && type !== "support") throw new CommerceError("invalid-request");
@@ -312,6 +336,7 @@ export async function commerce(request: Request) {
         if (body.action === "account") return respond(await readAccount(db, member.uid, operator));
         if (body.action === "order") return respond(await placeOrder(db, member.uid, body as unknown as PlaceOrder));
         if (body.action === "request") return respond(await createRequest(db, member.uid, body));
+        if (body.action === "confirm-order") return respond(await confirmOrder(db, member.uid, body.orderId));
         if (!operator) return respond({ error: "operator-required" }, 403);
         if (body.action === "import-legacy-requests") return respond(await importLegacyRequests(db, body.cursor));
         if (body.action === "operator-list") {

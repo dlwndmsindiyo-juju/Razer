@@ -58,7 +58,7 @@ $phone: 699px;
   // 커스터마이징 태블릿 (768 시안 · 마우스 커스터마이징) · 메인 화면은 아래 customization-tablet
   // 태블릿은 1rem = 100vw / 87.5 → 768 에서 8.78px · 시안 px × 0.1139 = rem
   // =========================================================
-  @media ($phone < width <= $tablet) {
+  @media ($phone < width <=$tablet) {
 
     // ---------- 마우스 커스터마이징: 사진 · 보기 버튼 → 아래에 옵션 창 (왼쪽 단계 · 오른쪽 선택) ----------
     .keyboard-customize.custom-studio.custom-studio--mouse-editor {
@@ -574,6 +574,7 @@ $phone: 699px;
       }
 
       &__location-options {
+
         label,
         p {
           @include v.caption-12-r;
@@ -899,7 +900,7 @@ $phone: 699px;
     }
   }
 
-  @media ($phone < width <= $tablet) {
+  @media ($phone < width <=$tablet) {
     .design-warranty {
       .design-warranty__register {
         width: min(45%, 33.3125rem);
@@ -2718,7 +2719,7 @@ $phone: 699px;
       word-break: keep-all;
     }
 
-    .design-exclusive .design-hero + .design-container > .design-heading:first-child {
+    .design-exclusive .design-hero+.design-container>.design-heading:first-child {
       padding-bottom: 5rem;
     }
 
@@ -2739,7 +2740,7 @@ $phone: 699px;
         @include v.label-14-sb;
       }
 
-      > div p {
+      >div p {
         @include v.body-14-m;
       }
 
@@ -2755,7 +2756,7 @@ $phone: 699px;
       column-gap: clamp(1rem, 3.5vw, 2.75rem);
       align-items: center;
 
-      > div {
+      >div {
         min-width: 0;
       }
 
@@ -2881,7 +2882,7 @@ $phone: 699px;
   }
 
   // 검색 결과 상품: 칸 너비에 맞게 개수가 자연스럽게 줄어듦
-  @media ($phone < width <= $tablet) {
+  @media ($phone < width <=$tablet) {
     .search-page__toolbar :is(.search-page__filter-btn, .sort-dropdown__button) {
       @include v.label-14-sb;
       justify-content: center;
@@ -2897,7 +2898,7 @@ $phone: 699px;
       text-align: left;
     }
 
-    .search-page__toolbar :is(.search-page__filter-btn, .sort-dropdown__button) > img {
+    .search-page__toolbar :is(.search-page__filter-btn, .sort-dropdown__button)>img {
       flex-shrink: 0;
       width: 1.25rem;
       height: 1.25rem;
@@ -2924,7 +2925,7 @@ $phone: 699px;
       @include v.heading-20-sb;
     }
 
-    .search-page__results > .home-section__products {
+    .search-page__results>.home-section__products {
       grid-template-columns: repeat(4, minmax(0, 1fr));
     }
   }
@@ -6247,7 +6248,7 @@ $phone: 699px;
 @mixin support-responsive {
   @media (max-width: $tablet) {
     .design-page.design-support-page {
-      > .design-grid {
+      >.design-grid {
         margin-block-start: 1.5rem;
       }
 
@@ -6328,6 +6329,7 @@ $phone: 699px;
         order: var(--mobile-order);
         min-height: 6rem;
         padding: 0.875rem 0.625rem 1.25rem;
+
         h2 {
           @include v.body-14-r;
           color: v.$neutral-color-white;
@@ -7500,7 +7502,7 @@ $phone: 699px;
     // (App.scss에서 옮김)
     .mypage {
       &__wishlist-grid {
-        grid-template-columns: repeat(5, minmax(0, 14rem));
+        grid-template-columns: repeat(3, minmax(0, 1fr));
       }
     }
   }
@@ -7589,7 +7591,8 @@ $phone: 699px;
 // 태블릿은 html 글자 크기가 100vw / 87.5 라서 768 에서 1rem = 8.78px → 시안 px × 0.1139 = rem
 // =========================================================
 @mixin careers-tablet {
-  @media ($phone < width <= $tablet) {
+  @media ($phone < width <=$tablet) {
+
     // 경로 10 (페이지 위 · 히어로 아래 어디에 있든)
     main:has(.design-careers, .design-openings) {
       .breadcrumb {
@@ -7598,6 +7601,7 @@ $phone: 699px;
     }
 
     .design-page.design-careers {
+
       // 히어로: Razer 채용 10 · 제목 44/48 · 버튼 10
       // 시안처럼 제목 두 줄 (커진 글자에 맞게 폭 제한 해제)
       .design-careers__hero-copy {
@@ -7693,6 +7697,7 @@ $phone: 699px;
     }
 
     .design-page.design-openings {
+
       // 채용 공고 32 · 설명 10
       .design-openings__heading {
         h1 {
@@ -7708,7 +7713,7 @@ $phone: 699px;
 
       // 검색 줄: 이름 10 · 입력 · 선택 8.6 · 초기화 10
       .design-openings__search,
-      .design-openings__location > label,
+      .design-openings__location>label,
       .design-openings__reset {
         font-size: 1.139rem;
       }
@@ -7720,7 +7725,8 @@ $phone: 699px;
 
       // 위치 · 직무 분야 펼침: 검색 12 · 항목 10 · 지우기 8.2 · 채용 정보 보기 7.6
       .design-openings__location-panel {
-        > label,
+
+        >label,
         legend {
           font-size: 1.367rem;
         }
@@ -7801,7 +7807,8 @@ $phone: 699px;
 // (ProductCustomize.scss 는 편집 화면을 열 때만 불러오므로 메인 화면 규칙은 여기)
 // =========================================================
 @mixin customization-tablet {
-  @media ($phone < width <= $tablet) {
+  @media ($phone < width <=$tablet) {
+
     // ---------- 커스터마이징 메인: 4개 탭 · 제목 · 필터 · 콜라보 카드 3칸 ----------
     // 콜라보 카드가 화면 끝까지 → 스크롤바 폭만큼 넘치지 않게
     .customization-page {
@@ -7925,9 +7932,10 @@ $phone: 699px;
 }
 
 @mixin about-tablet {
-  @media ($phone < width <= $tablet) {
+  @media ($phone < width <=$tablet) {
+
     // 좌우 여백 32 (히어로 · 배너는 화면 끝까지)
-    #root > main:has(> .design-about) {
+    #root>main:has(> .design-about) {
       --tablet-content-gutter: #{tab(32)};
     }
 
@@ -7936,7 +7944,7 @@ $phone: 699px;
       display: flex;
       flex-direction: column;
 
-      > .breadcrumb {
+      >.breadcrumb {
         order: -1;
         width: 100%;
         margin: tab(22) 0 tab(16);
@@ -8000,7 +8008,7 @@ $phone: 699px;
         color: v.$neutral-color-white;
       }
 
-      .design-about__intro > p:not(.design-about__lead, .design-about__eyebrow) {
+      .design-about__intro>p:not(.design-about__lead, .design-about__eyebrow) {
         max-width: tab(600);
         margin-inline: auto;
         color: v.$neutral-color-100;
@@ -8013,7 +8021,7 @@ $phone: 699px;
           margin-bottom: tab(18);
         }
 
-        > p:not(.design-about__lead) {
+        >p:not(.design-about__lead) {
           max-width: tab(460);
         }
       }
@@ -8061,7 +8069,7 @@ $phone: 699px;
           font-weight: v.$font-weight-semibold;
           line-height: tab(16);
 
-          p + p {
+          p+p {
             margin-top: tab(20);
             color: v.$neutral-color-200;
           }
@@ -8128,7 +8136,7 @@ $phone: 699px;
           gap: tab(35) tab(16);
           padding: tab(39) 0 0;
 
-          > div {
+          >div {
             display: contents;
           }
 
@@ -8194,7 +8202,7 @@ $phone: 699px;
           padding: 0 0 tab(90);
           text-align: center;
 
-          > div {
+          >div {
             display: block;
           }
 
@@ -8278,7 +8286,7 @@ $phone: 699px;
             line-height: tab(16);
           }
 
-          > div p {
+          >div p {
             margin-top: tab(14);
             font-size: tab(12);
             font-weight: v.$font-weight-semibold;
@@ -8309,13 +8317,13 @@ $phone: 699px;
 // 배송지·결제 관리 카드 · 태블릿 (2장씩 · 글자 크기에 맞게 높이 자동) · App.scss 맨 아래에서 @include mobile.pay-card-tablet
 // =========================================================
 @mixin pay-card-tablet {
-  @media ($phone < width <= $tablet) {
+  @media ($phone < width <=$tablet) {
     .account__cards {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
       max-width: 72rem;
 
-      > li {
+      >li {
         min-width: 0;
       }
     }
@@ -8336,10 +8344,366 @@ $phone: 699px;
     .pay-card__foot {
       gap: 25%;
     }
+
+    // ---------- 마이페이지 (태블릿 768 시안 · 프로필 · 탭은 그대로) · 시안 px × 0.1139 = rem ----------
+    // 함께 둘러볼 장비 슬라이드가 화면 끝까지 → 페이지가 가로로 넘치지 않게 (본문 바깥 기준)
+    #root>main:has(.mypage) {
+      overflow-x: clip;
+    }
+
+    .mypage {
+
+      // 회원 등급 뱃지 키움 (아이콘 20 · 글자 14)
+      .mypage__name .mypage__grade {
+        gap: tab(6);
+        padding: tab(6) tab(12);
+        font-size: tab(14);
+        line-height: tab(18);
+
+        img {
+          width: tab(20);
+          height: tab(20);
+        }
+      }
+
+      // 섹션 제목 32 · 전체 주문 보기 16
+      .mypage__section:not(.mypage__section--best) {
+        margin-top: tab(40);
+      }
+
+      .mypage__section--recent {
+        margin-top: tab(62);
+      }
+
+      .mypage__section:not(.mypage__section--best) .mypage__section-title {
+        font-size: tab(32);
+        line-height: tab(32);
+      }
+
+      .mypage__section:not(.mypage__section--best) .mypage__more {
+        font-size: tab(16);
+      }
+
+      // 나의 쇼핑 현황: 위아래 선 없음 · 아이콘 20 · 라벨 10 · 숫자 24 · 칸 나눔 선 80
+      .mypage__stats {
+        margin-top: tab(36);
+        padding: 0;
+        border-top: 0;
+        border-bottom: 0;
+      }
+
+      .mypage__stat {
+        min-height: tab(80);
+        gap: tab(6);
+      }
+
+      .mypage__stat-icon {
+        width: tab(20);
+        height: tab(20);
+      }
+
+      .mypage__stat-label {
+        font-size: tab(10);
+        line-height: tab(10);
+      }
+
+      .mypage__stat-value {
+        font-size: tab(24);
+        line-height: tab(24);
+      }
+
+      // 주문 상태 필터 10
+      .mypage__filters {
+        margin-top: tab(35);
+
+        button {
+          font-size: tab(10);
+        }
+      }
+
+      // 주문 카드 (마이페이지 홈 · 주문 내역 탭 같은 시안): 위 줄 32 (날짜 9.8 · 주문번호 6.9 · 주문 상세 7.8) · 사진 66 · 제품명 11.8 · 옵션 7.8 · 가격 9.8 · 버튼 79 × 23
+      // 함께 둘러볼 장비: 가로 슬라이드 (카드 200 · 간격 12.5 · 오른쪽은 화면 끝까지)
+      .mypage__section--best .mypage__best {
+        grid-template-columns: none;
+        grid-auto-flow: column;
+        grid-auto-columns: tab(200);
+        gap: tab(12.5);
+        margin-right: calc((100% - 100vw) / 2);
+        padding-right: calc((100vw - 100%) / 2);
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        >li {
+          scroll-snap-align: start;
+        }
+
+        >li:nth-child(n + 5) {
+          display: flex;
+        }
+      }
+
+      // 주문 상세 (배송 중 시안): 상자 사이 15 · 제목 14.4 · 사진 64 · 제품명 13.2 · 옵션·안내 9.6 · 상태 12 · 버튼 97 × 26
+      .mypage__order-detail {
+        .mypage__panels {
+          gap: tab(15);
+        }
+
+        .mypage__panel {
+          padding: tab(16) tab(14) tab(18);
+        }
+
+        .mypage__panel-title {
+          font-size: tab(14.4);
+          line-height: tab(14.4);
+        }
+
+        .mypage__order-items {
+          gap: tab(14);
+          margin-top: tab(20);
+        }
+
+        .mypage__order-item {
+          gap: tab(7);
+        }
+
+        .mypage__item-thumb {
+          width: tab(64);
+          height: tab(64);
+        }
+
+        .mypage__item-name {
+          font-size: tab(13.2);
+          line-height: tab(13.2);
+        }
+
+        .mypage__item-option {
+          margin-top: tab(10);
+          font-size: tab(9.6);
+          line-height: tab(9.6);
+        }
+
+        .mypage__item-price {
+          margin-top: tab(9);
+          font-size: tab(12);
+          line-height: tab(12);
+          font-weight: v.$font-weight-semibold;
+        }
+
+        .mypage__status-line {
+          margin-top: tab(22);
+          font-size: tab(12);
+          line-height: tab(12);
+        }
+
+        .mypage__pay {
+          margin-top: tab(22);
+          font-size: tab(10.8);
+          line-height: tab(10.8);
+        }
+
+        .mypage__sub {
+          margin-top: tab(19);
+          font-size: tab(9.6);
+          line-height: tab(14);
+        }
+
+        .mypage__panel-btn {
+          width: tab(97);
+          height: tab(26);
+          min-height: 0;
+          margin-top: tab(19);
+          padding: 0;
+          font-size: tab(9.6);
+        }
+
+        // 아래 버튼 (취소 가능 여부 문의 · 목록으로 등) 높이 28 · 글자 10
+        >.mypage__actions {
+          gap: tab(10);
+          margin-top: tab(24);
+
+          a,
+          button {
+            width: auto;
+            min-width: 0;
+            height: tab(28);
+            min-height: 0;
+            padding: 0 tab(6);
+            font-size: tab(10);
+          }
+        }
+      }
+
+      // 등록 제품·보증: 제품 등록 버튼 113 × 30 · 상자 제목 20 · 사진 92 · 제품명 20 · 옵션 10 · 보증 상태 12 · 버튼 112 × 31
+      .mypage__section--warranty {
+        .mypage__register-btn {
+          width: tab(113);
+          height: tab(30);
+          min-height: 0;
+          margin-top: tab(33);
+          padding: 0;
+          font-size: tab(10);
+        }
+
+        .mypage__panels {
+          gap: tab(15);
+          margin-top: tab(24);
+        }
+
+        .mypage__panel {
+          padding: tab(18) tab(17) tab(17);
+        }
+
+        .mypage__panel-title {
+          font-size: tab(20);
+          line-height: tab(20);
+        }
+
+        .mypage__registered-list {
+          margin-top: tab(13);
+        }
+
+        // 사진 상자 92 바로 옆에 제품명 (사진 안쪽 여백이 간격 역할)
+        .mypage__order-item {
+          gap: 0;
+        }
+
+        .mypage__item-thumb {
+          width: tab(92);
+          height: tab(92);
+        }
+
+        .mypage__item-name {
+          font-size: tab(20);
+          line-height: tab(20);
+        }
+
+        .mypage__item-option,
+        .mypage__serial {
+          margin-top: tab(14);
+          font-size: tab(10);
+          line-height: tab(10);
+        }
+
+        .mypage__status-line {
+          margin-top: tab(7);
+          font-size: tab(12);
+          line-height: tab(12);
+        }
+
+        .mypage__sub {
+          margin-top: tab(23);
+          font-size: tab(10);
+          line-height: tab(10);
+        }
+
+        .mypage__actions--panel {
+          gap: tab(12);
+          margin-top: tab(20);
+
+          .mypage__line-btn {
+            width: tab(112);
+            height: tab(31);
+            min-height: 0;
+            padding: 0;
+            font-size: tab(8.4);
+          }
+        }
+      }
+
+      // 주문 목록: 필터 아래 31 · 카드 사이 25 (주문 내역 탭은 9)
+      .mypage__orders {
+        gap: tab(25);
+        margin-top: tab(31);
+      }
+
+      .mypage__section--orders .mypage__orders {
+        gap: tab(9);
+      }
+
+      .order-card__head {
+        min-height: tab(32);
+        padding: 0 tab(16);
+      }
+
+      .order-card__date {
+        font-size: tab(9.8);
+      }
+
+      .order-card__number {
+        font-size: tab(6.9);
+      }
+
+      .order-card__detail {
+        font-size: tab(7.8);
+      }
+
+      .order-card__body {
+        gap: tab(12);
+        padding: tab(12) tab(16);
+      }
+
+      .order-card__thumb {
+        width: tab(66);
+        height: tab(66);
+      }
+
+      .order-card__name {
+        font-size: tab(11.8);
+        line-height: tab(16);
+      }
+
+      .order-card__option {
+        margin-top: tab(6);
+        font-size: tab(7.8);
+      }
+
+      .order-card__price {
+        margin-top: tab(6);
+        font-size: tab(9.8);
+      }
+
+      .order-card__status {
+        width: auto;
+        gap: tab(4);
+        font-size: tab(7.8);
+      }
+
+      .order-card__status-icon {
+        width: tab(10);
+        height: tab(10);
+      }
+
+      .order-card__actions .mypage__line-btn {
+        width: tab(79);
+        height: tab(23);
+        min-height: 0;
+        padding: 0;
+        font-size: tab(7.8);
+      }
+    }
   }
 
   // 모바일: 다른 배송지 → 글 아래 버튼 줄
   @media (max-width: $phone) {
+
+    // 회원 등급 뱃지: 모바일은 기존 크기 그대로 (PC · 태블릿만 키움)
+    .mypage__grade {
+      @include v.label-12-sb;
+      gap: 0.375rem;
+      padding: 0.375rem 0.625rem;
+
+      img {
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+
     .account__address-item {
       flex-direction: column;
       align-items: stretch;
@@ -8367,8 +8731,9 @@ $phone: 699px;
 // =========================================================
 @mixin customization-phone {
   @media (max-width: $phone) {
+
     // 시안: 히어로 바로 아래 탭 (경로 없음)
-    .customization-page > .breadcrumb {
+    .customization-page>.breadcrumb {
       display: none;
     }
 

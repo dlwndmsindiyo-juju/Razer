@@ -1,3 +1,5 @@
+import type { Order } from "./product";
+
 
 // 마이페이지 탭 (/mypage?tab=…)
 export const mypageTabs = [
@@ -12,6 +14,53 @@ export type MypageTab = (typeof mypageTabs)[number]["key"];
 // 주문 상태 (Firestore 주문의 status 값)
 export type OrderStatus = "배송 중" | "배송 완료" | "취소" | "반품";
 export const isCancelStatus = (status: string) => status === "취소" || status === "반품";
+
+// 테스트 주문 흐름: 주문 2일 뒤 "배송 중" → 배송 중 2일 뒤 "구매 확정" 버튼 → 눌러서 "배송 완료"
+// (서버 server/commerce.ts confirmOrder 와 같은 기준)
+const DAY = 24 * 60 * 60 * 1000;
+export const TEST_SHIPPING_AFTER_DAYS = 2;
+export const TEST_CONFIRM_AFTER_DAYS = 2;
+export const TEST_ORDER_PLACED = "테스트 주문 완료";
+
+const placedAt = (order: Order) => Date.parse(order.date);
+
+// 테스트 주문의 임의 송장 (주문번호로 만들어 늘 같은 값 · 실제 배송 아님)
+const testCarrier = "CJ대한통운";
+const testTrackingNumber = (id: number) => {
+    let seed = Math.abs(id) % 2147483647 || 1;
+    let digits = "";
+    while (digits.length < 12) {
+        seed = (seed * 48271) % 2147483647;
+        digits += String(seed % 10);
+    }
+    return digits;
+};
+const withTestTracking = (order: Order): Order => ({
+    ...order,
+    carrier: order.carrier ?? testCarrier,
+    trackingNumber: order.trackingNumber ?? testTrackingNumber(order.id),
+});
+
+// 화면에 보여줄 주문 (테스트 주문은 날짜로 상태를 계산 · 배송 중부터 임의 송장 · 저장된 값은 그대로)
+export const resolveOrderStatus = (order: Order, now = Date.now()): Order => {
+    if (!order.test) return order;
+    if (order.status === "배송 중" || order.status === "배송 완료") return withTestTracking(order);
+    if (order.status !== TEST_ORDER_PLACED) return order;
+    const placed = placedAt(order);
+    if (Number.isNaN(placed) || now - placed < TEST_SHIPPING_AFTER_DAYS * DAY) return order;
+    return withTestTracking({
+        ...order,
+        status: "배송 중",
+        expectedAt: order.expectedAt ?? new Date(placed + (TEST_SHIPPING_AFTER_DAYS + TEST_CONFIRM_AFTER_DAYS) * DAY).toISOString(),
+    });
+};
+
+// 구매 확정 가능한 때 (테스트 주문 · 배송 중) · 아니면 undefined
+export const confirmAvailableAt = (order: Order) => {
+    if (!order.test || order.status !== "배송 중") return undefined;
+    const placed = placedAt(order);
+    return Number.isNaN(placed) ? undefined : placed + (TEST_SHIPPING_AFTER_DAYS + TEST_CONFIRM_AFTER_DAYS) * DAY;
+};
 
 // 주문 내역 필터 탭
 export const orderFilters = [

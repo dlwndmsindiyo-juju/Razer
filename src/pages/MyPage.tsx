@@ -21,6 +21,8 @@ import {
     formatOrderDate,
     formatOrderNumber,
     isCancelStatus,
+    confirmAvailableAt,
+    resolveOrderStatus,
     mypageTabs,
     orderActionLabel,
     orderFilters,
@@ -91,9 +93,29 @@ const StatsBoard = ({ orders, likes }: { orders: Order[]; likes: number }) => {
 const orderDetailPath = (id: number) => `/mypage?tab=orders&order=${id}`;
 
 // 상태별 버튼: 배송 중 → 배송 조회 팝업 · 배송 완료 → 반품 신청 팝업 · 취소/반품 → 주문 상세
+// 구매 확정 (테스트 주문 · 배송 중 2일 뒤부터 누를 수 있음)
+const ConfirmPurchaseButton = ({ order }: { order: Order }) => {
+    const confirmOrder = useCommerceStore((state) => state.confirmOrder);
+    const [state, setState] = useState<"idle" | "sending" | "error">("idle");
+    const availableAt = confirmAvailableAt(order);
+    if (availableAt === undefined) return null;
+    const ready = Date.now() >= availableAt;
+    const opensOn = formatOrderDate(new Date(availableAt).toISOString());
+    return (
+        <button type="button" className="mypage__line-btn mypage__confirm-btn" disabled={!ready || state === "sending"}
+            title={ready ? undefined : `${opensOn}부터 구매 확정할 수 있어요`}
+            onClick={() => {
+                setState("sending");
+                confirmOrder(order.id).then(() => setState("idle")).catch(() => setState("error"));
+            }}>
+            {state === "sending" ? "처리 중…" : state === "error" ? "다시 시도" : ready ? "구매 확정" : `${opensOn.slice(5)} 구매 확정`}
+        </button>
+    );
+};
+
 const OrderAction = ({ order }: { order: Order }) => {
     const open = useContext(ModalContext);
-    if (order.test) return null;
+    if (order.test) return <ConfirmPurchaseButton order={order} />;
     const label = orderActionLabel(order.status);
     if (isCancelStatus(order.status)) {
         return (
@@ -251,7 +273,8 @@ const ProductGrid = ({ products, selection }: { products: Product[]; selection?:
 };
 
 // 함께 둘러볼 장비 (베스트 상품 4개)
-const bestProducts = bestProductIds.flatMap((id) => getProductById(id) ?? []).slice(0, 4);
+// 함께 둘러볼 장비: PC 4개 (5번째부터 숨김) · 태블릿은 전부 가로 슬라이드
+const bestProducts = bestProductIds.flatMap((id) => getProductById(id) ?? []);
 
 // 회색 상자 (주문 상세 · 등록 제품 · 위시리스트)
 const Panel = ({ title, icon, children }: { title: ReactNode; icon?: ReactNode; children: ReactNode }) => (
@@ -387,7 +410,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                     </ul>
                 </Panel>
 
-                {!order.test && <Panel title="배송 정보">
+                {(!order.test || order.status === "배송 중" || order.status === "배송 완료") && <Panel title="배송 정보">
                     <p className={`mypage__status-line ${isCancelStatus(order.status) ? "is-cancel" : ""}`}>{statusLine}</p>
                     <p className="mypage__sub">
                         {done ? (
@@ -447,6 +470,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                         반품·교환 신청
                     </button>
                 )}
+                <ConfirmPurchaseButton order={order} />
                 <Link to="/mypage?tab=orders" className="mypage__line-btn">
                     목록으로
                 </Link>
@@ -560,7 +584,8 @@ export const MyPage = () => {
     if (!user) return <Navigate to="/login" state={{ from: pathname + search + hash }} replace />;
 
     // 계정의 실제 주문만 (최신 주문이 위로)
-    const orders = [...(commerce?.orders ?? orderList)].sort((a, b) => b.date.localeCompare(a.date));
+    // 테스트 주문은 날짜에 따라 배송 중으로 보여줌 (types/mypageData resolveOrderStatus)
+    const orders = [...(commerce?.orders ?? orderList)].map((order) => resolveOrderStatus(order)).sort((a, b) => b.date.localeCompare(a.date));
     const name = user.nickname || user.name || "Razer 회원";
     const grade = membershipGrades[commerce?.membership.grade ?? user.membershipGrade ?? "welcome"] ?? membershipGrades.welcome;
     const usedWelcomeCoupon = orders.some(({ welcomeCouponDiscount }) => welcomeCouponDiscount);
@@ -711,7 +736,7 @@ export const MyPage = () => {
                     ))}
 
                 {tab === "warranty" && (
-                    <section className="mypage__section">
+                    <section className="mypage__section mypage__section--warranty">
                         <SectionHead title="등록 제품·보증" />
                         <button type="button" className="mypage__primary-btn mypage__register-btn" onClick={() => setModal({ type: "register" })}>
                             제품 등록
