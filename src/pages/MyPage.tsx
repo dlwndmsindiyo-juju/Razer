@@ -300,7 +300,7 @@ function Wishlist({ products }: { products: Product[] }) {
 
     return (
         <section className="mypage__section">
-            <Panel title="위시리스트" icon={<HeartIcon />}>
+            <Panel title="위시리스트">
                 <div className="mypage__wishlist-controls">
                     <div className="mypage__wishlist-checks">
                         <label>
