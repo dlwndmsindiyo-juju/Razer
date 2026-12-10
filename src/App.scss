@@ -43,6 +43,36 @@ main {
     margin-block-start: 1.5rem;
 }
 
+// 쿠폰함 묶음 (사용 가능 · 사용 완료)
+.mypage-coupons__group {
+    margin-top: 2.5rem;
+
+    > .mypage__sub {
+        margin-top: 1rem;
+    }
+
+    // 사용 완료 칸: 위 구분선
+    &--done {
+        padding-top: 2.5rem;
+        border-top: 0.0625rem solid $neutral-color-700;
+    }
+}
+
+.mypage-coupons__title {
+    @include heading-20-sb;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    span {
+        color: $main-primary-color;
+    }
+}
+
+.mypage-coupons__group--done .mypage-coupons__title span {
+    color: $neutral-color-100;
+}
+
 #coupon-box {
     scroll-margin-block-start: 8rem;
 

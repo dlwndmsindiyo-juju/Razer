@@ -442,6 +442,7 @@ const OrderDetail = ({ order }: { order: Order }) => {
                     {!!order.gradeCouponDiscount && <p className="mypage__sub">
                         등급 할인쿠폰 적용 · −{order.gradeCouponDiscount.toLocaleString("ko-KR")}원
                     </p>}
+                    {!!order.pointsUsed && <p className="mypage__sub">적립금 사용 · −{order.pointsUsed.toLocaleString("ko-KR")}원</p>}
                     {!!order.pointsEarned && <p className="mypage__sub">
                         {order.status === "반품" ? "반품 적립금 차감" : "구매 적립금"} · {order.pointsEarned.toLocaleString("ko-KR")}원
                     </p>}
@@ -664,36 +665,71 @@ export const MyPage = () => {
                 {tab === "coupons" && <section className="mypage__section" id="coupon-box" tabIndex={-1} aria-label="쿠폰함">
                     <SectionHead title="쿠폰함" />
                     {commerce && <p className="mypage__sub">누적 구매 실적 {commerce.membership.spend.toLocaleString("ko-KR")}원 · 보유 적립금 {commerce.membership.points.toLocaleString("ko-KR")}원</p>}
-                    <div className="mypage-coupons">
-                        {user.welcomeCouponIssuedAt ? <div className={`member-coupon${usedWelcomeCoupon ? " member-coupon--inactive" : ""}`}>
-                            <img src={welcomeCoupon.image} alt="" width={205} height={122} />
-                            <div>
-                                <h2>{welcomeCoupon.name}</h2>
-                                <p>{welcomeCoupon.amount.toLocaleString("ko-KR")}원 할인</p>
-                                <p>{usedWelcomeCoupon ? "사용 완료" : "사용 가능 · 결제 시 적용"}</p>
+                    {(() => {
+                        // 쿠폰 목록: 사용 여부는 주문 · 회원 정보에서 계산 → 결제에 쓰면 다음에 열 때 자동으로 사용 완료 칸으로
+                        const coupons: { key: string; used: boolean; usedAt?: string; node: ReactNode }[] = [];
+                        if (user.welcomeCouponIssuedAt) {
+                            coupons.push({
+                                key: "welcome", used: usedWelcomeCoupon,
+                                usedAt: orders.find(({ welcomeCouponDiscount }) => welcomeCouponDiscount)?.date,
+                                node: <>
+                                    <img src={welcomeCoupon.image} alt="" width={205} height={122} />
+                                    <div>
+                                        <h2>{welcomeCoupon.name}</h2>
+                                        <p>{welcomeCoupon.amount.toLocaleString("ko-KR")}원 할인</p>
+                                        <p>{usedWelcomeCoupon ? "사용 완료" : "사용 가능 · 결제 시 적용"}</p>
+                                    </div>
+                                </>,
+                            });
+                            coupons.push({
+                                key: "first-shipping", used: orders.length > 0,
+                                usedAt: orders.at(-1)?.date,
+                                node: <>
+                                    <img src={firstOrderShippingCoupon.image} alt="" width={205} height={122} />
+                                    <div>
+                                        <h2>{firstOrderShippingCoupon.name}</h2>
+                                        <p>{shippingCouponStatus}</p>
+                                    </div>
+                                </>,
+                            });
+                        }
+                        if (recurringFreeShipping) {
+                            coupons.push({
+                                key: "grade-shipping", used: false,
+                                node: <div><h2>회원 등급 무료배송</h2><p>매 주문에 자동 적용</p></div>,
+                            });
+                        }
+                        for (const coupon of commerce?.membership.coupons ?? []) {
+                            coupons.push({
+                                key: coupon.id, used: Boolean(coupon.usedAt), usedAt: coupon.usedAt,
+                                node: <>
+                                    <img src={membershipGrades[coupon.grade].coupon} alt="" width={205} height={122} />
+                                    <div>
+                                        <h2>{gradeCouponLabel(coupon)}</h2>
+                                        <p>최대 {gradeRewards[coupon.grade].limit.toLocaleString("ko-KR")}원 할인</p>
+                                        <p>{coupon.usedAt ? `사용 완료 · ${formatOrderDate(coupon.usedAt)}` : "사용 가능 · 결제 시 적용"}</p>
+                                    </div>
+                                </>,
+                            });
+                        }
+                        const available = coupons.filter(({ used }) => !used);
+                        // 사용 완료: 최근에 쓴 쿠폰이 위로
+                        const done = coupons.filter(({ used }) => used).sort((a, b) => (b.usedAt ?? "").localeCompare(a.usedAt ?? ""));
+                        return <>
+                            <div className="mypage-coupons__group">
+                                <h3 className="mypage-coupons__title">사용 가능 쿠폰 <span>{available.length}</span></h3>
+                                {available.length > 0 ? <div className="mypage-coupons">
+                                    {available.map(({ key, node }) => <div key={key} className="member-coupon">{node}</div>)}
+                                </div> : <p className="mypage__sub">사용 가능한 쿠폰이 없습니다.</p>}
                             </div>
-                        </div> : <p className="mypage__sub">보유한 쿠폰이 없습니다.</p>}
-                        {recurringFreeShipping && <div className="member-coupon">
-                            <div><h2>회원 등급 무료배송</h2><p>매 주문에 자동 적용</p></div>
-                        </div>}
-                        {user.welcomeCouponIssuedAt && <div className={`member-coupon${orders.length > 0 ? " member-coupon--inactive" : ""}`}>
-                            <img src={firstOrderShippingCoupon.image} alt="" width={205} height={122} />
-                            <div>
-                                <h2>{firstOrderShippingCoupon.name}</h2>
-                                <p>{shippingCouponStatus}</p>
-                            </div>
-                        </div>}
-                        {commerce?.membership.coupons.map((coupon) => (
-                            <div key={coupon.id} className={`member-coupon${coupon.usedAt ? " member-coupon--inactive" : ""}`}>
-                                <img src={membershipGrades[coupon.grade].coupon} alt="" width={205} height={122} />
-                                <div>
-                                    <h2>{gradeCouponLabel(coupon)}</h2>
-                                    <p>최대 {gradeRewards[coupon.grade].limit.toLocaleString("ko-KR")}원 할인</p>
-                                    <p>{coupon.usedAt ? "사용 완료" : "사용 가능 · 결제 시 적용"}</p>
+                            {done.length > 0 && <div className="mypage-coupons__group mypage-coupons__group--done">
+                                <h3 className="mypage-coupons__title">사용 완료 <span>{done.length}</span></h3>
+                                <div className="mypage-coupons">
+                                    {done.map(({ key, node }) => <div key={key} className="member-coupon member-coupon--inactive">{node}</div>)}
                                 </div>
-                            </div>
-                        ))}
-                    </div>
+                            </div>}
+                        </>;
+                    })()}
                 </section>}
                 {isWishlist && <Wishlist key={user.uid} products={hearts} />}
 

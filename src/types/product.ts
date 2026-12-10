@@ -98,6 +98,7 @@ export interface Order {
     gradeCouponId?: string;
     gradeCouponDiscount?: number;
     pointsEarned?: number;
+    pointsUsed?: number; // 이 주문에 쓴 적립금
     status: string; // "배송 중" · "배송 완료" · "취소" · "반품"
     // ↓ 주문 상세에 보이는 값 (없으면 "확인 중" 으로 표시)
     deliveredAt?: string; // 배송 완료일

@@ -783,6 +783,26 @@ $phone: 699px;
         font-size: 0.75rem;
       }
 
+      // 적립금 입력칸 · 전액 사용 (배송 메모 칸과 같은 높이)
+      .pay-points__row {
+        gap: 0.5rem;
+        margin-top: 0.75rem;
+      }
+
+      .pay-points__field,
+      .pay-points__all {
+        height: 2.625rem;
+        font-size: 0.75rem;
+      }
+
+      .pay-points__field {
+        padding-inline: 1rem;
+      }
+
+      .pay-points__all {
+        width: 5.5rem;
+      }
+
       .pay-dropdown--filled .dropdown__button {
         height: 2.625rem;
         padding-inline: 1.25rem;
@@ -8366,6 +8386,23 @@ $phone: 699px;
         }
       }
 
+      // 프로필 설정 버튼 (시안 129 × 35.48 · 라운드 2.98 · 초록 테두리 0.81 · 초록 글자 12.9)
+      .mypage__profile-btn {
+        width: tab(129);
+        height: tab(35.48);
+        min-height: 0;
+        padding: 0;
+        border: tab(0.81) solid v.$main-primary-color;
+        border-radius: tab(2.98);
+        font-size: tab(12.9);
+        font-weight: v.$font-weight-semibold;
+        color: v.$main-primary-color;
+
+        &:hover:not(:disabled) {
+          border-color: v.$main-primary-color;
+        }
+      }
+
       // 섹션 제목 32 · 전체 주문 보기 16
       .mypage__section:not(.mypage__section--best) {
         margin-top: tab(40);
@@ -8614,6 +8651,129 @@ $phone: 699px;
             font-size: tab(8.4);
           }
         }
+      }
+
+      // 계정 관리: 왼쪽 메뉴 240 (항목 높이 48 · 글자 16 · 아이콘 24) · 오른쪽 카드 (높이 88 · 제목 16 · 내용 12.9 · 변경 105 × 35)
+      .account {
+        grid-template-columns: tab(240) minmax(0, 1fr);
+        column-gap: tab(33);
+        margin-top: tab(41);
+      }
+
+      .account__nav ul {
+        gap: tab(8);
+      }
+
+      .account__nav-item {
+        gap: tab(12);
+        height: tab(48);
+        padding: 0 tab(16);
+        border-radius: v.$radius-md;
+        font-size: tab(16);
+      }
+
+      .account__nav-icon {
+        width: tab(24);
+        height: tab(24);
+      }
+
+      .account__nav > .account__logout {
+        width: tab(160);
+        height: tab(44);
+        min-height: 0;
+        margin-top: tab(8);
+        padding: 0;
+        font-size: tab(16);
+        font-weight: v.$font-weight-bold;
+      }
+
+      // 시안: 오른쪽 위 제목 없이 바로 카드
+      .account__content > .mypage__section-title {
+        display: none;
+      }
+
+      .account__rows {
+        gap: tab(19);
+        margin-top: 0;
+      }
+
+      .account__row {
+        gap: tab(8);
+        min-height: tab(88);
+        padding: tab(16) tab(20);
+        border-radius: v.$radius-md;
+      }
+
+      .account__row-icon {
+        width: tab(24);
+        height: tab(24);
+      }
+
+      .account__row-text {
+        gap: tab(14);
+
+        strong {
+          font-size: tab(16);
+          line-height: tab(16);
+        }
+
+        span {
+          font-size: tab(12.9);
+          line-height: tab(13);
+        }
+      }
+
+      .account__row .account__btn {
+        width: tab(105);
+        height: tab(35);
+        min-height: 0;
+        padding: 0;
+        font-size: tab(12.9);
+      }
+
+      // 배송지·결제 관리 버튼 (배송지 수정 · 추가 · 삭제 · 카드 추가): 등록 제품·보증 버튼과 같은 112 × 31 · 글자 8.4
+      .account__panels {
+        .mypage__actions {
+          gap: tab(12);
+        }
+
+        .mypage__line-btn {
+          width: tab(112);
+          height: tab(31);
+          min-height: 0;
+          padding: 0;
+          font-size: tab(8.4);
+        }
+      }
+
+      // 알림 설정 토글: 44 × 24 (손잡이 18)
+      .account__toggle {
+        width: tab(44);
+        height: tab(24);
+
+        &::after {
+          top: tab(3);
+          left: tab(3);
+          width: tab(18);
+          height: tab(18);
+        }
+
+        &.is-on::after {
+          transform: translateX(tab(20));
+        }
+      }
+
+      // 회원 탈퇴 안내: 오른쪽 아래 82 × 22
+      .account__leave {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: tab(82);
+        height: tab(22);
+        min-height: 0;
+        margin: tab(102) 0 0 auto;
+        padding: 0;
+        font-size: tab(8.2);
       }
 
       // 주문 목록: 필터 아래 31 · 카드 사이 25 (주문 내역 탭은 9)
