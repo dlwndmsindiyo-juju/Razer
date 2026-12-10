@@ -33,7 +33,8 @@ function padModel(size, material) {
     }
     top.rotateX(-Math.PI / 2);
     const surface = new THREE.Mesh(top, material);
-    surface.position.y = 3.05;
+    // 윗면을 고무 바닥 윗면에서 조금 띄움 (멀리서 보면 깊이 정밀도가 모자라 바닥이 비쳐 보이던 문제)
+    surface.position.y = 3.3;
     const model = new THREE.Group();
     model.add(new THREE.Mesh(base, rubber), surface);
     return model;
@@ -315,7 +316,8 @@ export function mountCustomStudio(host, options) {
     canvas.setAttribute("aria-hidden", "true");
     host.appendChild(canvas);
     const scene = new THREE.Scene();
-    const camera = new THREE.PerspectiveCamera(38, 1, 0.01, 50);
+    // near 0.01 → 0.05: 멀리서 볼 때 깊이 정밀도 확보 (패드 윗면 · 바닥이 겹쳐 깨지던 문제)
+    const camera = new THREE.PerspectiveCamera(38, 1, 0.05, 50);
     const orbit = new OrbitControls(camera, canvas);
     orbit.enablePan = false;
     orbit.minDistance = 0.65;
@@ -331,6 +333,10 @@ export function mountCustomStudio(host, options) {
         color: isMouse ? mouseColors[options.color] : 0x242527,
         roughness: isMouse ? 0.68 : 0.92,
         side: isMouse ? THREE.DoubleSide : THREE.FrontSide,
+        // 패드 윗면이 항상 고무 바닥보다 앞에 그려지게
+        polygonOffset: !isMouse,
+        polygonOffsetFactor: -2,
+        polygonOffsetUnits: -2,
     });
     const model = isMouse
         ? mouseModel(mouseColors[options.color], surface, options.shellOnly, () => draw())

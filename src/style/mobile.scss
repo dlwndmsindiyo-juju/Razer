@@ -7803,6 +7803,11 @@ $phone: 699px;
 @mixin customization-tablet {
   @media ($phone < width <= $tablet) {
     // ---------- 커스터마이징 메인: 4개 탭 · 제목 · 필터 · 콜라보 카드 3칸 ----------
+    // 콜라보 카드가 화면 끝까지 → 스크롤바 폭만큼 넘치지 않게
+    .customization-page {
+      overflow-x: clip;
+    }
+
     .customization-page__tabs {
       gap: 3.646rem;
       padding-top: 2.4rem;
@@ -7848,10 +7853,44 @@ $phone: 699px;
         }
       }
 
+      // 콜라보 카드: 모바일과 같은 형식 (두 줄 · 가로 슬라이드 · 선택은 초록 테두리) · 오른쪽은 화면 끝까지
       .mouse-customization__collections {
-        grid-template-columns: repeat(3, minmax(0, 1fr));
+        grid-template-columns: none;
+        grid-template-rows: repeat(2, auto);
+        grid-auto-flow: column;
+        grid-auto-columns: 26.5rem;
+        justify-content: flex-start;
         gap: 2.28rem 1.82rem;
-        margin-top: 4.5rem;
+        // 가운데 정렬된 본문 → 오른쪽 여백만큼 화면 끝까지
+        margin: 4.5rem calc((100% - 100vw) / 2) 0 0;
+        padding: 0.0625rem calc((100vw - 100%) / 2) 0.0625rem 0.0625rem;
+        overflow-x: auto;
+        overscroll-behavior-inline: contain;
+        scroll-snap-type: x proximity;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+          display: none;
+        }
+
+        li {
+          scroll-snap-align: start;
+        }
+
+        button {
+          border: 0.0625rem solid transparent;
+          border-radius: v.$radius-sm;
+
+          &[aria-pressed="true"] {
+            border-color: v.$main-primary-color;
+            outline: 0;
+          }
+        }
+
+        img {
+          aspect-ratio: 241 / 70;
+          object-fit: cover;
+        }
       }
 
       // 큰 배너 704 x 340 · 아래 버튼 167 x 22
