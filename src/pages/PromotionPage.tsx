@@ -31,7 +31,9 @@ export const PromotionPage = () => {
         .map((id) => getProductById(id))
         .filter((p): p is Product => !!p);
     // 전체 보기: 종료된 이벤트는 항상 맨 아래 (나머지 순서는 그대로)
-    const visibleCollabs = showAll
+    // 모바일: 가로 슬라이드라 처음부터 전체 (종료된 이벤트는 맨 뒤)
+    const isPhone = useMediaQuery("(max-width: 699px)");
+    const visibleCollabs = showAll || isPhone
         ? [...collabs.filter((c) => !c.ended), ...collabs.filter((c) => c.ended)]
         : collabs.slice(0, gridCount);
 
