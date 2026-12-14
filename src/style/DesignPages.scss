@@ -2799,6 +2799,50 @@ input.mypage__wishlist-select {
     }
 }
 
+// 등급별 혜택 표 · PC 1920 시안 (1400 이상만 · 태블릿/모바일은 그대로)
+// 머리 줄 114 · 내용 줄 128 · 글자 24 보통 (줄 간격 32) · 등급 이름 32 굵게 · 동그라미 50 (이름과 12) · 선 #A5A5A5
+@media (min-width: 1400px) {
+    .membership-tiers {
+        &__table-scroll {
+            th,
+            td {
+                @include v.heading-24-sb;
+                font-weight: v.$font-weight-regular;
+                border-color: v.$neutral-color-100;
+                word-break: keep-all;
+            }
+
+            thead th,
+            thead td {
+                height: 7.125rem;
+            }
+
+            thead th {
+                @include v.display-32-b;
+            }
+        }
+
+        &__corner {
+            background: linear-gradient(to top right, transparent calc(50% - 0.0625rem), v.$neutral-color-100 50%, transparent calc(50% + 0.0625rem)), v.$neutral-color-700;
+        }
+
+        // 시안: 실버 · 골드는 은은한 그라데이션 동그라미
+        &__mark {
+            width: 3.125rem;
+            margin-inline-end: 0.75rem;
+            background: linear-gradient(135deg, #aeb6b8, #6f7b7d);
+
+            [data-tier="gold"] & {
+                background: linear-gradient(135deg, #ffd25a, #ff9f1c);
+            }
+
+            [data-tier="vip"] & {
+                background: v.$neutral-color-black;
+            }
+        }
+    }
+}
+
 @media (max-width: 1640px) {
     .design-exclusive .design-rail {
         margin-inline: 0;
